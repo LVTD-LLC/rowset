@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29
+
+- Show how to verify the instruction revision behind an agent decision.
+
 ## 2026-11-23
 
 ### Documentation
