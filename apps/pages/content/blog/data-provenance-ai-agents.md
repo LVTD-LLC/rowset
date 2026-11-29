@@ -406,6 +406,17 @@ apply a retention policy.
 `model = current` and `prompt = latest` cannot reconstruct a past result. Use immutable version IDs
 or content digests for prompts, rules, mappings, and code.
 
+**Which instruction governed the write?** Suppose catalog rule v3 says “accept a registry
+match by name,” but v4 requires a registry ID. The vendor record has not changed. An
+approval under v3 and a review flag under v4 can both be consistent with their rules.
+
+Have the agent record the rule revision it actually loaded (for example,
+`instruction_ref = catalog-rules@v3`) on the activity row. Keep the corresponding
+rule text in a versioned, access-controlled store. To check an old approval, follow
+its activity ID, retrieve v3, and compare its match condition with the recorded
+evidence. If only v4 survives, mark the historical decision unverifiable rather than
+judging it against today's instructions.
+
 ### Overwriting corrections
 
 An in-place edit can destroy the prior explanation unless a separate history system preserves it.
