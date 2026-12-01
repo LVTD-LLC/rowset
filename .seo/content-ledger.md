@@ -6,6 +6,8 @@
 
 ## Shipped
 
+2026-12-01: Repaired authentication and dataset-creation jump targets on the existing Dataset API reference; no new query owner.
+
 | Date | Title | Type | Slug / URL | Target keyword | Vol | KD | Primary internal links | Commit / PR |
 |---|---|---|---|---|---|---|---|---|
 | 2026-11-29 | Verify the instruction behind a write | guide update | `/blog/data-provenance-ai-agents` | agent instruction provenance | unmeasured | n/a | existing dataset instructions guide | scribe/instruction-provenance-20261129 |

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-01
+
+- Fix the Dataset API reference links to authentication and dataset creation.
+
 ## 2026-11-29
 
 - Show how to verify the instruction revision behind an agent decision.

@@ -1,7 +1,7 @@
 ---
 title: "Dataset API for AI Agents: REST Reference"
 description: Create private datasets and manage rows with Rowset's REST API. Find bearer-key authentication, stable-index lookups, search, exports, and read-only previews.
-updated_at: 2026-11-20
+updated_at: 2026-12-01
 keywords: Rowset API, dataset API, CSV API, JSONL API, XLSX API, SQLite API, REST endpoints
 ---
 
@@ -34,7 +34,7 @@ discover tools and schemas directly. If you are deciding whether an agent should
 to a database or use Rowset as a private dataset layer, read
 [MCP Database: Direct Access vs Agent-Managed Data](/docs/database-mcp-server).
 
-## Authentication
+<h2 id="authentication" style="scroll-margin-top: 5rem">Authentication</h2>
 
 Send the API key as a bearer token for every private API request:
 
@@ -102,7 +102,7 @@ asset URLs.
 Public access is read-only. Use bearer-key authentication for private reads,
 row lookup, exports, assets, relationships, and every write operation.
 
-## Create a dataset
+<h2 id="create-a-dataset" style="scroll-margin-top: 5rem">Create a dataset</h2>
 
 ```http
 POST {{ api_base_url }}/datasets
