@@ -63,10 +63,22 @@ The rows response includes `has_more` and `offset`, so clients can request every
 page. See the [Dataset API](/docs/dataset-api) for the complete pagination loop,
 filters, and response boundaries.
 
+## Start your own working dataset
+
+A preview link lets you inspect the shared rows, not edit them. If you need
+to update the **original**, ask its owner to make the change. Creating a
+dataset in your workspace will not change the original.
+
+If you want the same kind of table for your own work, [create a dataset](/docs/create-datasets)
+with your own columns and a stable index. For example, after reviewing a
+shared issue list, start a private list indexed by `issue_id` and add one issue
+from your own backlog. Leave public sharing off. [Read the row back by its key](/docs/work-with-rows)
+to confirm your agent is working in the new dataset.
+
 ## Security notes
 
 - Public browser and JSON access are read-only.
-- Password protection is optional, but recommended for anything private.
+- Use a password to restrict a shared preview. For data that must stay private, leave sharing off.
 - Disable the preview when the sharing window is over.
 - Do not use public access for private data or as a replacement for authenticated writes.
 

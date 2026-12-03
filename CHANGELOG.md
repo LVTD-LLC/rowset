@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03
+
+- Clarify how preview readers can start a separate private dataset without changing the original.
+
 ## 2026-12-01
 
 - Fix the Dataset API reference links to authentication and dataset creation.
