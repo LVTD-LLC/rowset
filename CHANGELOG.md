@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05
+
+- Show dataset creators how to share selected task statuses without exposing internal notes.
+
 ## 2026-12-03
 
 - Clarify how preview readers can start a separate private dataset without changing the original.

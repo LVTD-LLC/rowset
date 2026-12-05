@@ -2,12 +2,12 @@
 title: Create datasets
 description: Create ready Rowset datasets with stable indexes, instructions, metadata, initial rows, and project placement.
 keywords: create Rowset dataset, agent dataset, index column, dataset instructions
-updated_at: 2026-11-03
+updated_at: 2026-12-05
 ---
 
 # Create datasets
 
-Last updated: November 3, 2026.
+Last updated: December 5, 2026.
 
 Create a dataset when an agent or application needs a stable row store it can
 come back to later.
@@ -158,6 +158,14 @@ inside a project section, include both `project_key` and `section_key`.
 
 Projects and sections help with discovery. They do not change who can access the
 dataset.
+
+## Let someone review the rows
+
+Suppose a client needs to check task statuses, but your task board also contains
+internal notes. Keep the board private. Create a separate dataset with only the
+task IDs, statuses, and rows the client may see, then [enable a read-only
+preview](/docs/share-public-previews) on that dataset. The preview is for
+review, not edits; make corrections in the authenticated workspace.
 
 ## Good first datasets
 
