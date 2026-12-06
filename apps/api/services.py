@@ -1515,12 +1515,76 @@ def get_active_profile_dataset(profile: Profile, dataset_key: str) -> Dataset:
     return dataset
 
 
-def get_active_profile_dataset_for_update(profile: Profile, dataset_key: str) -> Dataset:
-    dataset = _get_profile_dataset_from_queryset(
-        Dataset.objects.select_for_update(),
+def _enforced_relationships_touching(dataset_ids):
+    return DatasetRelationship.objects.filter(
+        Q(source_dataset_id__in=dataset_ids) | Q(target_dataset_id__in=dataset_ids),
+        enforce_integrity=True,
+    )
+
+
+def _enforced_related_dataset_ids(dataset_ids: set[int]) -> set[int]:
+    related_ids: set[int] = set()
+    for source_id, target_id in _enforced_relationships_touching(dataset_ids).values_list(
+        "source_dataset_id", "target_dataset_id"
+    ):
+        related_ids.update((source_id, target_id))
+    return related_ids
+
+
+def lock_datasets_for_update(dataset_ids) -> dict[int, Dataset]:
+    """Lock several Dataset rows in one statement, in ascending primary-key order.
+
+    A consistent order means two writers that touch the same pair of datasets from
+    opposite sides queue behind each other instead of deadlocking.
+    """
+    return {
+        dataset.pk: dataset
+        for dataset in Dataset.objects.select_for_update()
+        .filter(pk__in=set(dataset_ids))
+        .order_by("pk")
+    }
+
+
+def get_active_profile_dataset_for_update(
+    profile: Profile,
+    dataset_key: str,
+    *,
+    extra_dataset_ids=(),
+) -> Dataset:
+    """Lock a dataset for a write, plus every dataset joined to it by an enforced relationship.
+
+    Enforced-relationship checks read the other dataset's rows. Under READ COMMITTED
+    that read is only safe if the other dataset is locked too, otherwise two writers on
+    opposite sides of a relationship can both pass validation and commit a dangling
+    reference. Datasets without enforced relationships keep a single-row lock.
+    """
+    resolved = _get_profile_dataset_from_queryset(
+        Dataset.objects.only("id").annotate(
+            rowset_has_enforced_relationships=Exists(
+                DatasetRelationship.objects.filter(
+                    Q(source_dataset_id=OuterRef("pk")) | Q(target_dataset_id=OuterRef("pk")),
+                    enforce_integrity=True,
+                )
+            )
+        ),
         profile,
         dataset_key,
     )
+    lock_ids = {resolved.pk, *extra_dataset_ids}
+    if resolved.rowset_has_enforced_relationships or extra_dataset_ids:
+        lock_ids |= _enforced_related_dataset_ids(lock_ids)
+    locked = lock_datasets_for_update(lock_ids)
+
+    if len(lock_ids) > 1:
+        # A relationship created between the lookup and the lock would have locked
+        # this dataset too, so it is visible now; lock its other side as well.
+        missing_ids = _enforced_related_dataset_ids(lock_ids) - set(locked)
+        if missing_ids:
+            locked.update(lock_datasets_for_update(missing_ids))
+
+    dataset = locked.get(resolved.pk)
+    if dataset is None:
+        raise DatasetServiceError(404, "Dataset not found.")
     _raise_if_archived(dataset)
     return dataset
 
@@ -1686,8 +1750,14 @@ def create_profile_dataset_relationship(
 ) -> dict:
     """Create one lightweight foreign-key-style relationship for a source dataset."""
     with transaction.atomic():
-        source_dataset = get_active_profile_dataset_for_update(profile, dataset_key)
         target_dataset = get_active_profile_dataset(profile, target_dataset_key)
+        # Lock the target with the source (in primary-key order) so existing values
+        # are validated against rows that cannot change until this commits.
+        source_dataset = get_active_profile_dataset_for_update(
+            profile,
+            dataset_key,
+            extra_dataset_ids=(target_dataset.pk,) if enforce_integrity else (),
+        )
         if source_dataset.pk == target_dataset.pk:
             raise DatasetServiceError(
                 400,
