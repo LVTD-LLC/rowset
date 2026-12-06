@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-06
+
+### Security
+
+- Neutralize spreadsheet formulas in CSV exports: headers and cells starting with `=`, `+`, `-`, `@`, a tab, or a carriage return now get a leading `'`. Plain signed numbers are unchanged, and JSONL, XLSX, and SQLite exports stay verbatim.
+
 ## 2026-12-05
 
 - Show dataset creators how to share selected task statuses without exposing internal notes.

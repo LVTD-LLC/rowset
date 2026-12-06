@@ -9,6 +9,7 @@ from hypothesis import strategies as st
 from apps.datasets.choices import DatasetColumnType
 from apps.datasets.services import (
     generated_index_column_name,
+    neutralize_csv_formula,
     normalize_column_schema,
     rows_to_csv_text,
     rows_to_jsonl_text,
@@ -97,7 +98,13 @@ def test_tabular_exports_round_trip_to_the_same_rows(table):
     parquet_export = pl.read_parquet(io.BytesIO(rows_to_parquet_bytes(headers, rows))).to_dicts()
     sqlite_export = sqlite_rows(rows_to_sqlite_bytes(headers, rows))
 
-    assert csv_export == expected
+    assert csv_export == [
+        {
+            neutralize_csv_formula(header): neutralize_csv_formula(value)
+            for header, value in row.items()
+        }
+        for row in expected
+    ]
     assert jsonl_export == expected
     assert parquet_export == expected
     assert sqlite_export == expected
