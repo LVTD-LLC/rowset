@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-06
+
+### Fixed
+
+- Prevent concurrent writes on both sides of an enforced relationship from committing a reference to a deleted row. Writes now lock every dataset joined by an enforced relationship, in a fixed order, before validating.
+
 ## 2026-12-05
 
 - Show dataset creators how to share selected task statuses without exposing internal notes.

@@ -552,3 +552,131 @@ def test_dataset_relationship_settings_form_creates_and_detail_shows_relationshi
     assert f'href="{messages.get_absolute_url()}"' in incoming_content
     assert "CRM Messages</a>.person_id" in incoming_content
     assert "No outgoing relationships." not in incoming_content
+
+
+def _enforced_message_person_relationship(profile):
+    people, messages = create_crm_datasets(profile)
+    DatasetRelationship.objects.create(
+        profile=profile,
+        source_dataset=messages,
+        target_dataset=people,
+        name="Message person",
+        source_column="person_id",
+        target_index_column="person_id",
+        enforce_integrity=True,
+    )
+    return people, messages
+
+
+def _run_in_thread(target, results, key):
+    import threading
+
+    from django.db import connections
+
+    def run():
+        try:
+            results[key] = ("ok", target())
+        except Exception as exc:  # noqa: BLE001 - the test inspects the error type
+            results[key] = ("error", exc)
+        finally:
+            connections.close_all()
+
+    thread = threading.Thread(target=run)
+    thread.start()
+    return thread
+
+
+@pytest.mark.django_db(transaction=True)
+def test_concurrent_target_delete_and_source_create_cannot_leave_dangling_reference(
+    profile, monkeypatch
+):
+    import threading
+    import time
+
+    from apps.api import services as api_services
+    from apps.api.errors import DatasetServiceError
+    from apps.api.services import create_profile_dataset_row, delete_profile_dataset_row
+
+    people, messages = _enforced_message_person_relationship(profile)
+    messages.rows.filter(index_value="M-1").delete()
+    messages.row_count = messages.rows.count()
+    messages.save(update_fields=["row_count"])
+    person_row = people.rows.get(index_value="P-1")
+
+    delete_checked = threading.Event()
+    real_check = api_services._raise_if_target_row_is_referenced
+
+    def slow_check(dataset, index_value):
+        real_check(dataset, index_value)
+        # Widen the window between the "nothing references me" read and the commit.
+        delete_checked.set()
+        time.sleep(0.5)
+
+    monkeypatch.setattr(api_services, "_raise_if_target_row_is_referenced", slow_check)
+    results = {}
+
+    deleter = _run_in_thread(
+        lambda: delete_profile_dataset_row(profile, str(people.key), person_row.id),
+        results,
+        "delete",
+    )
+    assert delete_checked.wait(timeout=5)
+    creator = _run_in_thread(
+        lambda: create_profile_dataset_row(
+            profile,
+            str(messages.key),
+            {"message_id": "M-race", "person_id": "P-1", "body": "Created during delete"},
+        ),
+        results,
+        "create",
+    )
+    deleter.join(timeout=10)
+    creator.join(timeout=10)
+
+    assert results["delete"][0] == "ok"
+    status, error = results["create"]
+    assert status == "error"
+    assert isinstance(error, DatasetServiceError)
+    assert error.status_code == 400
+    assert not people.rows.filter(index_value="P-1").exists()
+    assert not messages.rows.filter(index_value="M-race").exists()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_writers_on_opposite_sides_of_a_relationship_do_not_deadlock(profile):
+    from django.db import OperationalError
+
+    from apps.api.services import create_profile_dataset_row, patch_profile_dataset_row
+
+    people, messages = _enforced_message_person_relationship(profile)
+    person_row = people.rows.get(index_value="P-1")
+    results = {}
+    threads = []
+    for attempt in range(5):
+        threads.append(
+            _run_in_thread(
+                lambda attempt=attempt: create_profile_dataset_row(
+                    profile,
+                    str(messages.key),
+                    {"message_id": f"M-{attempt}-x", "person_id": "P-1", "body": "hi"},
+                ),
+                results,
+                f"create-{attempt}",
+            )
+        )
+        threads.append(
+            _run_in_thread(
+                lambda attempt=attempt: patch_profile_dataset_row(
+                    profile, str(people.key), person_row.id, {"name": f"Ada {attempt}"}
+                ),
+                results,
+                f"patch-{attempt}",
+            )
+        )
+    for thread in threads:
+        thread.join(timeout=20)
+
+    errors = [value for status, value in results.values() if status == "error"]
+    assert not [error for error in errors if isinstance(error, OperationalError)]
+    assert errors == []
+    assert len(results) == 10
