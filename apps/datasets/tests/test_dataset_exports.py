@@ -8,7 +8,12 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.datasets.models import Dataset, DatasetRow
-from apps.datasets.services import iter_export_row_data, rows_to_sqlite_bytes
+from apps.datasets.services import (
+    iter_export_row_data,
+    rows_to_csv_text,
+    rows_to_jsonl_text,
+    rows_to_sqlite_bytes,
+)
 from apps.datasets.tests.dataset_test_helpers import (
     create_ready_dataset,
     sqlite_rows,
@@ -236,3 +241,50 @@ def test_dataset_api_exports_jsonl_xlsx_and_sqlite(api_client, profile):
         "name": "Ada",
         "email": "ada@example.com",
     }
+
+
+@pytest.mark.parametrize(
+    ("value", "exported"),
+    [
+        ("=1+1", "'=1+1"),
+        ("+SUM(A1:A2)", "'+SUM(A1:A2)"),
+        ("-2+3", "'-2+3"),
+        ("@cmd", "'@cmd"),
+        ("\tTab", "'\tTab"),
+        ("\rReturn", "'\rReturn"),
+        ("-12.5", "-12.5"),
+        ("+7", "+7"),
+        ("-1,250.00", "-1,250.00"),
+        ("plain text", "plain text"),
+        ("a=b", "a=b"),
+        ("", ""),
+    ],
+)
+def test_csv_export_neutralizes_formula_cells(value, exported):
+    text = rows_to_csv_text(["name", "value"], [{"name": "Ada", "value": value}])
+
+    assert list(csv.DictReader(io.StringIO(text))) == [{"name": "Ada", "value": exported}]
+
+
+def test_csv_export_neutralizes_formula_headers():
+    text = rows_to_csv_text(["=HYPERLINK(1)", "name"], [{"=HYPERLINK(1)": "x", "name": "Ada"}])
+
+    assert next(csv.reader(io.StringIO(text))) == ["'=HYPERLINK(1)", "name"]
+
+
+def test_jsonl_export_keeps_formula_like_values_verbatim():
+    text = rows_to_jsonl_text(["value"], [{"value": "=1+1"}])
+
+    assert json.loads(text.splitlines()[0]) == {"value": "=1+1"}
+
+
+def test_dataset_export_csv_download_neutralizes_formula_cells(auth_client, profile):
+    dataset = create_ready_dataset(profile)
+    row = DatasetRow.objects.filter(dataset=dataset).order_by("row_number").first()
+    row.data = {**row.data, "name": '=HYPERLINK("https://example.com")'}
+    row.save(update_fields=["data"])
+
+    response = auth_client.get(reverse("dataset_export", args=[dataset.key, "csv"]))
+
+    exported = list(csv.DictReader(io.StringIO(response.content.decode())))
+    assert exported[0]["name"] == '\'=HYPERLINK("https://example.com")'

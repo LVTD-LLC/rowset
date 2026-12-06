@@ -2812,12 +2812,30 @@ def generated_index_column_name(headers: list[str]) -> str:
     return f"{GENERATED_INDEX_BASENAME}_{suffix}"
 
 
+CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def neutralize_csv_formula(value: str) -> str:
+    """Prefix a quote to cells that spreadsheets would evaluate as formulas.
+
+    Plain signed numbers such as ``-12.5`` stay unchanged so numeric columns still
+    import as numbers.
+    """
+    if not value or not value.startswith(CSV_FORMULA_PREFIXES):
+        return value
+    if _is_number(value):
+        return value
+    return f"'{value}"
+
+
 def rows_to_csv_text(headers: list[str], rows) -> str:
     buffer = io.StringIO()
-    writer = csv.DictWriter(buffer, fieldnames=headers, extrasaction="ignore")
-    writer.writeheader()
+    writer = csv.writer(buffer)
+    writer.writerow([neutralize_csv_formula(header) for header in headers])
     for row in rows:
-        writer.writerow(_export_row(headers, row))
+        writer.writerow(
+            [neutralize_csv_formula(value) for value in _export_row_tuple(headers, row)]
+        )
     return buffer.getvalue()
 
 

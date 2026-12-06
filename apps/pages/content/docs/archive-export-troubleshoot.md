@@ -81,6 +81,13 @@ string. JSONL is not the row-list API response: it does not wrap each record in
 `id`, `index_value`, or `data` fields. Keep your dataset's index column in the
 handoff if the next step needs to identify records.
 
+CSV exports protect spreadsheet users from formula injection. A header or cell
+that starts with `=`, `+`, `-`, `@`, a tab, or a carriage return gets a leading
+`'` so Excel, LibreOffice, and Google Sheets show it as text instead of running
+it: `=1+1` exports as `'=1+1`. Plain signed numbers such as `-12.5` export
+unchanged. JSONL, XLSX, and SQLite exports keep values exactly as stored, so use
+one of those when a script needs byte-exact values.
+
 ### Save a private snapshot
 
 Set `ROWSET_API_KEY` privately in your runtime and `DATASET_KEY` to the dataset
