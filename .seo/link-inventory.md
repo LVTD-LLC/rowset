@@ -266,3 +266,8 @@ These route families remain retired and must not be selected as internal-link ta
 - PROVE provenance contract
 - source activity agent evidence chain
 - provenance records for agent-managed rows
+- AI agent inventory
+- inventory of AI agents and their access
+- agent inventory template
+- reconcile agents against issued credentials
+- record agent owners, access, and review dates

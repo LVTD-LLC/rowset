@@ -117,3 +117,4 @@
 |---|---|---|---|---|
 | 2026-09-19 | verify-product | `/vs/google-sheets` | Rechecked MCP, quota/pricing, capacity and Gemini access sources; updated dated buying guidance without changing the comparison verdict. | Current run PR and private Rowset run record; merge/live states recorded separately. |
 | 2026-11-23 | Activation walkthrough | `/blog/data-provenance-ai-agents` | Verify correction and predecessor by separate indexes. | Current PR and private run record. |
+| 2026-12-07 | create-editorial | `/blog/ai-agent-inventory` | New governance guide for the "ai agent inventory" intent (agents, owners, granted access, review, credential reconciliation); disambiguation links with the stock-inventory guide and audit-trail guide. | Current PR and private Rowset run record; merge/live states recorded separately. |

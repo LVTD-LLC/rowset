@@ -2,7 +2,7 @@
 title: "AI Agent for Inventory Management: A Safe Workflow"
 description: "Build an AI inventory agent with stable item IDs, observed counts, proposed actions, approval boundaries, and verified updates."
 published_at: 2026-07-25
-updated_at: 2026-07-25
+updated_at: 2026-12-07
 author: Rasul Kireev
 keywords:
   - AI agent for inventory management
@@ -24,6 +24,8 @@ Start with a controlled reconciliation loop: **observe -> reconcile -> propose -
 -> verify**. The agent can collect trusted observations, match them to stable item IDs, explain
 discrepancies, and prepare bounded actions. A person or policy approves consequential changes, and
 the workflow records what the system of record actually accepted.
+
+_Looking for a list of the AI agents your team runs, with owners and access? See the [AI agent inventory](/blog/ai-agent-inventory) guide._
 
 That structure separates three things that are often collapsed into one spreadsheet:
 
