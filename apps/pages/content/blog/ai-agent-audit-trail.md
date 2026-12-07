@@ -2,7 +2,7 @@
 title: "AI Agent Audit Trail: What to Log and How to Build It"
 description: Build an AI agent audit trail that connects runtime traces, approvals, state changes, outcomes, and privacy controls.
 published_at: 2026-07-19
-updated_at: 2026-07-19
+updated_at: 2026-12-07
 author: Rasul Kireev
 keywords:
   - AI agent audit trail
@@ -68,6 +68,8 @@ An agent trace is optimized for debugging a run. An authorization record proves 
 The OpenAI Agents SDK, for example, traces generations, function tools, handoffs, guardrails, and custom spans. Its current tracing guide also warns that generation and function spans may capture sensitive inputs and outputs ([OpenAI Agents SDK, updated July 2026](https://openai.github.io/openai-agents-python/tracing/)). That trace is valuable for debugging, but it does not by itself prove that a payment settled, a message reached its destination, or a dataset contains the approved value.
 
 Use a shared `trace_id` or `run_id` across the layers. Add the domain resource ID and `approval_id` where relevant. A reviewer should be able to start from a changed customer record, find the action that caused it, inspect the exact approval, and then open the runtime trace without searching by timestamp and guesswork.
+
+The audit trail records what an agent did. Which agents exist, who owns them, and what access each was approved for belong in a separate [AI agent inventory](/blog/ai-agent-inventory), linked by the same agent ID.
 
 ## Build the audit trail in seven steps
 
