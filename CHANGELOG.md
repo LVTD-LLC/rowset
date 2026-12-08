@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08
+
+- Show how to map feedback intake fields to rows and set triage priority with a formula column.
+
 ## 2026-12-05
 
 - Show dataset creators how to share selected task statuses without exposing internal notes.
