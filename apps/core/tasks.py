@@ -1,6 +1,5 @@
 import apprise
 import posthog
-import requests
 from django.conf import settings
 
 from apps.core.analytics import (
@@ -116,27 +115,6 @@ def notify_feedback_apprise(feedback_id: int) -> str:
         return f"Apprise feedback notification failed for feedback {feedback_id}."
 
     return f"Sent Apprise feedback notification for feedback {feedback_id}."
-
-
-def add_email_to_buttondown(email, tag):
-    if not settings.BUTTONDOWN_API_KEY:
-        return "Buttondown API key not found."
-
-    data = {
-        "email_address": str(email),
-        "metadata": {"source": tag},
-        "tags": [tag],
-        "referrer_url": "https://rowset.lvtd.dev",
-        "type": "regular",
-    }
-
-    r = requests.post(
-        "https://api.buttondown.email/v1/subscribers",
-        headers={"Authorization": f"Token {settings.BUTTONDOWN_API_KEY}"},
-        json=data,
-    )
-
-    return r.json()
 
 
 def track_activation_event(

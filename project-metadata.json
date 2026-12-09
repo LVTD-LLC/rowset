@@ -5,7 +5,7 @@
     "generate_blog": "y",
     "generate_docs": "y",
     "use_ai": "y",
-    "use_buttondown": "y",
+    "use_buttondown": "n",
     "use_ci": "y",
     "use_healthchecks": "y",
     "use_mjml": "y",
