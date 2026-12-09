@@ -163,3 +163,41 @@ def test_row_update_service_null_patch_clears_cell(profile):
         "value_changes_recorded": True,
         "index_changed": False,
     }
+
+
+def test_global_row_search_handles_many_wide_datasets(profile):
+    # 100 datasets x 20 search columns is 2000 expressions. Annotating them put
+    # them all in the SELECT list, which PostgreSQL rejects (target-list limit).
+    from apps.datasets.models import Dataset, DatasetRow
+    from apps.datasets.services import apply_dataset_rows_query
+
+    headers = [f"field_{index:02d}" for index in range(20)]
+    datasets = []
+    for dataset_index in range(100):
+        dataset = Dataset.objects.create(
+            profile=profile,
+            name=f"Wide {dataset_index}",
+            headers=headers,
+            index_column=headers[0],
+            row_count=1,
+            preview_rows=[],
+        )
+        data = {header: "" for header in headers}
+        if dataset_index == 42:
+            data["field_19"] = "needle-value"
+        DatasetRow.objects.create(
+            dataset=dataset,
+            row_number=1,
+            index_value=f"row-{dataset_index}",
+            data=data,
+        )
+        datasets.append(dataset)
+
+    queryset = apply_dataset_rows_query(
+        DatasetRow.objects.all(),
+        datasets,
+        query="needle",
+    )
+
+    assert [row.dataset_id for row in queryset] == [datasets[42].id]
+    assert "rowset_multi_search" not in str(queryset.query.values_select)
