@@ -35,6 +35,11 @@ the agent's job:
 - **Admin** for trusted automation that needs to create other agent API keys
   through REST or MCP.
 
+Give each agent its own key so you can revoke one agent without breaking the
+others. If you run several agents, record each one's owner, purpose, permission
+level and review date in an [AI agent inventory](/blog/ai-agent-inventory), and
+periodically compare that list with the keys that actually exist.
+
 ## Installable skills
 
 The canonical `rowset-setup` skill lives in the Rowset repo. The app serves that

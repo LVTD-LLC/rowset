@@ -2,7 +2,7 @@
 title: "MCP OAuth vs API Keys: Choose the Right Auth"
 description: "Compare MCP OAuth with API keys and choose an authorization model for trusted agents or delegated user access."
 published_at: 2026-08-02
-updated_at: 2026-08-02
+updated_at: 2026-12-09
 author: Rasul Kireev
 keywords:
   - MCP OAuth
@@ -104,6 +104,9 @@ delegation.
 Use a provisioned key when the account operator is also the person authorizing the known agent.
 The operator creates a separate credential for the agent, chooses its permission level, stores it
 in the runtime, and revokes or rotates it when the relationship ends.
+Keeping that lifecycle honest is easier with an [AI agent inventory](/blog/ai-agent-inventory):
+one row per agent with its owner, granted credential and next review date, reconciled against the
+keys that are actually active.
 
 ### 2. Who controls the client?
 
