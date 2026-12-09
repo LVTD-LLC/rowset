@@ -4,7 +4,6 @@ from types import SimpleNamespace
 
 from django.test import RequestFactory
 
-from apps.core import signals as core_signals
 from apps.core import stripe_webhooks
 from apps.core import utils as core_utils
 from apps.core.choices import EmailType
@@ -67,30 +66,6 @@ def test_email_retry_logs_binary_outcome_with_separate_delivery_status(
     ]
     assert "private provider response" not in str(events)
     assert "private@example.com" not in str(events)
-
-
-def test_signup_signal_logs_safe_newsletter_job_context(captured_events, monkeypatch):
-    monkeypatch.setattr(core_signals, "async_task", lambda *args, **kwargs: "job-123")
-
-    core_signals.add_email_to_buttondown_on_confirm(
-        sender=object(),
-        email_address="private@example.com",
-    )
-    core_signals.handle_user_signed_up(
-        sender=object(),
-        request=object(),
-        user=SimpleNamespace(id=7),
-        sociallogin=SimpleNamespace(user=SimpleNamespace(email="private@example.com")),
-    )
-
-    events = [
-        event for event in captured_events if event.get("event") == "newsletter.subscription.queued"
-    ]
-    assert [event["trigger"] for event in events] == ["email_confirmation", "social_signup"]
-    assert all(event["outcome"] == "success" for event in events)
-    assert all(event["job.id"] == "job-123" for event in events)
-    assert "private@example.com" not in str(events)
-    assert "kwargs" not in str(events)
 
 
 def test_stripe_webhook_does_not_log_django_request_object(captured_events):

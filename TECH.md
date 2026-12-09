@@ -16,7 +16,7 @@
 - Local containers: Docker Compose with Postgres, Redis, backend, workers,
   frontend Node 24, Mailhog, Stripe CLI, MJML, and MinIO.
 - Observability/integrations: Sentry, PostHog, Chatwoot, Mailgun,
-  Buttondown, Stripe, S3-compatible storage.
+  Stripe, S3-compatible storage.
 
 ## Commands
 

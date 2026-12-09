@@ -5,7 +5,6 @@ password reset and existing-account notices) share Django's configured mail back
 Production uses Anymail's Mailgun backend and `mg.rowset.app`, with the visible
 sender `Rowset <rasul@rowset.app>`. Error mail uses `Rowset Errors <rasul@rowset.app>`.
 No newsletter, Listmonk instance or receiving mailbox is provisioned by this setup.
-Existing optional Buttondown integration is unchanged.
 
 ## Configuration
 

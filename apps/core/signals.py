@@ -3,17 +3,12 @@ from django.contrib.auth.models import User
 from django.contrib.auth.signals import user_logged_in
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from django_q.tasks import async_task
 
 from apps.core.analytics import track_user_logged_in_event
 from apps.core.choices import TrialReward
 from apps.core.models import Profile, ProfileStates
 from apps.core.openai_ads import mark_registration_completed
-from apps.core.tasks import add_email_to_buttondown
 from apps.core.trials import claim_trial_reward
-from rowset.utils import get_rowset_logger
-
-logger = get_rowset_logger(__name__)
 
 
 @receiver(post_save, sender=User)
@@ -28,17 +23,6 @@ def create_user_profile(sender, instance, created, **kwargs):
     if instance.id == 1:
         # Use update() to avoid triggering the signal again
         User.objects.filter(id=1).update(is_staff=True, is_superuser=True)
-
-
-@receiver(email_confirmed)
-def add_email_to_buttondown_on_confirm(sender, **kwargs):
-    job_id = async_task(add_email_to_buttondown, kwargs["email_address"], tag="user")
-    logger.info(
-        "newsletter.subscription.queued",
-        trigger="email_confirmation",
-        outcome="success",
-        **{"job.id": str(job_id)},
-    )
 
 
 @receiver(email_confirmed, dispatch_uid="rowset.claim_email_verification_trial_reward")
@@ -67,14 +51,3 @@ def track_user_logged_in(sender, request, user, **kwargs):
 @receiver(user_signed_up)
 def handle_user_signed_up(sender, request, user, **kwargs):
     mark_registration_completed(request)
-    if "sociallogin" in kwargs:
-        email = kwargs["sociallogin"].user.email
-        if email:
-            job_id = async_task(add_email_to_buttondown, email, tag="user")
-            logger.info(
-                "newsletter.subscription.queued",
-                trigger="social_signup",
-                user_id=user.id,
-                outcome="success",
-                **{"job.id": str(job_id)},
-            )

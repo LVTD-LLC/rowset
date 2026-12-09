@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-09
+
+- Remove the unused Buttondown newsletter integration and its `BUTTONDOWN_API_KEY` setting. Signups no longer queue a subscriber request.
+
 ## 2026-12-08
 
 - Show how to map feedback intake fields to rows and set triage priority with a formula column.

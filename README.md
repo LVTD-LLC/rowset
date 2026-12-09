@@ -59,7 +59,7 @@ automation.
 | Assets | Custom Node 24 build script in `scripts/build-assets.mjs` |
 | Local stack | Docker Compose with Postgres, Redis, backend, workers, frontend, Mailhog, Stripe CLI, MJML, and MinIO |
 | Observability | Sentry and PostHog |
-| Integrations | Mailgun, Buttondown, Stripe, Chatwoot, S3-compatible storage, Qdrant/OpenRouter for optional vector search |
+| Integrations | Mailgun, Stripe, Chatwoot, S3-compatible storage, Qdrant/OpenRouter for optional vector search |
 | Active deployment path | Docker images plus CapRover GitHub Actions |
 
 ## Product Boundaries
@@ -691,7 +691,6 @@ workers share that volume. Django's default media storage uses the separate
 | --- | --- |
 | `MAILGUN_API_KEY` | Enables Mailgun transactional email. Empty uses console email fallback outside local SMTP. |
 | `MAILGUN_SENDER_DOMAIN` | Optional Mailgun sender domain. Defaults to `mg.lvtd.dev` in settings. |
-| `BUTTONDOWN_API_KEY` | Optional Buttondown integration. |
 | `ROWSET_FEEDBACK_APPRISE_URLS` | Optional comma-separated Apprise URLs for feedback notifications. |
 | `ROWSET_FEEDBACK_APPRISE_TITLE` | Optional Apprise notification title for feedback submissions. |
 | `CHATWOOT_BASE_URL` | Optional Chatwoot support widget base URL. |
