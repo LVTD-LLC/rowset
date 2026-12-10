@@ -1,8 +1,8 @@
 ---
-title: "Crosswalk Table for AI Agents: Map IDs Safely"
-description: "Build a crosswalk table that maps source IDs to canonical records with review status, evidence, and exact Rowset lookups for AI agents."
+title: "Crosswalk Table: Definition, Example, and How to Build One"
+description: "A crosswalk table maps values or IDs from one system to another. See a customer-ID example, the columns to include, and how AI agents use one safely."
 published_at: 2026-08-07
-updated_at: 2026-11-04
+updated_at: 2026-12-10
 author: Rasul Kireev
 keywords:
   - crosswalk table
