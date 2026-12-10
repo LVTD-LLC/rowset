@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-10
+
+- Retitle the crosswalk table guide around its definition and worked example so searchers can tell it answers what a crosswalk table is.
+
 ## 2026-12-09
 
 - Remove the unused Buttondown newsletter integration and its `BUTTONDOWN_API_KEY` setting. Signups no longer queue a subscriber request.
