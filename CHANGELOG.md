@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11
+
+- Add a tool-type decision table and a "best AI tool for data entry" answer to the AI data-entry guide, so readers comparing tools can match a tool category to their source and destination.
+
 ## 2026-12-10
 
 - Retitle the crosswalk table guide around its definition and worked example so searchers can tell it answers what a crosswalk table is.
