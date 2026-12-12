@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12
+
+- Add a point-in-time query comparison to the AI agent database guide, covering which databases support `AS OF` reads, how long each keeps history, and where Rowset fits.
+
 ## 2026-12-11
 
 - Add a tool-type decision table and a "best AI tool for data entry" answer to the AI data-entry guide, so readers comparing tools can match a tool category to their source and destination.

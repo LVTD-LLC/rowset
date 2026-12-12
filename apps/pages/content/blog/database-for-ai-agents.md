@@ -2,7 +2,7 @@
 title: "How to Choose a Database for AI Agents"
 description: "Choose an AI agent database by separating conversation, checkpoints, retrieval, operational state, artifacts, and audit evidence."
 published_at: 2026-07-20
-updated_at: 2026-10-11
+updated_at: 2026-12-12
 author: Rasul Kireev
 keywords:
   - database for AI agents
@@ -135,6 +135,24 @@ That is a different contract from current operational state. A mutable table can
 
 The [AI agent audit-trail guide](/blog/ai-agent-audit-trail) provides a concrete event envelope and the full trace-to-decision-to-change model. At minimum, carry a run or trace ID, actor, action, target, authorization result, outcome, and safe evidence reference across the execution boundary.
 
+### Which databases support point-in-time queries for auditing agent actions?
+
+A point-in-time query reads a table as it was at an earlier moment, for example `FOR SYSTEM_TIME AS OF` in SQL:2011-style system-versioned tables. That helps an investigator see the state an agent probably read before it acted. Support and retention differ sharply between engines (checked December 2026):
+
+| Database | Syntax | How far back you can read |
+|---|---|---|
+| SQL Server and Azure SQL | System-versioned temporal tables, `FOR SYSTEM_TIME AS OF` ([Microsoft](https://learn.microsoft.com/en-us/sql/relational-databases/tables/temporal-tables)) | Until rows are removed from the history table |
+| MariaDB | System-versioned tables, `FOR SYSTEM_TIME AS OF` ([MariaDB](https://mariadb.com/docs/server/reference/sql-structure/temporal-tables/system-versioned-tables)) | Until history is removed or partitioned away |
+| Oracle Database | Flashback Query, `AS OF TIMESTAMP` ([Oracle](https://docs.oracle.com/en/database/oracle/oracle-database/19/adfns/flashback.html)) | Limited by retained undo data (`undo_retention`) |
+| CockroachDB | `AS OF SYSTEM TIME` ([Cockroach Labs](https://www.cockroachlabs.com/docs/stable/as-of-system-time)) | The garbage-collection window; `gc.ttlseconds` defaults to 4 hours |
+| BigQuery | `FOR SYSTEM_TIME AS OF` ([Google Cloud](https://docs.cloud.google.com/bigquery/docs/time-travel)) | The time travel window, up to seven days |
+| Snowflake | Time Travel, `AT` / `BEFORE` ([Snowflake](https://docs.snowflake.com/en/user-guide/data-time-travel)) | Default 1 day; up to 90 days on Enterprise Edition and higher |
+| PostgreSQL | No native system-versioned tables; the current docs list SQL feature T180 as unsupported ([PostgreSQL](https://www.postgresql.org/docs/current/unsupported-features-sql-standard.html)) | Only what your own triggers or history tables keep |
+
+Two cautions before you rely on this for agent audits. First, short engine windows (hours in CockroachDB's default, days in BigQuery and Snowflake) are recovery features, not retention policies: an investigation that starts next month will find nothing. Second, a point-in-time read shows the stored state at a timestamp, not what the agent actually observed or why it acted. Record the version or timestamp the agent read in the audit event itself, and keep a history table with an explicit retention period when reconstruction matters.
+
+Rowset does not offer `AS OF` queries. Its dataset mutation history is a signed-in dashboard view, not a queryable point-in-time API, so pair it with a store that has the history guarantees you need.
+
 ## One database or several?
 
 Start with the smallest stack that preserves the contracts. A single relational database may be enough for conversation items, checkpoints, structured state, metadata, and audit events, especially for a small product. Add vector capability or object storage when the workload requires it.
@@ -209,6 +227,10 @@ Often, yes. PostgreSQL can hold relational state, session items, checkpoints, me
 ### Should an AI agent connect directly to a production database?
 
 Usually expose a bounded API or typed tool instead. A service boundary can enforce authentication, validation, permissions, idempotency, and audit rules before a write reaches the database. Direct database access may be appropriate for a tightly controlled internal tool, but it should not be the casual default.
+
+### Which databases can show the data an AI agent saw at a specific time?
+
+SQL Server, MariaDB, Oracle, CockroachDB, BigQuery and Snowflake all support point-in-time reads, but their history windows range from hours to whatever your history table retains. PostgreSQL has no native system-versioned tables, so use triggers or an application history table. In every engine, also log the record version or timestamp the agent read.
 
 ### Is MCP a database for AI agents?
 
