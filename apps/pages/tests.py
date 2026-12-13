@@ -554,7 +554,7 @@ def test_public_markdown_routes_return_markdown(client, path):
         ("/changelog.md", "# Changelog"),
         (
             "/docs/database-mcp-server.md",
-            "# MCP Database: Direct Access vs Agent-Managed Data",
+            "# MCP Database Servers: Options by Database and When to Use Rowset",
         ),
         ("/vs/airtable.md", "# Rowset vs Airtable"),
         ("/vs/google-sheets.md", "# Rowset vs Google Sheets"),
@@ -1917,7 +1917,7 @@ def test_database_mcp_server_explanation_has_required_links_and_schema(client):
     text = strip_tags(content)
     words = re.findall(r"\b[\w'-]+\b", text)
 
-    assert "MCP Database: Direct Access vs Agent-Managed Data" in content
+    assert "MCP Database Servers: Options by Database and When to Use Rowset" in content
     assert len(words) >= 2500
     assert reverse("docs_page", kwargs={"slug": "connect-mcp"}) in content
     assert reverse("docs_page", kwargs={"slug": "dataset-api"}) in content
@@ -1937,7 +1937,7 @@ def test_database_mcp_server_explanation_has_required_links_and_schema(client):
     assert breadcrumb["itemListElement"][1]["item"].endswith(
         reverse("docs_page", kwargs={"slug": "quickstart"})
     )
-    assert len(faq["mainEntity"]) == 4
+    assert len(faq["mainEntity"]) == 5
 
 
 def test_authenticated_database_mcp_server_explanation_uses_app_shell(client):

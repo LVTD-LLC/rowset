@@ -1,21 +1,21 @@
 {% extends docs_base_template %}
 {% load static %}
 {% block meta %}
-    <title>MCP Database: Direct Access vs Agent-Managed Data</title>
+    <title>MCP Database Servers: Options by Database and When to Use Rowset</title>
     <meta name="description"
-          content="Compare direct database MCP servers with Rowset's hosted dataset model, including permissions, stable row identity, safety, and best-fit use cases." />
+          content="Find a maintained MCP server for PostgreSQL, MySQL, SQL Server, MongoDB, or BigQuery, then compare direct database access with Rowset's agent-managed datasets." />
     <meta name="robots" content="{{ search_robots_policy }}" />
     <link rel="canonical" href="{{ canonical_url }}" />
     <meta property="og:type" content="article" />
     <meta property="og:title"
-          content="MCP Database: Direct Access vs Agent-Managed Data" />
+          content="MCP Database Servers: Options by Database and When to Use Rowset" />
     <meta property="og:url"
           content="https://{{ request.get_host }}{% url 'docs_page' slug='database-mcp-server' %}" />
     <meta property="og:description"
           content="Compare direct database MCP access with Rowset's private dataset model for agent workflows, permissions, stable row identity, and safer operations." />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:title"
-          content="MCP Database: Direct Access vs Agent-Managed Data" />
+          content="MCP Database Servers: Options by Database and When to Use Rowset" />
     <meta name="twitter:description"
           content="How to choose between direct database MCP access and Rowset's private backend for agent-managed workflow data." />
 {% endblock meta %}
@@ -28,7 +28,7 @@
                    class="fb-focus inline-flex rounded-md text-sm font-semibold text-emerald-700 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200">&larr; Rowset</a>
                 <div class="mt-8 flex justify-end">{% include "components/ai_reader_menu.html" %}</div>
                 <h1 class="mt-4 text-4xl font-semibold leading-none text-slate-950 dark:text-white sm:text-5xl lg:text-6xl">
-                    MCP Database: Direct Access vs Agent-Managed Data
+                    MCP Database Servers: Options by Database and When to Use Rowset
                 </h1>
                 <p class="mt-6 text-lg leading-8 text-slate-700 dark:text-slate-300">
                     An MCP database server gives an AI agent controlled tools for an existing database. Rowset solves a different job: it gives trusted agents a hosted, private backend for workflow rows they create and maintain through MCP, REST, or CLI.
@@ -99,6 +99,75 @@
                             </tr>
                         </tbody>
                     </table>
+                    <h2 id="which-mcp-server-should-you-use-for-each-database">Which MCP server should you use for each database?</h2>
+                    <p>
+                        Most searches for an MCP database start with one engine. This table lists maintained options documented by the database vendor or a major platform, checked against their current documentation on 13 December 2026. It is a starting point, not a security review: confirm the current release, connector list, and permission model before connecting production data.
+                    </p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Database</th>
+                                <th scope="col">Maintained MCP options</th>
+                                <th scope="col">What to check first</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>PostgreSQL</td>
+                                <td>
+                                    Google's <a href="https://github.com/googleapis/mcp-toolbox">MCP Toolbox for Databases</a> (<code>--prebuilt=postgres</code>); Microsoft's <a href="https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/overview">SQL MCP Server</a> through Data API builder; the <a href="https://github.com/supabase-community/supabase-mcp">Supabase MCP server</a> for Supabase projects
+                                </td>
+                                <td>
+                                    The original PostgreSQL reference server from the MCP project is <a href="https://github.com/modelcontextprotocol/servers">archived</a>. Supabase documents a <code>read_only=true</code> option.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>MySQL and MariaDB</td>
+                                <td>MCP Toolbox (MySQL and MariaDB sources); SQL MCP Server (MySQL)</td>
+                                <td>Toolbox prebuilt tools include raw SQL execution, so the database user's grants are the real boundary.</td>
+                            </tr>
+                            <tr>
+                                <td>SQL Server and Azure SQL</td>
+                                <td>
+                                    Microsoft's SQL MCP Server, included in <a href="https://learn.microsoft.com/en-us/azure/data-api-builder/overview">Data API builder</a> 1.7 and later; MCP Toolbox also lists SQL Server
+                                </td>
+                                <td>
+                                    SQL MCP Server exposes only the tables, views, and stored procedures named in its configuration, with per-role permissions.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>SQLite</td>
+                                <td>
+                                    No vendor-maintained server; the SQLite reference server is <a href="https://github.com/modelcontextprotocol/servers">archived</a>, and community servers vary
+                                </td>
+                                <td>Treat it as a local development tool, and check that the project is maintained before relying on it.</td>
+                            </tr>
+                            <tr>
+                                <td>MongoDB</td>
+                                <td>
+                                    The official <a href="https://github.com/mongodb-js/mongodb-mcp-server">MongoDB MCP Server</a>, run locally or as a MongoDB-hosted Atlas server over OAuth; MCP Toolbox also lists MongoDB
+                                </td>
+                                <td>
+                                    MongoDB's setup examples include <code>--readOnly</code>; remove it only when the agent must write.
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>BigQuery, Spanner, AlloyDB, and Cloud SQL</td>
+                                <td>MCP Toolbox</td>
+                                <td>Use a dedicated service identity with access to only the datasets the agent needs.</td>
+                            </tr>
+                            <tr>
+                                <td>New agent-owned workflow rows (no existing database)</td>
+                                <td>
+                                    Rowset's hosted <a href="{% url 'docs_page' slug='connect-mcp' %}">MCP server</a>
+                                </td>
+                                <td>Rowset stores rows your agent creates; it does not connect to or sync with an existing database.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p>
+                        Two warnings apply across this table. MCP Toolbox's own documentation says its <a href="https://mcp-toolbox.dev/documentation/configuration/prebuilt-configs/">prebuilt configs</a> are meant for build-time work with trusted developers, not for run-time agents serving untrusted users; build custom parameterized tools for production. And tool annotations or client confirmation prompts are not a database security boundary: grant the server identity only the privileges the agent should use.
+                    </p>
                     <h2>A three-question MCP database decision test</h2>
                     <ol>
                         <li>
@@ -242,13 +311,22 @@
                     </p>
                     <h3>Which databases support MCP?</h3>
                     <p>
-                        MCP itself is database-neutral. Server implementations currently support systems including PostgreSQL, MySQL, SQL Server, SQLite, warehouses, and several NoSQL databases. Choose by the operations and safeguards you need, then verify the implementation's current connector list, authentication model, permission controls, and maintenance status.
+                        MCP itself is database-neutral. Maintained servers currently cover PostgreSQL, MySQL, MariaDB, SQL Server, MongoDB, BigQuery, Spanner, and other engines; Google's MCP Toolbox alone lists more than a dozen. See the <a href="#which-mcp-server-should-you-use-for-each-database">server options by database</a> table above, then verify the implementation's current connector list, authentication model, permission controls, and maintenance status.
+                    </p>
+                    <h3>Is there an official PostgreSQL MCP server?</h3>
+                    <p>
+                        The PostgreSQL reference server published by the MCP project is archived. For maintained options, use Google's MCP Toolbox for Databases, Microsoft's SQL MCP Server through Data API builder, or the Supabase MCP server if your database runs on Supabase. Connect any of them with a read-only database role first.
                     </p>
                     <h2>Primary sources</h2>
                     <ul>
                         <li><a href="https://modelcontextprotocol.io/docs/tutorials/security/authorization">Model Context Protocol: Understanding Authorization in MCP</a></li>
                         <li><a href="https://github.com/googleapis/mcp-toolbox">Google: MCP Toolbox for Databases</a></li>
                         <li><a href="https://learn.microsoft.com/en-us/azure/data-api-builder/mcp/overview">Microsoft: SQL MCP Server overview</a></li>
+                        <li><a href="https://learn.microsoft.com/en-us/azure/data-api-builder/overview">Microsoft: What is Data API builder?</a></li>
+                        <li><a href="https://mcp-toolbox.dev/documentation/configuration/prebuilt-configs/">MCP Toolbox: Prebuilt configs</a></li>
+                        <li><a href="https://github.com/mongodb-js/mongodb-mcp-server">MongoDB MCP Server</a></li>
+                        <li><a href="https://github.com/supabase-community/supabase-mcp">Supabase MCP Server</a></li>
+                        <li><a href="https://github.com/modelcontextprotocol/servers">Model Context Protocol reference servers and archive list</a></li>
                     </ul>
                     <h2>Bottom line</h2>
                     <p>
