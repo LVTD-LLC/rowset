@@ -415,7 +415,7 @@ class DatabaseMcpServerExplanationView(TemplateView):
                 article_schema(
                     headline="MCP Database Servers: Options by Database and When to Use Rowset",
                     description=(
-                        "Find a maintained MCP server for PostgreSQL, MySQL, SQL Server, SQLite, "
+                        "Find a maintained MCP server for PostgreSQL, MySQL, SQL Server, "
                         "MongoDB, or BigQuery, then compare direct database access with Rowset's "
                         "agent-managed datasets."
                     ),

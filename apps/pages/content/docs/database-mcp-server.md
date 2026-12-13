@@ -1,6 +1,6 @@
 ---
 title: "MCP Database Servers: Options by Database and When to Use Rowset"
-description: Find a maintained MCP server for PostgreSQL, MySQL, SQL Server, SQLite, MongoDB, or BigQuery, then compare direct database access with Rowset's agent-managed datasets.
+description: Find a maintained MCP server for PostgreSQL, MySQL, SQL Server, MongoDB, or BigQuery, then compare direct database access with Rowset's agent-managed datasets.
 keywords: MCP database, database MCP, database MCP server, PostgreSQL MCP server, SQL Server MCP server, MongoDB MCP server, Rowset MCP
 updated_at: 2026-12-13
 ---
