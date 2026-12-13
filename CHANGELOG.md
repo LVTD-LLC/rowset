@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13
+
+- Add an MCP server options table to the MCP database guide, listing maintained servers for PostgreSQL, MySQL, SQL Server, SQLite, MongoDB, and Google Cloud databases, with what to check before connecting each.
+
 ## 2026-12-12
 
 - Add a point-in-time query comparison to the AI agent database guide, covering which databases support `AS OF` reads, how long each keeps history, and where Rowset fits.

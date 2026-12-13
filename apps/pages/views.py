@@ -413,15 +413,15 @@ class DatabaseMcpServerExplanationView(TemplateView):
         context["schema_json"] = json_ld(
             [
                 article_schema(
-                    headline="MCP Database: Direct Access vs Agent-Managed Data",
+                    headline="MCP Database Servers: Options by Database and When to Use Rowset",
                     description=(
-                        "Compare direct database MCP servers with Rowset's hosted dataset model, "
-                        "including permissions, stable row identity, safety, and best-fit use "
-                        "cases."
+                        "Find a maintained MCP server for PostgreSQL, MySQL, SQL Server, SQLite, "
+                        "MongoDB, or BigQuery, then compare direct database access with Rowset's "
+                        "agent-managed datasets."
                     ),
                     path=path,
                     date_published="2026-07-05",
-                    date_modified="2026-07-21",
+                    date_modified="2026-12-13",
                 ),
                 breadcrumb_list_schema(
                     (
@@ -459,12 +459,19 @@ class DatabaseMcpServerExplanationView(TemplateView):
                         ),
                         (
                             "Which databases support MCP?",
-                            "MCP itself is database-neutral. Server implementations currently "
-                            "support systems including PostgreSQL, MySQL, SQL Server, SQLite, "
-                            "warehouses, and several NoSQL databases. Choose by the operations and "
-                            "safeguards you need, then verify the implementation's current "
-                            "connector list, authentication model, permission controls, and "
-                            "maintenance status.",
+                            "MCP itself is database-neutral. Maintained servers currently cover "
+                            "PostgreSQL, MySQL, MariaDB, SQL Server, MongoDB, BigQuery, Spanner, "
+                            "and other engines; Google's MCP Toolbox alone lists more than a "
+                            "dozen. Verify the implementation's current connector list, "
+                            "authentication model, permission controls, and maintenance status.",
+                        ),
+                        (
+                            "Is there an official PostgreSQL MCP server?",
+                            "The PostgreSQL reference server published by the MCP project is "
+                            "archived. For maintained options, use Google's MCP Toolbox for "
+                            "Databases, Microsoft's SQL MCP Server through Data API builder, or "
+                            "the Supabase MCP server if your database runs on Supabase. Connect "
+                            "any of them with a read-only database role first.",
                         ),
                     )
                 ),
