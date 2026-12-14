@@ -2,7 +2,7 @@
 title: "AI agent memory vs structured state: what goes where?"
 description: "Use memory for recall and structured state for current records an AI agent must inspect, update, and share without guessing."
 published_at: 2026-07-14
-updated_at: 2026-10-21
+updated_at: 2026-12-14
 author: Rasul Kireev
 keywords:
   - AI agent memory vs state
@@ -358,7 +358,9 @@ result alone.
 No. MCP standardizes how AI applications access resources and invoke tools. An
 MCP server can expose a memory store, a dataset, a database, or another service.
 The protocol is the interface; the connected system still needs a clear data
-model and authority boundary.
+model and authority boundary. If the state already lives in a database, compare
+[MCP database servers by database](/docs/database-mcp-server) before giving an
+agent direct access.
 
 ### When is Rowset the right structured-state layer?
 

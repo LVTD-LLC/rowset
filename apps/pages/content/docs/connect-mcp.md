@@ -139,8 +139,9 @@ If you are comparing Rowset with open-source database workspaces, read
 If your team is choosing between spreadsheet-style backends, see
 [NocoDB alternatives for AI-agent-managed datasets](/blog/nocodb-alternatives).
 
-Read [MCP Database: Direct Access vs Agent-Managed Data](/docs/database-mcp-server)
-for the longer decision guide, including permission boundaries and stable row identity.
+Read [MCP database servers: options by database and when to use Rowset](/docs/database-mcp-server)
+to pick a server for PostgreSQL, MySQL, SQL Server, SQLite, or MongoDB, and for the
+longer decision guide on permission boundaries and stable row identity.
 
 ## Reference
 
