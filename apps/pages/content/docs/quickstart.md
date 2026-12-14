@@ -23,7 +23,7 @@ columns, exports, or public previews.
 Use this walkthrough when your agent needs to create and maintain its own
 workflow records, such as tasks, research notes, or feedback. If the task is to
 query existing production tables instead, first read
-[MCP database: direct access vs agent-managed data](/docs/database-mcp-server).
+[MCP database servers: options by database and when to use Rowset](/docs/database-mcp-server).
 That guide explains which system should remain the source of truth; connecting
 Rowset does not connect your agent to an upstream database automatically.
 

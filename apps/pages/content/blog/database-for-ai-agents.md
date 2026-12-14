@@ -2,7 +2,7 @@
 title: "How to Choose a Database for AI Agents"
 description: "Choose an AI agent database by separating conversation, checkpoints, retrieval, operational state, artifacts, and audit evidence."
 published_at: 2026-07-20
-updated_at: 2026-12-12
+updated_at: 2026-12-14
 author: Rasul Kireev
 keywords:
   - database for AI agents
@@ -115,7 +115,7 @@ Evaluate this layer with five questions:
 4. **Authorization:** Can access be limited by account, project, dataset, and action?
 5. **Review:** Can a human inspect current state without asking the agent to narrate it?
 
-For a full application with transactions, custom constraints, joins, and application-specific server logic, use a relational application database and expose a narrow service API. Do not give a general-purpose agent unrestricted production SQL merely because a database MCP server makes that possible.
+For a full application with transactions, custom constraints, joins, and application-specific server logic, use a relational application database and expose a narrow service API. Do not give a general-purpose agent unrestricted production SQL merely because a database MCP server makes that possible. If you do connect one, the [MCP database server options by database](/docs/database-mcp-server#which-mcp-server-should-you-use-for-each-database) list maintained servers for PostgreSQL, MySQL, SQL Server, SQLite, and MongoDB, and what to check before granting access.
 
 For delegated row-based work, an [agent-managed dataset](/blog/agent-managed-datasets) can be the smaller useful surface. Rowset gives trusted agents private MCP and REST access to structured datasets with headers, an index column, semantic schema, instructions, and metadata. Humans keep a dashboard, exports, and optional read-only previews.
 
@@ -234,7 +234,7 @@ SQL Server, MariaDB, Oracle, CockroachDB, BigQuery and Snowflake all support poi
 
 ### Is MCP a database for AI agents?
 
-No. MCP is an interface for exposing resources, prompts, and tools to AI applications ([official MCP architecture, checked July 2026](https://modelcontextprotocol.io/docs/learn/architecture)). An MCP server may connect to a database, dataset service, search system, or file store. The underlying system still owns identity, validation, authorization, durability, and recovery.
+No. MCP is an interface for exposing resources, prompts, and tools to AI applications ([official MCP architecture, checked July 2026](https://modelcontextprotocol.io/docs/learn/architecture)). An MCP server may connect to a database, dataset service, search system, or file store. The underlying system still owns identity, validation, authorization, durability, and recovery. To compare servers that connect agents to a specific database, see [MCP database servers by database](/docs/database-mcp-server).
 
 ## The operating rule
 

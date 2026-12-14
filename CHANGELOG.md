@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14
+
+- Link to the MCP database server options guide from the AI agent database and memory-vs-state guides, and update its link text in the MCP, Dataset API, and quickstart docs to match the guide's current title.
+
 ## 2026-12-13
 
 - Add an MCP server options table to the MCP database guide, listing maintained servers for PostgreSQL, MySQL, SQL Server, SQLite, MongoDB, and Google Cloud databases, with what to check before connecting each.

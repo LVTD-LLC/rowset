@@ -32,7 +32,7 @@ full application database. Use the REST API when a script or app already speaks
 HTTP; use [Connect over MCP](/docs/connect-mcp) when an agent can
 discover tools and schemas directly. If you are deciding whether an agent should connect directly
 to a database or use Rowset as a private dataset layer, read
-[MCP Database: Direct Access vs Agent-Managed Data](/docs/database-mcp-server).
+[MCP database servers: options by database and when to use Rowset](/docs/database-mcp-server).
 
 <h2 id="authentication" style="scroll-margin-top: 5rem">Authentication</h2>
 
