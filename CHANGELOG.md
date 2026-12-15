@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15
+
+- Retitle the data provenance guide around its definition and add a short answer to how data provenance differs from data lineage.
+
 ## 2026-12-14
 
 - Link to the MCP database server options guide from the AI agent database and memory-vs-state guides, and update its link text in the MCP, Dataset API, and quickstart docs to match the guide's current title.
