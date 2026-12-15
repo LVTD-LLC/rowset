@@ -1,8 +1,8 @@
 ---
-title: "Data Provenance for AI Agents: What to Record"
-description: "Use a practical data-provenance contract to connect AI-agent results to sources, runs, methods, reviewers, and evidence without copying sensitive payloads."
+title: "What Is Data Provenance? Definition, Lineage, and AI Agents"
+description: "Data provenance is the recorded origin and production history of data. See how it differs from data lineage and what AI agents should record for each result."
 published_at: 2026-08-25
-updated_at: 2026-11-23
+updated_at: 2026-12-15
 author: Rasul Kireev
 keywords:
   - data provenance
@@ -80,6 +80,10 @@ link. It cannot replace source evaluation or result validation.
 
 <a id="provenance-vs-lineage"></a>
 ## What is the difference between data provenance and data lineage?
+
+Short answer: data lineage shows how data moves between datasets, jobs, and systems. Data
+provenance explains how one specific result was produced: from which source version, by which
+activity and method, and under whose responsibility.
 
 Terminology varies by system. In this guide, data lineage emphasizes movement among datasets, jobs,
 and systems. Data provenance may also capture the source version, generating activity, responsible
