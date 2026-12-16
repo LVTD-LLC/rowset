@@ -1,14 +1,16 @@
 ---
 title: "AI Agent Audit Trail: What to Log and How to Build It"
-description: Build an AI agent audit trail that connects runtime traces, approvals, state changes, outcomes, and privacy controls.
+description: Build an AI agent audit trail that connects runtime traces, approvals, state changes, and outcomes, including sub-agent delegation and how to recover from a bad write.
 published_at: 2026-07-19
-updated_at: 2026-12-07
+updated_at: 2026-12-16
 author: Rasul Kireev
 keywords:
   - AI agent audit trail
   - AI agent audit log
   - AI agent observability
   - agent tool call logging
+  - multi-agent audit trail
+  - AI agent audit trail rollback
 topics:
   - agent security
   - audit trails
@@ -180,6 +182,52 @@ An audit trail that works only on successful calls is incomplete. Test these cas
 
 The guide to [idempotent AI-agent updates](/blog/idempotent-ai-agent-updates) covers the identity, desired-state, confirmation, and reconciliation contract behind retry-safe writes.
 
+## Multi-agent and sub-agent audit trails
+
+When one agent delegates to another, the hard question is no longer "which agent acted?" but "on whose authority, and through which chain?" A sub-agent that writes a record with its own credential looks, in a flat log, like it decided to act on its own.
+
+Record delegation as its own event and carry the chain forward:
+
+| Field | Why it matters | Example |
+|---|---|---|
+| `delegation_id` | Identifies one hand-off from a parent agent to a sub-agent | `dlg_7f42_03` |
+| `parent_run_id` | Joins the sub-agent's run to the run that started it | `run_content_184` |
+| `delegated_by` | Names the agent or user that handed off the work | `agent:planner-prod` |
+| `on_behalf_of` | Keeps the originating user or service visible at every depth | `user:ops-team` |
+| `delegated_scope` | States what the sub-agent was allowed to do | `rows:update:TASK-*` |
+| `depth` | Shows how far from the original request the action happened | `2` |
+
+Practical rules:
+
+- Log `delegation.created` in the parent before the sub-agent starts, with the scope it was granted. The sub-agent's tool events then reference `delegation_id`, not just their own `run_id`.
+- Never let a sub-agent widen its scope. If it needs more access, that is a new authorization event in the parent chain, not a silent credential swap.
+- Give each agent its own credential and actor ID. A shared key makes delegated actions indistinguishable from direct ones.
+- Keep one `trace_id` across the whole tree so an investigator can open the root run and see every branch.
+- When several agents write to the same records, the state-change history should name the acting agent and the delegation, so "who changed this?" has one answer instead of "the orchestrator, probably."
+
+The same separation applies to shared memory between agents: a shared store that any agent can write without attribution is a coordination surface, not an audit trail.
+
+## Can you roll back from an AI agent audit trail?
+
+Only if you recorded enough to compute the reversal, and even then an audit trail is a record, not an undo button. Rollback is a new, authorized action that should itself appear in the trail.
+
+What makes recovery possible:
+
+- **Before-and-after values for changed fields.** Without the prior value, you can see that a record changed but not what to restore.
+- **Idempotency keys and target IDs.** These let you find every effect of one logical action, including retries, instead of guessing by timestamp.
+- **Outcome events from the executor.** A `tool.indeterminate` event tells you to reconcile with the destination before reversing anything.
+- **External side effects listed separately.** Sent emails, payments, and webhooks cannot be rolled back by editing a row; they need a compensating action such as a refund or a correction notice.
+
+A safe recovery sequence:
+
+1. Identify the bad action from the changed resource, then follow `approval_id`, `idempotency_key`, and `delegation_id` to every related effect.
+2. Check the current state. If someone changed the record after the agent did, a blind restore can overwrite legitimate work.
+3. Propose a compensating write (restore field X from value B to value A) and send it through the same authorization path as any other consequential action.
+4. Record the reversal as `compensation.succeeded` or `compensation.failed`, linked to the original `event_id`.
+5. Fix the cause (scope, policy, prompt, or tool contract) before re-enabling the agent for that action class.
+
+Design for this up front: an agent that may need its writes reversed should write to records with stable business keys and field-level history, so that recovery is a targeted correction rather than a restore of the whole database.
+
 ## Use Rowset for structured workflow evidence and dataset change history
 
 For a concrete application of this evidence model, the
@@ -219,9 +267,15 @@ For a new evidence dataset, start with columns such as `event_id`, `occurred_at`
 - [ ] Evidence payloads have separate access and retention controls.
 - [ ] The integrity design matches the assurance claim.
 - [ ] Missing audit logging fails closed for high-impact actions.
+- [ ] Delegations to sub-agents are logged with scope and the originating user or service.
+- [ ] Changed fields keep prior values, so a bad write can be corrected with a recorded compensating action.
 - [ ] Replay, ambiguous success, redaction, access, and reconstruction paths are tested.
 
 ## FAQ
+
+### What is the difference between an AI agent audit log and an audit trail?
+
+An audit log is usually one stream of events from one system, such as tool calls from the agent runtime. An audit trail is the joined record across systems: the log entries, the authorization decisions behind them, and the state changes they caused, linked by shared IDs. Most teams start with an audit log; the trail is what lets someone outside the engineering team reconstruct and verify an action.
 
 ### Are AI agent traces the same as audit logs?
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16
+
+- Add sections on multi-agent and sub-agent audit trails and on recovering from a bad agent write to the AI agent audit trail guide, plus an audit log vs audit trail answer.
+
 ## 2026-12-15
 
 - Retitle the data provenance guide around its definition and add a short answer to how data provenance differs from data lineage.
