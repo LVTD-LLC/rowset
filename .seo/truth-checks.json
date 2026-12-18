@@ -95,7 +95,7 @@
     ]
   },
   {
-    "claim": "Google Sheets comparison acknowledges official MCP preview and separates standard capacity from beta",
+    "claim": "Google Sheets comparison describes the official Sheets MCP server as generally available, notes the Feb 1 2027 agent MCP requirement, and separates standard capacity from beta",
     "paths": [
       "apps/pages/content/vs/google-sheets.md"
     ],
@@ -105,15 +105,18 @@
     "flags": "is",
     "must_match": [
       "official Sheets MCP",
-      "Developer Preview",
       "10 million cells",
       "18,278",
       "20 million cells",
-      "beta"
+      "beta",
+      "generally available",
+      "February 1, 2027"
     ],
     "must_not_match": [
       "Google Sheets does not support MCP",
-      "20 million cells for every"
+      "20 million cells for every",
+      "Developer Preview",
+      "planned for later in 2026"
     ]
   },
   {
