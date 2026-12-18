@@ -40,8 +40,8 @@ Reviewed 2026-09-16 at base c48ec63. Recheck after changes to billing, auth, exp
 
 | Claim | Source | Read date / risk |
 |---|---|---|
-| Google's official Sheets MCP server remains in Developer Preview; do not describe it as absent or generally available | https://developers.google.com/workspace/sheets/api/reference/mcp; https://developers.google.com/workspace/preview | 2026-09-19 / high, competitor availability |
-| Default Sheets API read and write quotas are each 300/minute/project and 60/minute/user/project; standard use has no additional cost, with later-2026 over-quota billing still described as planned | https://developers.google.com/workspace/sheets/api/limits | 2026-09-19 / high, quotas and pricing |
+| Google's official Sheets MCP server remains in Developer Preview; do not describe it as absent or generally available | https://developers.google.com/workspace/sheets/api/reference/mcp; https://developers.google.com/workspace/preview | 2026-09-19 / high, competitor availability. SUPERSEDED 2026-12-18: now generally available (see below) |
+| Default Sheets API read and write quotas are each 300/minute/project and 60/minute/user/project; standard use has no additional cost, with later-2026 over-quota billing still described as planned | https://developers.google.com/workspace/sheets/api/limits | 2026-09-19 / high, quotas and pricing. SUPERSEDED 2026-12-18: billing note (see below) |
 | Sheets documents 10 million cells or 18,278 columns; the 20-million-cell announcement is an opt-in beta, not the universal standard limit | https://support.google.com/drive/answer/37603; https://workspaceupdates.googleblog.com/2026/04/faster-performance-and-doubled-cell-limits-in-Google-Sheets.html | 2026-09-19 / high, capacity |
 | Gemini access and usage depend on eligibility and plan; past promotional allowances are not a current capacity promise | https://support.google.com/docs/answer/14356410; https://support.google.com/a/users/answer/16848293 | 2026-09-19 / high, availability |
 
@@ -83,3 +83,12 @@ Sources at main 63f228a: apps/api/services.py `get_public_dataset`,
 `list_public_dataset_rows`, and apps/api/tests.py
 `test_public_dataset_rows_can_be_fully_retrieved_with_pagination`.
 No new permission or automatic publishing behavior is claimed.
+
+## Google Sheets MCP and agent-access terms — 2026-12-18
+
+| Claim | Source | Read date / risk |
+|---|---|---|
+| Google's official Sheets MCP server is generally available (one of nine GA Workspace MCP servers); do not describe it as Developer Preview or absent. Tools: get_values, get_spreadsheet, update_spreadsheet, update_values, update_formulas, insert_dimension, copy_sheet_to_another_spreadsheet, batch_clear_values, append_values | https://developers.google.com/workspace/guides/configure-mcp-servers; https://developers.google.com/workspace/sheets/api/reference/mcp; https://workspace.google.com/blog/product-announcements/built-for-trust-and-control-new-ai-agent-protections-and-developer-tools-in-google-workspace | 2026-12-18 / high, competitor availability |
+| Sheets MCP quotas: 3,000 reads and 600 writes per minute per project, 60 each per minute per user, 5,000 requests per day per project on the Standard Tier; Scaled Tier per-request MCP billing currently applies only to Gmail, Calendar and Drive MCP | https://developers.google.com/workspace/sheets/api/limits | 2026-12-18 / high, quotas |
+| Sheets API use has no additional cost and exceeding quota does not create a charge; do not repeat the old "over-quota billing planned for later in 2026" note | https://developers.google.com/workspace/sheets/api/limits | 2026-12-18 / high, pricing |
+| Workspace AI Tools Addendum takes effect 2027-02-01: external AI agents must use Google MCP servers or the Workspace CLI instead of REST; internal agentic use cases exempt; no retention of user data obtained via access tools after disconnect/revocation; processing limited to active user-authorized tasks. Rowset copy must not present itself as a way around these terms | https://workspace.google.com/terms/ai-tools; https://developers.google.com/workspace/guides/quota-usage-tiers | 2026-12-18 / high, legal-terms paraphrase (quote, do not interpret beyond text) |

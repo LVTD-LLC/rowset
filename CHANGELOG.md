@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-18
+
+- Correct the Rowset vs Google Sheets comparison: Google's Sheets MCP server is now generally available, not in Developer Preview. Add its tools and quotas, Google's February 1, 2027 requirement that external AI agents use Workspace MCP servers or the CLI, and current Sheets API pricing.
+
 ## 2026-12-16
 
 - Add sections on multi-agent and sub-agent audit trails and on recovering from a bad agent write to the AI agent audit trail guide, plus an audit log vs audit trail answer.

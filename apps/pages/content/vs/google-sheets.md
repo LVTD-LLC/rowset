@@ -3,7 +3,7 @@ title: "Rowset vs Google Sheets for AI Agents (2026)"
 description: "Compare Rowset vs Google Sheets for AI agents, collaboration, APIs, automation, row identity, pricing, and structured data workflows."
 author: Rasul Kireev
 published_at: 2026-07-15
-updated_at: 2026-09-19
+updated_at: 2026-12-18
 keywords:
   - Rowset vs Google Sheets
   - Google Sheets alternative for AI agents
@@ -13,9 +13,9 @@ faqs:
   - question: Is Rowset a replacement for Google Sheets?
     answer: "Rowset can replace the agent-operated part of a Sheets workflow when a trusted AI agent is the main writer and people mainly review or export the result. It does not replace spreadsheet formulas, pivots, charts, live cell editing, or ad hoc analysis."
   - question: Can an AI agent use Google Sheets directly?
-    answer: "Yes. An agent can use Google's official Sheets MCP server, currently in Developer Preview, the Sheets API, Apps Script, or another approved integration. You still need to configure authentication, permissions, record identity, quota handling, retries, and workflow rules."
+    answer: "Yes. Google's official Sheets MCP server is generally available, and the Sheets API, Apps Script, and other approved integrations still exist. Under Google's Workspace AI Tools Addendum, external AI agents must use Google's MCP servers or the Workspace CLI instead of the REST APIs from February 1, 2027; internal agentic use cases are exempt. You still need to configure authentication, permissions, record identity, quota handling, retries, and workflow rules."
   - question: Does Google Sheets support MCP?
-    answer: "Yes. Google released an official Google Sheets MCP server in Developer Preview in 2026. Access requires Workspace Developer Preview enrollment and Google Cloud project setup, and Google's pre-GA terms restrict public-app use before general availability."
+    answer: "Yes. Google's official Google Sheets MCP server is now generally available. It needs a Google Cloud project and an OAuth client marked for AI agents, exposes nine spreadsheet tools, and is capped at 5,000 requests per day per project on the free Standard Tier."
   - question: When should an AI agent use Rowset instead of Google Sheets?
     answer: "Use Rowset when an explicitly authorized external agent is the primary writer, each record needs an enforced unique lookup key, and people mainly review or export the result. Keep Google Sheets when people need formulas, charts, live grid editing, or close collaboration."
   - question: Does Rowset sync with Google Sheets?
@@ -46,7 +46,9 @@ MCP reference](https://developers.google.com/workspace/sheets/api/reference/mcp)
 and [API limits](https://developers.google.com/workspace/sheets/api/limits),
 originally checked July 15, 2026. MCP availability, API quotas and pricing,
 cell limits, and Gemini access were rechecked against Google's documentation
-on September 19, 2026. Rowset claims are limited to shipped product surfaces:
+on September 19, 2026. Sheets MCP availability, MCP quotas, API pricing, and
+Google's [Workspace AI Tools Addendum](https://workspace.google.com/terms/ai-tools)
+for agent access were rechecked on December 18, 2026. Rowset claims are limited to shipped product surfaces:
 hosted MCP, REST, CLI, dashboard review, exports, public previews, and the
 [open-source repository](https://github.com/LVTD-LLC/rowset). We compare
 operator fit, collaboration, record identity, automation, scale, portability,
@@ -61,7 +63,7 @@ hosting, and price rather than treating either product as a universal winner.
 | AI model | Gemini can perform multi-step table building and editing inside Sheets | Bring your own trusted agent and give it authenticated dataset access |
 | Row identity | Ranges by default; a key column or DeveloperMetadata can add durable identity, but the grid does not enforce uniqueness | One required unique index column, including generated `rowset_id` when needed |
 | Workflow context | Headers, notes, formulas, protected ranges, comments, and surrounding documentation | Dataset description, instructions, semantic column schema, and JSON metadata |
-| Programmatic access | Official Sheets MCP in Developer Preview, Sheets API, Apps Script, add-ons, OAuth, and service accounts | Hosted MCP and REST with bearer API keys; CLI for scripted work |
+| Programmatic access | Official Sheets MCP server (generally available), Sheets API, Apps Script, add-ons, OAuth, and service accounts | Hosted MCP and REST with bearer API keys; CLI for scripted work |
 | Human collaboration | Strong: co-editing, comments, assigned tasks, filter views, version history, and sharing roles | Limited: dashboard review, projects, exports, and optional read-only previews |
 | Analysis | Formulas, pivots, charts, tables, filters, and Connected Sheets | Search, structured row operations, and exports; no spreadsheet calculation surface |
 | Portability | Excel compatibility, download/export formats, API access | CSV, JSONL, XLSX, SQLite, and Parquet exports |
@@ -214,17 +216,35 @@ exponential backoff after quota errors.
 ### Does Google Sheets support MCP?
 
 Yes. Google's [official Google Sheets MCP
-server](https://developers.google.com/workspace/sheets/api/reference/mcp) is in
-Developer Preview. It gives supported MCP clients tools backed by Google
-Workspace APIs, so choosing Rowset is no longer a simple "MCP versus no MCP"
-decision. The practical distinction is dataset semantics: Sheets remains a
-flexible spreadsheet, while Rowset requires a unique index column and exposes
-record-oriented dataset operations. Access requires enrollment in Google's
-[Workspace Developer Preview
-Program](https://developers.google.com/workspace/preview) and Google Cloud
-project setup. Google's pre-GA terms restrict use in public applications before
-general availability. Google authentication, quotas, and your identity strategy
-still apply to the Sheets MCP route.
+server](https://developers.google.com/workspace/sheets/api/reference/mcp) is
+generally available. It gives supported MCP clients nine Sheets tools:
+`get_values`, `get_spreadsheet`, `update_spreadsheet`, `update_values`,
+`update_formulas`, `insert_dimension`, `copy_sheet_to_another_spreadsheet`,
+`batch_clear_values`, and `append_values`. So choosing Rowset is not a simple
+"MCP versus no MCP" decision. The practical distinction is dataset semantics:
+Sheets remains a flexible spreadsheet, while Rowset requires a unique index
+column and exposes record-oriented dataset operations.
+
+Setup goes through Google Cloud. [Google's configuration
+guide](https://developers.google.com/workspace/sheets/api/guides/configure-mcp-server)
+asks for a Cloud project, the Sheets MCP service, and an OAuth client marked for
+use by an AI agent. Google's [Sheets limits
+page](https://developers.google.com/workspace/sheets/api/limits), checked
+December 18, 2026, caps the MCP server at 3,000 reads and 600 writes per minute
+per project, 60 of each per minute per user, and 5,000 requests per day per
+project on the free Standard Tier. Higher daily quotas need the paid Scaled
+Tier or Google's internal-use exception.
+
+Google is also changing the rules for agents that use Workspace data. Its
+[Workspace AI Tools
+Addendum](https://workspace.google.com/terms/ai-tools) takes effect on February
+1, 2027. From then, external AI agents must reach Workspace data, including
+Sheets, through Google's MCP servers or the Workspace CLI rather than the REST
+APIs, according to Google's [usage tiers
+timeline](https://developers.google.com/workspace/guides/quota-usage-tiers).
+Internal agentic use cases are exempt. The addendum also limits what an agent
+may keep: user data must only serve active, user-authorized tasks and must not
+be retained after the agent is disconnected or its access is revoked.
 
 Rowset exposes dataset operations directly through MCP and REST. The setup is a
 bearer API key with Read, Read + write, or Admin permissions, and the agent
@@ -262,9 +282,13 @@ Google Workspace plans add organizational storage, administration, security,
 and plan-dependent features. Workspace prices and promotions vary by plan,
 commitment, and region, so check [Google's current Workspace
 pricing](https://workspace.google.com/pricing) for the account you intend to
-use. Standard Sheets API use is currently available at no additional cost within
-the documented quotas. Google's API documentation also says over-quota billing
-is planned for later in 2026, so verify the current policy before estimating a
+use. Google's [Sheets API limits
+page](https://developers.google.com/workspace/sheets/api/limits), checked
+December 18, 2026, says Sheets API use has no additional cost and exceeding a
+quota does not create a charge. The Sheets MCP server is free on the Standard
+Tier up to 5,000 requests per day per project. Per-request MCP billing on
+Google's paid Scaled Tier starts on April 1, 2027 and currently applies to the
+Gmail, Calendar, and Drive MCP servers, not Sheets. Verify the current policy before estimating a
 high-volume integration.
 
 [Rowset pricing](/pricing) is $50 per month for Pro after a 7-day full-product
@@ -300,7 +324,12 @@ migration.
 
 Rowset does not provide managed Google Sheets sync. An approved agent can read a
 sheet with its own Google tools and write selected rows to Rowset, but that is
-an explicit workflow boundary, not automatic two-way synchronization.
+an explicit workflow boundary, not automatic two-way synchronization. If the
+agent reads the sheet through Google's tools, check that copy against Google's
+[Workspace AI Tools Addendum](https://workspace.google.com/terms/ai-tools) first:
+from February 1, 2027 it restricts keeping Workspace data beyond active,
+user-authorized tasks or after the agent is disconnected. The cleanest sidecar
+keeps the agent's own records in Rowset rather than mirroring the sheet.
 
 This sidecar approach produces evidence. If people keep returning to Sheets for
 formulas and analysis, that part belongs there. If the agent-operated dataset is
@@ -333,17 +362,19 @@ hoc analysis.
 
 ### Can an AI agent use Google Sheets directly?
 
-Yes. An agent can use Google's official Sheets MCP server, currently in
-Developer Preview, the Sheets API, Apps Script, or another approved integration.
-You still need to configure authentication, permissions, record identity, quota
-handling, retries, and workflow rules.
+Yes. Google's official Sheets MCP server is generally available, and the Sheets
+API, Apps Script, and other approved integrations still exist. Under Google's
+Workspace AI Tools Addendum, external AI agents must use Google's MCP servers or
+the Workspace CLI instead of the REST APIs from February 1, 2027; internal
+agentic use cases are exempt. You still need to configure authentication,
+permissions, record identity, quota handling, retries, and workflow rules.
 
 ### Does Google Sheets support MCP?
 
-Yes. Google released an official Google Sheets MCP server in Developer Preview
-in 2026. Access requires Workspace Developer Preview enrollment and Google
-Cloud project setup, and Google's pre-GA terms restrict public-app use before
-general availability.
+Yes. Google's official Google Sheets MCP server is now generally available. It
+needs a Google Cloud project and an OAuth client marked for AI agents, exposes
+nine spreadsheet tools, and is capped at 5,000 requests per day per project on
+the free Standard Tier.
 
 ### When should an AI agent use Rowset instead of Google Sheets?
 
