@@ -3,7 +3,7 @@ title: "Rowset vs Google Sheets for AI Agents (2026)"
 description: "Compare Rowset vs Google Sheets for AI agents, collaboration, APIs, automation, row identity, pricing, and structured data workflows."
 author: Rasul Kireev
 published_at: 2026-07-15
-updated_at: 2026-12-18
+updated_at: 2026-12-19
 keywords:
   - Rowset vs Google Sheets
   - Google Sheets alternative for AI agents
@@ -233,7 +233,9 @@ page](https://developers.google.com/workspace/sheets/api/limits), checked
 December 18, 2026, caps the MCP server at 3,000 reads and 600 writes per minute
 per project, 60 of each per minute per user, and 5,000 requests per day per
 project on the free Standard Tier. Higher daily quotas need the paid Scaled
-Tier or Google's internal-use exception.
+Tier or Google's internal-use exception. For the full setup, endpoint choice,
+and common errors, see the [Google Sheets MCP server
+guide](/blog/google-sheets-mcp-server).
 
 Google is also changing the rules for agents that use Workspace data. Its
 [Workspace AI Tools

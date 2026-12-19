@@ -271,3 +271,7 @@ These route families remain retired and must not be selected as internal-link ta
 - agent inventory template
 - reconcile agents against issued credentials
 - record agent owners, access, and review dates
+- Google Sheets MCP server
+- official Google Sheets MCP server setup
+- Sheets MCP endpoints and approvals
+- Google Sheets MCP quotas and limits
