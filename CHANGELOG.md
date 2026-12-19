@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19
+
+- Add a Google Sheets MCP server guide covering Google's official server: OAuth client setup, the `/mcp/v1` and `/mcp/v1self` endpoints, its nine tools, quotas, unattended-use limits, the February 1, 2027 rules for external agents, and common errors. Link it from the Rowset vs Google Sheets comparison and the Google Sheets alternatives guide.
+
 ## 2026-12-18
 
 - Correct the Rowset vs Google Sheets comparison: Google's Sheets MCP server is now generally available, not in Developer Preview. Add its tools and quotas, Google's February 1, 2027 requirement that external AI agents use Workspace MCP servers or the CLI, and current Sheets API pricing.

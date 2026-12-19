@@ -2,7 +2,7 @@
 title: Best Google Sheets alternatives for AI-agent-managed datasets
 description: Compare Rowset, Google Sheets, Airtable, Baserow, NocoDB, Grist, Notion, Coda, and Smartsheet for agent-managed rows.
 published_at: 2026-07-06
-updated_at: 2026-09-18
+updated_at: 2026-12-19
 author: Rasul Kireev
 keywords:
   - Google Sheets alternatives
@@ -112,7 +112,9 @@ should use [hosted MCP access](/docs/connect-mcp) so the agent can discover
 tools and schemas before acting. Scripts, jobs, and unsupported runtimes should
 use the [Dataset API](/docs/dataset-api) with private bearer-token
 authentication. If you are choosing between those interfaces, read the guide to
-[MCP vs REST for AI agents](/blog/mcp-vs-rest-ai-agents).
+[MCP vs REST for AI agents](/blog/mcp-vs-rest-ai-agents). If you are staying on
+Sheets, the [Google Sheets MCP server guide](/blog/google-sheets-mcp-server)
+covers Google's official server, its limits, and its rules for external agents.
 
 ## The best Google Sheets alternatives for agent-managed datasets
 
