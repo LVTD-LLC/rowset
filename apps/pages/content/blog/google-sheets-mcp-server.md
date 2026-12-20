@@ -2,7 +2,7 @@
 title: "Google Sheets MCP Server: Setup, Tools, and Limits"
 description: "Set up Google's official Sheets MCP server: OAuth client, endpoint choice, the nine tools, quotas, the February 2027 agent rules, and common fixes."
 published_at: 2026-12-19
-updated_at: 2026-12-19
+updated_at: 2026-12-20
 author: Rasul Kireev
 keywords:
   - Google Sheets MCP server
@@ -312,7 +312,8 @@ A common pattern is to use both: the agent writes durable records to a dataset
 and appends a summary to the spreadsheet people already read. For the full
 comparison, see [Rowset vs Google Sheets for AI agents](/vs/google-sheets). For
 MCP servers that connect agents to real databases, see the [MCP database server
-guide](/docs/database-mcp-server).
+guide](/docs/database-mcp-server). For Excel workbooks, see the [Excel MCP server
+guide](/blog/excel-mcp-server).
 
 ## FAQ
 
