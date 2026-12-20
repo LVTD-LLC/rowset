@@ -2,7 +2,7 @@
 title: "Spreadsheet Database for AI Agents: What to Use"
 description: "Compare spreadsheets, spreadsheet-databases, and agent dataset backends using identity, schema, access, relationships, and recovery."
 published_at: 2026-07-22
-updated_at: 2026-10-23
+updated_at: 2026-12-20
 author: Rasul Kireev
 keywords:
   - spreadsheet database
@@ -215,6 +215,10 @@ Google Sheets can also be a capable agent source when you build the integration 
 stable ID column, avoid position-based updates, load validation and context, batch requests, handle
 quotas, protect formula areas, and verify changes. Keep the spreadsheet if moving it would make the
 human workflow worse.
+
+For Excel, the setup depends on where the workbook lives and whether a person is present; the
+[Excel MCP server guide](/blog/excel-mcp-server) compares file-based, desktop, and Microsoft 365
+options.
 
 Choose a spreadsheet when most of these are true:
 

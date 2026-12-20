@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20
+
+- Add an Excel MCP server guide comparing file-based, desktop Excel automation, and Microsoft 365 (Graph) servers, with setup for a file-based server, Microsoft Graph and unattended-use limits, and when an agent dataset fits better. Link it from the Google Sheets MCP server guide and the spreadsheet-or-database guide.
+
 ## 2026-12-19
 
 - Add a Google Sheets MCP server guide covering Google's official server: OAuth client setup, the `/mcp/v1` and `/mcp/v1self` endpoints, its nine tools, quotas, unattended-use limits, the February 1, 2027 rules for external agents, and common errors. Link it from the Rowset vs Google Sheets comparison and the Google Sheets alternatives guide.

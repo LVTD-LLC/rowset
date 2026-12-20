@@ -275,3 +275,6 @@ These route families remain retired and must not be selected as internal-link ta
 - official Google Sheets MCP server setup
 - Sheets MCP endpoints and approvals
 - Google Sheets MCP quotas and limits
+- Excel MCP server
+- which Excel MCP server to use
+- Excel MCP server setup and limits
