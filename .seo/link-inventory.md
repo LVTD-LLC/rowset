@@ -278,3 +278,6 @@ These route families remain retired and must not be selected as internal-link ta
 - Excel MCP server
 - which Excel MCP server to use
 - Excel MCP server setup and limits
+- Airtable MCP server
+- Airtable MCP server guide
+- Airtable MCP scopes and delete tools

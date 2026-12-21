@@ -3,7 +3,7 @@ title: "Rowset vs Airtable: Which Fits AI Agents? (2026)"
 description: "Compare Rowset vs Airtable for AI agents, APIs, collaboration, pricing, self-hosting, and structured data workflows."
 author: Rasul Kireev
 published_at: 2026-07-15
-updated_at: 2026-10-12
+updated_at: 2026-12-21
 keywords:
   - Rowset vs Airtable
   - Airtable alternative for AI agents
@@ -74,6 +74,10 @@ agents](https://support.airtable.com/articles/9897799762-using-the-airtable-mcp-
 It can read, create, and update records subject to existing Airtable permissions.
 MCP support is not a Rowset-only advantage: compare the surrounding data model
 and workflow instead.
+
+For setup, the scopes that keep an agent read-only, and the server's delete
+tools and rate limits (checked December 21, 2026), see the [Airtable MCP server
+guide](/blog/airtable-mcp-server).
 
 This MCP capability was checked on September 24, 2026. The separately dated
 pricing and REST-quota figures below retain their July 2026 source scope.
