@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-21
+
+- Add an Airtable MCP server guide covering Airtable's official hosted server: setup for common clients, OAuth and personal access token options, the read-only scope set, which tools write or delete data, rate and batch limits, and when an agent dataset fits better. Link it from Rowset vs Airtable, the Airtable alternatives guide, and the Excel MCP server guide.
+
 ## 2026-12-20
 
 - Add an Excel MCP server guide comparing file-based, desktop Excel automation, and Microsoft 365 (Graph) servers, with setup for a file-based server, Microsoft Graph and unattended-use limits, and when an agent dataset fits better. Link it from the Google Sheets MCP server guide and the spreadsheet-or-database guide.

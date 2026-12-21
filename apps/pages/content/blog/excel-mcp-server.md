@@ -2,7 +2,7 @@
 title: "Excel MCP Server: Which Type to Use, Setup, and Limits"
 description: "Excel MCP servers come in three types: file-based, desktop Excel automation, and Microsoft 365 cloud. How to pick one, set it up, and what each cannot do unattended."
 published_at: 2026-12-20
-updated_at: 2026-12-20
+updated_at: 2026-12-21
 author: Rasul Kireev
 keywords:
   - Excel MCP server
@@ -259,7 +259,8 @@ and exports or writes a summary to the workbook people already read. For the
 trade-offs between spreadsheet tools and databases for agent work, see
 [spreadsheet or database for AI agents](/blog/spreadsheet-database-for-ai-agents).
 If your team uses Google Sheets, see the [Google Sheets MCP server
-guide](/blog/google-sheets-mcp-server).
+guide](/blog/google-sheets-mcp-server); for Airtable, see the [Airtable MCP
+server guide](/blog/airtable-mcp-server).
 
 ## FAQ
 

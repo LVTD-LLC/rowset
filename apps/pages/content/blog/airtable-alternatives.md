@@ -2,7 +2,7 @@
 title: Best Airtable alternatives for AI-agent-managed datasets
 description: Compare Airtable, Rowset, Baserow, NocoDB, Grist, Google Sheets, and Retool Database for agent-owned structured rows.
 published_at: 2026-07-05
-updated_at: 2026-10-18
+updated_at: 2026-12-21
 author: Rasul Kireev
 keywords:
   - Airtable alternatives
@@ -64,7 +64,8 @@ agents](https://support.airtable.com/articles/9897799762-using-the-airtable-mcp-
 with record reads and writes governed by existing permissions. That capability
 was checked on September 24, 2026. External agent access alone is not a reason
 to switch: compare Airtable's collaborative app surface with Rowset's narrower,
-self-hostable datasets and explicit row-index contract.
+self-hostable datasets and explicit row-index contract. To connect an agent to
+Airtable directly, see the [Airtable MCP server guide](/blog/airtable-mcp-server).
 
 The difference shows up in the API details too. Airtable's support docs say the
 [Web API is limited to 5 requests per second per base, with monthly API-call
