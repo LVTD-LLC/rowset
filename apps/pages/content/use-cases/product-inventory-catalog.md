@@ -29,6 +29,9 @@ Create a `products` dataset indexed by `sku`.
 - Export CSV, JSONL, XLSX, SQLite, or Parquet snapshots.
 - Share read-only catalog views with teammates.
 
+When a supplier sends a new price list, [compare the two CSV files by SKU](/blog/compare-two-csv-files)
+first, so the agent updates only the rows that changed.
+
 ## Workflow rules
 
 Add instructions for price source of truth, archived products, and how agents
