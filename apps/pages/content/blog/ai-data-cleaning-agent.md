@@ -2,7 +2,7 @@
 title: "AI for Data Cleaning: A Safe Agent Workflow"
 description: "Use AI for data cleaning with a reversible workflow for raw rows, proposed changes, human review, validation, and controlled writes."
 published_at: 2026-07-21
-updated_at: 2026-07-21
+updated_at: 2026-12-22
 author: Rasul Kireev
 keywords:
   - AI for data cleaning
@@ -69,7 +69,7 @@ Review: any company-name change or confidence below 0.95.
 Publish: patch only approved fields, then read each changed row back by supplier_id.
 ```
 
-Put the contract next to the data rather than leaving it in one chat. In Rowset, dataset instructions and semantic column descriptions give later agent runs the same rules. The [schema-design guide](/docs/design-schema) covers types and column meaning, while the [dataset-instructions guide](/blog/structure-dataset-instructions-ai-agents) covers allowed actions and escalation rules.
+Put the contract next to the data rather than leaving it in one chat. In Rowset, dataset instructions and semantic column descriptions give later agent runs the same rules. If the columns are not documented yet, start with a [data dictionary template](/blog/data-dictionary-example). The [schema-design guide](/docs/design-schema) covers types and column meaning, while the [dataset-instructions guide](/blog/structure-dataset-instructions-ai-agents) covers allowed actions and escalation rules.
 
 Cleaning improves values, but an operational agent also needs stable identity,
 provenance, bounded access, and verification. Use the

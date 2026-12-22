@@ -2,6 +2,7 @@
 title: How to structure dataset instructions for AI agents
 description: Write dataset instructions that help AI agents inspect context, update rows safely, and avoid guessing workflow rules.
 published_at: 2026-07-07
+updated_at: 2026-12-22
 author: Rasul Kireev
 keywords:
   - AI agent dataset instructions
@@ -118,6 +119,9 @@ automation can read them.
 
 Column descriptions are for field meaning. They are not the place for the whole
 workflow.
+
+If nobody has written those meanings down, draft them first with this [data
+dictionary example and template](/blog/data-dictionary-example).
 
 A column named `owner` may mean assignee, account owner, vendor, product owner,
 or person responsible for the next action. A column named `status` may mean lead

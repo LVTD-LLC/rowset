@@ -2,7 +2,7 @@
 title: "What Is AI-Ready Data? A Practical Agent Checklist"
 description: "Learn what makes data AI-ready, then test its identity, schema, provenance, permissions, and verification path for agent workflows."
 published_at: 2026-07-27
-updated_at: 2026-07-27
+updated_at: 2026-12-22
 author: Rasul Kireev
 keywords:
   - what is AI-ready data
@@ -117,7 +117,7 @@ At minimum, define:
 
 Machine-readable constraints should enforce what can be enforced. Human-readable instructions should explain the workflow around them. Do not rely on a prompt to enforce a database invariant or permission boundary.
 
-Rowset datasets can carry semantic column types, field descriptions, choice values, JSON metadata, relationships, and durable instructions. The [schema-design guide](/docs/design-schema) shows how those pieces fit together. Your application or agent runtime must still enforce rules that Rowset's schema does not, such as a custom approval transition.
+Rowset datasets can carry semantic column types, field descriptions, choice values, JSON metadata, relationships, and durable instructions. The [schema-design guide](/docs/design-schema) shows how those pieces fit together. To write the field definitions first, start from this [data dictionary example and template](/blog/data-dictionary-example). Your application or agent runtime must still enforce rules that Rowset's schema does not, such as a custom approval transition.
 
 ## 5. Can you trace source, version, and freshness?
 
