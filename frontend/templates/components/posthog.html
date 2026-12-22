@@ -64,7 +64,7 @@
         (e.__SV = 1));
     })(document, window.posthog || []);
     posthog.init("{{ posthog_api_key|escapejs }}", {
-      api_host: "{{ posthog_browser_host|escapejs }}",
+      api_host: {% if request.get_host == "rowset.app" and posthog_browser_host == "https://us.i.posthog.com" %}"https://e.rowset.app"{% else %}"{{ posthog_browser_host|escapejs }}"{% endif %},
       ui_host: "https://us.posthog.com",
       autocapture: false,
       before_send: window.Rowset.sanitizePosthogEvent,
