@@ -281,3 +281,6 @@ These route families remain retired and must not be selected as internal-link ta
 - Airtable MCP server
 - Airtable MCP server guide
 - Airtable MCP scopes and delete tools
+- data dictionary example
+- data dictionary template
+- data dictionary example and template

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22
+
+- Add a data dictionary example guide with a CSV template, a script that compares a dictionary with the real data, a PostgreSQL query that drafts one, and how to use a dictionary with an AI agent. Link it from the AI-ready data, data cleaning, and dataset instructions guides.
+
 ## 2026-12-21
 
 - Add an Airtable MCP server guide covering Airtable's official hosted server: setup for common clients, OAuth and personal access token options, the read-only scope set, which tools write or delete data, rate and batch limits, and when an agent dataset fits better. Link it from Rowset vs Airtable, the Airtable alternatives guide, and the Excel MCP server guide.
