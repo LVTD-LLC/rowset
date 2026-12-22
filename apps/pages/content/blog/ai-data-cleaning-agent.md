@@ -79,7 +79,7 @@ NIST's AI Risk Management Framework treats testing, evaluation, verification, an
 
 ## 2. Preserve the raw source and stable identity
 
-Never make the agent's first pass destructive. Keep the original file, export, or raw dataset unchanged. Record when it was captured, where it came from, and which version the cleaning run used.
+Never make the agent's first pass destructive. Keep the original file, export, or raw dataset unchanged. Record when it was captured, where it came from, and which version the cleaning run used. When the source sends a new export, [compare the two CSV files by ID](/blog/compare-two-csv-files) so that only the rows that changed go through cleaning again.
 
 Every source row also needs stable identity. Prefer an upstream key such as `supplier_id`, `ticket_id`, or `external_contact_id`. If the source has no durable key, generate one once and keep it through the proposal and clean datasets. Row order is not identity; sorting or filtering can change it.
 

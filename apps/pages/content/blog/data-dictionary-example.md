@@ -228,7 +228,8 @@ the allowed list, or the list stops meaning anything.
 
 The check has limits. It confirms that `2026-12-14` is a date, not that it is
 the right date. It does not look for duplicate IDs or compare one column with
-another, such as a solved ticket with no `solved_at`.
+another, such as a solved ticket with no `solved_at`. To see what changed between
+two exports, [compare the CSV files by key](/blog/compare-two-csv-files).
 
 <a id="draft-one-from-postgresql"></a>
 ## Draft a data dictionary from PostgreSQL
