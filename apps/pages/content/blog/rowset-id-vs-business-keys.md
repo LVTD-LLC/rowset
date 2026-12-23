@@ -55,6 +55,8 @@ uniquely identifies rows and rejects null values
 PostgreSQL also supports identity columns that generate values automatically
 from a sequence
 ([PostgreSQL identity columns docs, 2026](https://www.postgresql.org/docs/current/ddl-identity-columns.html)).
+If two or more columns identify a row together, that is a
+[composite key](/blog/composite-primary-key-ai-agents).
 Rowset is not asking you to design a full relational schema. It is asking you
 to choose the safest row handle for trusted agents.
 

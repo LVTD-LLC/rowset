@@ -53,3 +53,18 @@ identity when an API accepts one index value?
 - Product-led SEO: solves exact Rowset lookup, retry, and relationship work; links to the Dataset
   API, schema design, identity migration, idempotency, relationships, quickstart, and pricing;
   states that Rowset does not expose native multi-column SQL keys.
+
+## Refresh 2026-12-23
+
+- Target widened to `composite key` (US 1,600/mo, KD 5, checked 2026-12-22). Live SERP 2026-12-23: AI
+  overview, PAA, encyclopedia, forum threads, tutorials, and vendor docs.
+- Information gain: observed results for NULLs, partial foreign keys, and column order, rather than
+  definitions alone.
+
+| Claim | Source | Checked |
+|---|---|---|
+| Duplicate, NULL, foreign key, MATCH FULL, and upsert behavior | Run on PostgreSQL 17.12 | 2026-12-23 |
+| 4 / 15 / 6,370 buffers; 1,004 with a second index | EXPLAIN (ANALYZE, BUFFERS), 1,000 x 1,000 synthetic rows, PostgreSQL 17.12, no parallel workers | 2026-12-23 |
+| SQLite keeps NULLs in a composite primary key unless NOT NULL, STRICT, or WITHOUT ROWID | Run on SQLite 3.46.1; https://www.sqlite.org/lang_createtable.html | 2026-12-23 |
+| Skip scan is documented for PostgreSQL 18 and not 17; not tested | https://www.postgresql.org/docs/current/indexes-multicolumn.html | 2026-12-23 |
+| Django limits | https://docs.djangoproject.com/en/6.1/topics/composite-primary-key/ | 2026-12-23 |
