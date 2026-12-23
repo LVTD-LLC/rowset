@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-23
+
+- Expand the composite key guide with a plain definition, SQL examples tested on PostgreSQL and SQLite, four common traps (NULLs, half-empty foreign keys, column order, joined strings), and when to use a surrogate key. Link it from the business key guide.
+
 ## 2026-12-22
 
 - Add a data dictionary example guide with a CSV template, a script that compares a dictionary with the real data, a PostgreSQL query that drafts one, and how to use a dictionary with an AI agent. Link it from the AI-ready data, data cleaning, and dataset instructions guides.

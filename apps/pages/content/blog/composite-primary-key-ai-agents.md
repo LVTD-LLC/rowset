@@ -1,77 +1,204 @@
 ---
-title: "Composite Primary Keys for AI-Agent Datasets"
-description: "Model multi-field row identity for AI agents with a deterministic composite index, explicit component rules, and safe Rowset lookups."
+title: "Composite Key: Definition, SQL Examples, and Four Traps"
+description: "What a composite key is, how to create one in SQL, and what happens with NULLs, foreign keys, and column order, tested on PostgreSQL and SQLite."
 published_at: 2026-08-06
-updated_at: 2026-08-06
+updated_at: 2026-12-23
 author: Rasul Kireev
 keywords:
+  - composite key
   - composite primary key
-  - AI agent dataset identity
-  - composite business key
-  - deterministic row index
+  - composite key example
+  - composite foreign key
+  - composite key vs surrogate key
 topics:
-  - agent workflows
-  - dataset operations
+  - database design
   - row identity
-canonical_url: https://rowset.lvtd.dev/blog/composite-primary-key-ai-agents
+  - agent workflows
+canonical_url: https://rowset.app/blog/composite-primary-key-ai-agents
 image: /static/vendors/images/logo.png
 image_alt: Rowset logo
 robots: index, follow
 ---
 
-A composite primary key identifies one row with a fixed combination of two or more fields. For an
-AI-agent dataset, use composite identity only when no component is unique by itself and the whole
-tuple is stable. If the storage API accepts one index column, encode that tuple deterministically
-and keep the original components as separate fields.
+A composite key is two or more columns that identify a row together, when no
+single one of them can do it alone. If it is the table's main identifier, it is
+called a composite primary key.
 
-An inventory record may be unique only within a workspace, so `(workspace_id, sku)` is the real
-identity. A translation may be unique only within a document and locale, so
-`(document_id, locale)` identifies it. Flattening either tuple into an improvised string can make
-agent retries unsafe unless every writer follows the same construction rule.
+Take a product catalog shared by several workspaces. Two workspaces can both
+use the SKU `SKU-104`, so the SKU does not identify a product. The pair does:
 
-This guide uses a five-part **SCOPE identity contract**:
+| `workspace_id` | `sku` | `name` |
+|---|---|---|
+| `acme` | `SKU-104` | Desk lamp |
+| `globex` | `SKU-104` | Phone stand |
 
-1. **Scope:** name the boundary inside which the record is unique.
-2. **Components:** fix the ordered fields that form identity.
-3. **Ownership:** record which system owns each component.
-4. **Percent-encode:** turn the tuple into one reversible, delimiter-safe index.
-5. **Evolution:** version the encoding and migrate instead of silently changing it.
+This guide shows how to create a composite key in SQL and four ways one can
+surprise you. We ran the SQL on PostgreSQL 17.12 and SQLite 3.46.1. The second
+half covers a related problem: what to do when an API or an AI agent can only
+look a row up by one value.
 
-## In this guide
-
-- [What is a composite primary key?](#what-is-composite-primary-key)
-- [When does an AI-agent dataset need one?](#when-agents-need-composite-identity)
+- [Create a composite primary key in SQL](#what-is-composite-primary-key)
+- [Four traps to check](#four-traps)
+- [Composite key, unique constraint, or surrogate key](#composite-or-surrogate)
+- [When an AI-agent dataset needs one](#when-agents-need-composite-identity)
 - [The SCOPE identity contract](#scope-identity-contract)
-- [Build a deterministic composite index](#build-composite-index)
-- [Create the Rowset dataset](#create-rowset-dataset)
-- [Handle retries and relationships](#retries-and-relationships)
+- [Turn a composite key into one value](#build-composite-index)
+- [Store it in Rowset](#create-rowset-dataset)
+- [Retries and relationships](#retries-and-relationships)
 - [When to use a generated ID instead](#when-to-use-generated-id)
-- [Composite primary key FAQ](#composite-primary-key-faq)
+- [FAQ](#composite-primary-key-faq)
 
 <a id="what-is-composite-primary-key"></a>
-## What is a composite primary key?
+## Create a composite primary key in SQL
 
-A composite primary key is a primary key made from multiple columns whose combined values uniquely
-identify a row. Each component alone may repeat; the complete tuple must be unique and non-null.
+List the columns in a `PRIMARY KEY` clause at the end of the table definition:
 
-PostgreSQL documents primary keys as a column or group of columns whose values uniquely identify
-rows, and it supports declarations such as `PRIMARY KEY (workspace_id, sku)`
-([PostgreSQL 18 constraints documentation, checked August
-2026](https://www.postgresql.org/docs/current/ddl-constraints.html)). In a relational database,
-the database enforces the tuple directly.
+```sql
+CREATE TABLE products (
+  workspace_id text NOT NULL,
+  sku          text NOT NULL,
+  name         text NOT NULL,
+  PRIMARY KEY (workspace_id, sku)
+);
 
-Framework support is a separate concern. Django added `CompositePrimaryKey` in version 5.2, but
-its current documentation still lists migration and relationship limitations
-([Django composite primary key documentation, checked August
-2026](https://docs.djangoproject.com/en/6.0/topics/composite-primary-key/)). That distinction
-matters for agents: a valid database design can still be awkward at the API or tool boundary.
+INSERT INTO products VALUES ('acme',   'SKU-104', 'Desk lamp');
+INSERT INTO products VALUES ('globex', 'SKU-104', 'Phone stand');
+```
 
-Rowset exposes one `index_column` for exact row lookup. It does not claim to provide a native
-multi-column SQL primary key. When your source identity is a tuple, the practical Rowset pattern is
-to retain the component columns and derive one deterministic text index from them.
+Both rows are accepted, because the pairs differ. Insert `acme` and `SKU-104`
+a second time and PostgreSQL refuses:
+
+```text
+ERROR:  duplicate key value violates unique constraint "products_pkey"
+DETAIL:  Key (workspace_id, sku)=(acme, SKU-104) already exists.
+```
+
+To update the existing row instead, name both columns in the conflict clause:
+
+```sql
+INSERT INTO products VALUES ('acme', 'SKU-104', 'Desk lamp, black')
+ON CONFLICT (workspace_id, sku) DO UPDATE SET name = EXCLUDED.name;
+```
+
+Do not write `PRIMARY KEY` after each column. That asks for two primary keys,
+and a table can have only one. The
+[PostgreSQL constraints documentation](https://www.postgresql.org/docs/current/ddl-constraints.html)
+covers the full syntax.
+
+<a id="four-traps"></a>
+## Four composite key traps to check
+
+### 1. SQLite accepts NULL in a composite primary key
+
+PostgreSQL makes every primary key column `NOT NULL`. SQLite does not. Without
+`NOT NULL` on the columns, we inserted this row twice and SQLite kept both:
+
+```sql
+CREATE TABLE p (workspace_id text, sku text, name text,
+                PRIMARY KEY (workspace_id, sku));
+INSERT INTO p VALUES ('acme', NULL, 'x');
+INSERT INTO p VALUES ('acme', NULL, 'x');
+SELECT count(*) FROM p;  -- 2
+```
+
+SQLite [documents this as an old bug](https://www.sqlite.org/lang_createtable.html#the_primary_key)
+that it keeps for compatibility. Declare each key column `NOT NULL`, or make the
+table `STRICT` or `WITHOUT ROWID`. Both of those options rejected the row in our
+test.
+
+### 2. A half-empty foreign key is not checked
+
+A table that points at a composite key needs a column for each part:
+
+```sql
+CREATE TABLE stock_counts (
+  count_id     bigint PRIMARY KEY,
+  workspace_id text,
+  sku          text,
+  quantity     integer NOT NULL,
+  FOREIGN KEY (workspace_id, sku) REFERENCES products (workspace_id, sku)
+);
+
+INSERT INTO stock_counts VALUES (2, 'acme', 'SKU-999', 5);            -- rejected
+INSERT INTO stock_counts VALUES (3, 'no-such-workspace', NULL, 5);    -- accepted
+```
+
+The second insert names a workspace that does not exist, and PostgreSQL accepts
+it. By default, one `NULL` in the pair turns the check off for that row. Make
+both columns `NOT NULL`. If the whole reference is optional, add `MATCH FULL` to
+the foreign key, which allows all parts or none.
+
+### 3. Column order decides which searches are fast
+
+The database builds one index over the columns in the order you list them. We
+loaded 1,000,000 rows, 1,000 workspaces with 1,000 SKUs each, and asked
+PostgreSQL 17 how it would run three searches on a `(workspace_id, sku)` key:
+
+| Search by | Plan | 8 kB pages touched |
+|---|---|---:|
+| `workspace_id` and `sku` | Index scan | 4 |
+| `workspace_id` only | Index scan | 15 |
+| `sku` only | Scan of the whole table | 6,370 |
+
+Put the column you often search by on its own first. If you also search by the
+second column alone, give it its own index. That changed the last search from
+6,370 pages to about 1,000 here, because the matching rows were spread across
+1,000 pages.
+
+PostgreSQL 18 and later can sometimes skip through the index when the first
+column is missing from the search. The
+[multicolumn index documentation](https://www.postgresql.org/docs/current/indexes-multicolumn.html)
+says this usually happens only when the first column has few distinct values. We
+did not test it.
+
+### 4. Joining the parts with a hyphen can merge two rows
+
+If you need the key as one string, `workspace_id + "-" + sku` is not safe. The
+pairs `("a-b", "c")` and `("a", "b-c")` both become `a-b-c`. The section on
+[turning a composite key into one value](#build-composite-index) has a version
+that avoids this.
+
+<a id="composite-or-surrogate"></a>
+## Composite key, unique constraint, or surrogate key?
+
+A surrogate key is an ID with no meaning outside the database, such as an
+auto-incrementing number. You do not have to choose between an ID and a rule
+about the real columns. You can have both:
+
+```sql
+CREATE TABLE products (
+  id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  workspace_id text NOT NULL,
+  sku          text NOT NULL,
+  name         text NOT NULL,
+  UNIQUE (workspace_id, sku)
+);
+```
+
+| Your situation | Good default |
+|---|---|
+| Linking table, such as which person is in which team | Composite primary key on the two IDs |
+| Few other tables point here, and the parts never change | Composite primary key |
+| Many tables point here | Surrogate key plus `UNIQUE` on the real columns |
+| One part can be corrected or renamed | Surrogate key plus `UNIQUE` |
+| Your framework expects one ID column | Surrogate key plus `UNIQUE` |
+
+Keep `NOT NULL` on the columns in the `UNIQUE` rule. PostgreSQL treats two
+`NULL` values as different by default, so without it we could insert
+`('acme', NULL)` twice.
+
+Check your framework before you commit to a composite primary key. Django has
+supported them since version 5.2, but its
+[documentation](https://docs.djangoproject.com/en/6.1/topics/composite-primary-key/)
+says that a normal `ForeignKey` cannot point at such a model, the model cannot
+be registered in the admin, and migrations cannot convert an existing table.
 
 <a id="when-agents-need-composite-identity"></a>
 ## When does an AI-agent dataset need composite identity?
+
+Rowset datasets have one `index_column`, not a multi-column primary key. If your records are
+identified by a pair, keep both columns and derive one index value from them. The rest of this
+guide shows how.
 
 Use composite identity when the workflow naturally names a record with more than one stable value.
 Common examples include:
@@ -100,8 +227,8 @@ becomes part of the lookup contract, so changing one changes the row's apparent 
 <a id="scope-identity-contract"></a>
 ## Use the SCOPE identity contract
 
-The SCOPE contract turns a plausible tuple into a specification an agent can follow after its
-current conversation ends.
+SCOPE is our name for five decisions to write down, so that an agent in a later session builds the
+same key as the first one: scope, components, ownership, percent-encoding, and evolution.
 
 ### 1. Scope: state the uniqueness boundary
 
@@ -160,9 +287,9 @@ explicit migration. Do not reinterpret existing `ck1` values in place. The
 writes, verification, cutover, and rollback.
 
 <a id="build-composite-index"></a>
-## How do you build a deterministic composite index?
+## Turn a composite key into one value
 
-Build the index in one shared function, reject blank components, and test collision-shaped inputs.
+Some APIs and agent tools look a row up by one text value. Build that value in one shared function, reject blank components, and test collision-shaped inputs.
 This Python example uses only the standard library:
 
 ```python
@@ -185,9 +312,7 @@ The same values always produce the same lookup handle:
 | `acme` | `US|42` | `ck1|acme|US%7C42` |
 | `acme east` | `A/B` | `ck1|acme%20east|A%2FB` |
 
-Avoid raw concatenation such as `workspace_id + "-" + sku`. The tuples `("a-b", "c")` and
-`("a", "b-c")` both flatten to `a-b-c`. JSON stringification is safer than raw concatenation,
-but different serializers can vary in whitespace and escaping unless you define a canonical form.
+JSON is also safer than joining raw values, but different serializers can vary in whitespace and escaping unless you define a canonical form.
 RFC 8785 exists because repeatable hashing and signing require invariant JSON serialization
 ([JSON Canonicalization Scheme, June 2020](https://www.rfc-editor.org/rfc/rfc8785)). For a short
 tuple of text identifiers, per-component encoding is easier to inspect and reproduce.
@@ -291,30 +416,31 @@ or start with the [Rowset quickstart](/docs/quickstart) to create and inspect a 
 agent.
 
 <a id="composite-primary-key-faq"></a>
-## Composite primary key FAQ
+## Composite key FAQ
 
-### Can a primary key contain multiple columns?
+### What is the difference between a primary key and a composite key?
 
-Yes. PostgreSQL and other relational databases can enforce one primary key across a group of
-columns. The combined tuple must uniquely identify each row, and primary-key components cannot be
-null. Framework and API support may impose additional limitations even when the database supports
-the design.
+"Primary" says what the key is for: it is the table's main identifier.
+"Composite" says how it is built: from more than one column. A key can be both.
 
-### Is a composite primary key better than a surrogate key?
+### Can a composite key be a primary key?
 
-Neither is universally better. Use composite identity when a stable real-world tuple is the record's
-actual identity and every caller can provide it. Use a surrogate key when the tuple is mutable,
-wide, optional, or difficult to carry through APIs and relationships. You may still enforce a
-separate unique constraint over business fields in the source database.
+Yes. Write `PRIMARY KEY (column_a, column_b)`. A composite key can also be a
+`UNIQUE` constraint next to a separate ID column.
 
-### Does Rowset support a native multi-column primary key?
+### Is a compound key the same as a composite key?
 
-Rowset exposes one index column for exact by-index operations. To preserve multi-field identity,
-keep the component fields and derive one deterministic, versioned text index. This is an agent
-lookup contract, not a native SQL composite-primary-key declaration.
+Most people use the two words for the same thing. Some texts use "compound key"
+only when every part is itself a foreign key, as in a linking table. If the
+difference matters in your team, write down which meaning you use.
 
-### Why not join composite-key fields with a hyphen?
+### Are composite primary keys bad practice?
 
-A raw separator can appear inside a component and create collisions. Encode every component first,
-use a separator excluded from the encoded component alphabet, fix component order, and version the
-format. Then agents in different sessions can reproduce the same lookup value safely.
+No. They fit linking tables well. They become awkward when many other tables
+need to point at the row, because each one has to carry every part, or when a
+part of the key can change.
+
+### Does Rowset support a composite primary key?
+
+Not as a multi-column key. Each Rowset dataset has one index column. Keep the
+separate columns and add one derived index value, as shown above.
