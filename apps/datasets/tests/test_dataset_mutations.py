@@ -398,3 +398,24 @@ def test_create_profile_dataset_row_tracks_first_row_mutation(profile, monkeypat
         )
     ]
     assert "Ship" not in str(calls)
+
+
+def test_row_append_avoids_recount_reload_and_asset_lookup(profile):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    key = create_profile_dataset(profile, name="Tasks", headers=["task"])["dataset"]["key"]
+    create_profile_dataset_row(profile, key, {"task": "Plan"})
+
+    with CaptureQueriesContext(connection) as queries:
+        result = create_profile_dataset_row(profile, key, {"task": "Ship"})
+
+    assert result["row"]["row_number"] == 2
+    assert result["row"]["data"]["task"] == "Ship"
+    assert result["row"]["assets"] == []
+    dataset = Dataset.objects.get(key=key)
+    assert dataset.row_count == dataset.rows.count() == 2
+    selects = [q["sql"] for q in queries if q["sql"].startswith("SELECT")]
+    assert not any('FROM "datasets_datasetasset"' in sql for sql in selects)
+    row_reads = [sql for sql in selects if 'FROM "datasets_datasetrow"' in sql]
+    assert not any("COUNT(" in sql or '"datasets_datasetrow"."data"' in sql for sql in row_reads)

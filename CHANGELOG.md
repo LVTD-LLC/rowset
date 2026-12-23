@@ -2,6 +2,8 @@
 
 ## 2026-12-23
 
+- Shorten the dataset lock during row creation by updating the count without a full recount and returning the inserted row without reloading it or querying assets.
+
 - Expand the composite key guide with a plain definition, SQL examples tested on PostgreSQL and SQLite, four common traps (NULLs, half-empty foreign keys, column order, joined strings), and when to use a surrogate key. Link it from the business key guide.
 
 ## 2026-12-22
