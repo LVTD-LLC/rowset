@@ -3475,11 +3475,17 @@ def restore_profile_dataset(
     }
 
 
-def _serialized_row_assets(row: DatasetRow, dataset: Dataset | None = None) -> list[dict]:
+def _serialized_row_assets(
+    row: DatasetRow,
+    dataset: Dataset | None = None,
+    assets: Iterable[DatasetAsset] | None = None,
+) -> list[dict]:
+    if assets is None:
+        assets = row.assets.all()
     row_data = row.data or {}
     return [
         serialize_dataset_asset(asset, dataset=dataset, row=row)
-        for asset in row.assets.all()
+        for asset in assets
         if str(row_data.get(asset.column_name, "") or "") == asset.asset_ref
     ]
 
@@ -3488,6 +3494,7 @@ def serialize_dataset_row(
     row: DatasetRow,
     *,
     dataset: Dataset | None = None,
+    assets: Iterable[DatasetAsset] | None = None,
     calculated_values_by_row_id: dict[int, dict[str, str]] | None = None,
 ) -> dict:
     dataset = dataset or getattr(row, "dataset", None)
@@ -3503,7 +3510,7 @@ def serialize_dataset_row(
         "row_number": row.row_number,
         "index_value": row.index_value,
         "data": row_data,
-        "assets": _serialized_row_assets(row, dataset),
+        "assets": _serialized_row_assets(row, dataset, assets),
     }
 
 

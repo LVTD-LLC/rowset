@@ -113,7 +113,8 @@ def create_dataset_row(
         index_value=index_value,
         data=serialized_data,
     )
-    dataset.row_count = dataset.rows.count()
+    # The caller locked the dataset FOR UPDATE before reading its count.
+    dataset.row_count += 1
     dataset.updated_by_agent_api_key = agent_api_key
     dataset.save(update_fields=["row_count", "updated_by_agent_api_key", "updated_at"])
     is_first_row_mutation = not profile_has_row_mutation(profile)
@@ -140,12 +141,12 @@ def create_dataset_row(
         track_activation_event_func=hooks.track_activation_event,
     )
     hooks.enqueue_dataset_row_vector_index(row.id)
-    row = dataset.rows.prefetch_related("assets").get(id=row.id)
     return {
         "status": "success",
         "message": "Row created.",
         "dataset": str(dataset.key),
-        "row": hooks.serialize_dataset_row(row, dataset=dataset),
+        # Assets can only be attached after creation.
+        "row": hooks.serialize_dataset_row(row, dataset=dataset, assets=()),
     }
 
 
