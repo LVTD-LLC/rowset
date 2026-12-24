@@ -71,7 +71,7 @@
 | `/blog/airtable-alternatives` | https://rowset.lvtd.dev/blog/airtable-alternatives | Airtable alternatives for AI-agent-managed datasets | alternatives |
 | `/blog/google-sheets-alternatives` | https://rowset.lvtd.dev/blog/google-sheets-alternatives | Google Sheets alternatives for AI-agent-managed datasets | alternatives |
 | `/blog/structure-dataset-instructions-ai-agents` | https://rowset.lvtd.dev/blog/structure-dataset-instructions-ai-agents | Structure dataset instructions for AI agents | instructions, metadata |
-| `/blog/rowset-id-vs-business-keys` | https://rowset.lvtd.dev/blog/rowset-id-vs-business-keys | Rowset ID vs business keys | row identity |
+| `/blog/rowset-id-vs-business-keys` | https://rowset.app/blog/rowset-id-vs-business-keys | Surrogate key vs natural key | surrogate key, natural key, business key, row identity |
 | `/blog/baserow-alternatives` | https://rowset.lvtd.dev/blog/baserow-alternatives | Baserow alternatives for AI-agent-managed datasets | alternatives |
 | `/blog/nocodb-alternatives` | https://rowset.lvtd.dev/blog/nocodb-alternatives | NocoDB alternatives for AI-agent-managed datasets | alternatives |
 | `/blog/connect-ai-agent-to-dataset-api` | https://rowset.lvtd.dev/blog/connect-ai-agent-to-dataset-api | Connect an AI agent to the Dataset API | REST setup |

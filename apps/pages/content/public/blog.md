@@ -9,7 +9,7 @@ structured work moving.
 - [How to connect an AI agent to the Rowset Dataset API]({{ site_url }}/blog/connect-ai-agent-to-dataset-api.md)
 - [When should an AI agent use MCP instead of REST?]({{ site_url }}/blog/mcp-vs-rest-ai-agents.md)
 - [How to choose an index column for agent-managed rows]({{ site_url }}/blog/choose-index-column-agent-rows.md)
-- [Rowset `rowset_id` vs business keys]({{ site_url }}/blog/rowset-id-vs-business-keys.md)
+- [Surrogate key vs natural key]({{ site_url }}/blog/rowset-id-vs-business-keys.md)
 - [How to structure dataset instructions for AI agents]({{ site_url }}/blog/structure-dataset-instructions-ai-agents.md)
 - [How to model relationships between agent-managed datasets]({{ site_url }}/blog/relationship-modeling-agent-datasets.md)
 - [Human-in-the-loop AI agents: a practical workflow]({{ site_url }}/blog/human-in-the-loop-ai-agents.md)
