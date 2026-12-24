@@ -2,7 +2,7 @@
 title: "Composite Key: Definition, SQL Examples, and Four Traps"
 description: "What a composite key is, how to create one in SQL, and what happens with NULLs, foreign keys, and column order, tested on PostgreSQL and SQLite."
 published_at: 2026-08-06
-updated_at: 2026-12-23
+updated_at: 2026-12-24
 author: Rasul Kireev
 keywords:
   - composite key
@@ -162,8 +162,10 @@ that avoids this.
 ## Composite key, unique constraint, or surrogate key?
 
 A surrogate key is an ID with no meaning outside the database, such as an
-auto-incrementing number. You do not have to choose between an ID and a rule
-about the real columns. You can have both:
+auto-incrementing number. The guide to
+[surrogate keys and natural keys](/blog/rowset-id-vs-business-keys) compares the
+two. You do not have to choose between an ID and a rule about the real columns.
+You can have both:
 
 ```sql
 CREATE TABLE products (

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24
+
+- Rewrite the business key guide as a surrogate key vs natural key guide, with SQL examples run on PostgreSQL, a decision table, integer vs UUID vs hash IDs, and how the choice affects AI agents and Rowset's `rowset_id`. Link it from the composite key guide.
+
 ## 2026-12-23
 
 - Shorten the dataset lock during row creation by updating the count without a full recount and returning the inserted row without reloading it or querying assets.

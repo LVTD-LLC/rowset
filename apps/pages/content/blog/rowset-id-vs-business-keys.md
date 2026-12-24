@@ -1,327 +1,291 @@
 ---
-title: "Rowset rowset_id vs business keys: which should agents use?"
-description: "Use a business key when the workflow already has a stable identifier; use Rowset's generated rowset_id when no natural key is safe."
+title: "Surrogate Key vs Natural Key: How to Choose, With Examples"
+description: "A natural key is real data, such as a SKU. A surrogate key is a made-up ID. See what each one does in SQL, when to use both, and what changes for AI agents."
 published_at: 2026-07-08
+updated_at: 2026-12-24
 author: Rasul Kireev
 keywords:
-  - Rowset rowset_id
+  - surrogate key vs natural key
+  - natural key vs surrogate key
+  - surrogate key
   - business key
-  - agent-managed rows
-  - dataset index column
+  - Rowset rowset_id
 topics:
-  - datasets
+  - database design
   - row identity
   - agent workflows
-canonical_url: https://rowset.lvtd.dev/blog/rowset-id-vs-business-keys
+canonical_url: https://rowset.app/blog/rowset-id-vs-business-keys
 image: /static/vendors/images/logo.png
 image_alt: Rowset logo
 robots: index, follow
 ---
 
-Use a business key when the agent, user, and source system already share a
-stable identifier such as `sku`, `task_id`, `slug`, `email`, or `external_id`.
-Use Rowset's generated `rowset_id` when the source has no trustworthy natural
-identifier, when candidate identifiers are optional or duplicated, or when the
-dataset is still exploratory.
+A natural key identifies a row with data that already means something, such as a
+SKU, an ISBN, or an invoice number. A surrogate key is an ID created only to
+identify the row, such as `1`, `2`, `3` or a UUID. Natural keys are also called
+business keys.
 
-The choice is not cosmetic. In Rowset, the index column is the value an agent
-uses for by-index reads, updates, image attachment, and relationship lookup
-through [hosted MCP access](/docs/connect-mcp) or the [Dataset
-API](/docs/dataset-api). The wrong choice turns a simple row patch into a
-search problem. The right choice gives the agent one clear answer to "which row
-did the user mean?"
+For most database tables, use both: a surrogate key as the primary key, and a
+`UNIQUE` rule on the natural key. Use a natural key alone when it never changes
+and every row has one.
 
-## The short rule
-
-Choose the identifier that will still be correct when the agent returns next
-week.
-
-If the workflow already has a durable business key, use it as `index_column`.
-For a product catalog, that might be `sku`. For a content queue, it might be
-`slug`. For an agent task board, it might be `task_id`. For a CRM, it might be
-`person_id` or `email`, depending on how stable email is in that workflow.
-
-If the workflow does not have that kind of key, omit `index_column` when
-creating the dataset. Rowset will add a generated `rowset_id` column so the
-dataset can still be read and updated safely. In Rowset, generated index columns
-are managed identity: generated values are assigned by Rowset, generated index
-columns cannot be renamed, and generated index values should not be rewritten as
-business data.
-
-This is close to a database primary-key decision, but with an agent-specific
-twist. PostgreSQL describes a primary key as a column or group of columns that
-uniquely identifies rows and rejects null values
-([PostgreSQL constraints docs, 2026](https://www.postgresql.org/docs/current/ddl-constraints.html)).
-PostgreSQL also supports identity columns that generate values automatically
-from a sequence
-([PostgreSQL identity columns docs, 2026](https://www.postgresql.org/docs/current/ddl-identity-columns.html)).
-If two or more columns identify a row together, that is a
-[composite key](/blog/composite-primary-key-ai-agents).
-Rowset is not asking you to design a full relational schema. It is asking you
-to choose the safest row handle for trusted agents.
-
-## Business keys are best when they are already real
-
-A business key is an identifier the workflow already uses. It is not invented
-only because Rowset needs an index. It is the value a user, source file, API
-payload, ticket, or downstream system naturally carries.
-
-Good business keys have four traits:
-
-1. They are unique inside the dataset.
-2. They are required for every row the agent will update.
-3. They survive normal workflow changes.
-4. They are recognizable to the agent or source system later.
-
-That last point matters for agents. An internal database id can be technically
-unique but useless if the user never says it and the source file never exports
-it. A row identity that only exists inside one hidden system forces the agent to
-list, search, or guess before every update.
-
-Use a business key when the instruction naturally sounds like this:
-
-```text
-Update product SKU-104.
-Move TASK-812 to review.
-Mark /blog/mcp-vs-rest-ai-agents as published.
-Attach the receipt to invoice INV-2026-040.
-```
-
-In those cases, `sku`, `task_id`, `slug`, and `invoice_id` are not merely
-database fields. They are the handles the workflow already trusts.
-
-## Generated `rowset_id` is best when identity is still uncertain
-
-Let Rowset generate `rowset_id` when no candidate business key passes the
-stability test. This is common with imported notes, messy research lists,
-one-off review queues, source material extracted from documents, or early
-datasets where the workflow is not yet proven.
-
-Generated `rowset_id` is especially useful when:
-
-- names can collide or be rewritten
-- emails are missing, shared, or likely to change
-- titles are draft text, not identity
-- source URLs can redirect or represent multiple rows
-- rows come from unstructured material with no durable id
-- the dataset needs safe row operations before the team knows its final shape
-
-The tradeoff is scope. `rowset_id` is stable inside Rowset, but it has no
-meaning to an upstream system unless you export it and keep it with the source.
-That is fine for Rowset-native workflows. It is weaker when another system needs
-to send updates back by a value it already knows.
-
-Use generated identity when the safest instruction is:
-
-```text
-This dataset has no reliable source id. Use Rowset's generated rowset_id for
-row lookup. Do not infer identity from title, status, owner, or summary.
-```
-
-That instruction is better than pretending a weak natural key is strong.
-
-## Decision table
-
-| Situation | Use a business key | Use generated `rowset_id` |
+| | Natural key | Surrogate key |
 |---|---|---|
-| Product catalog with stable SKUs | Yes, use `sku` | Only if SKUs are missing or duplicated |
-| Content pipeline with permanent slugs | Yes, use `slug` | Use while ideas do not have slugs yet |
-| Agent task board | Yes, use `task_id` or issue key | Use for scratch task lists without IDs |
-| CRM contacts | Use `person_id` or `contact_id`; use `email` only if stable | Use when emails are optional, shared, or mutable |
-| Research notes | Use `citation_key`, `source_id`, or `note_id` if real | Commonly a good fit |
-| Imported PDF/table extraction | Rarely, unless source rows include IDs | Usually safest |
-| Relationship target dataset | Prefer stable business key | Avoid if external rows need to reference it |
+| Example | `SKU-104` | `4817` |
+| Where it comes from | The business or an outside standard | The database or your code |
+| Can people recognize it? | Usually | No |
+| Stops the same record being added twice? | Yes | No, not by itself |
+| When the real value is corrected | Every table that points at it must change too | Only one row changes |
+| Same after you reload the data? | Yes | Not guaranteed |
 
-The pattern is simple: use the identifier the workflow can name again. If the
-workflow cannot name one, let Rowset create one.
+We ran the SQL below on PostgreSQL 17.12. The second half covers the same choice
+for a dataset that an AI agent maintains.
 
-## Why agents make the tradeoff sharper
+- [What each key does in SQL](#sql-tests)
+- [Which key should you use?](#which-key)
+- [Integer, UUID, or hash?](#surrogate-types)
+- [What changes when an AI agent edits the rows](#ai-agents)
+- [Rowset: `rowset_id` or your own key](#rowset-id)
+- [FAQ](#faq)
 
-A human can often recover from weak identity. They notice two similar rows, ask
-a teammate, open the source document, or recognize the right record from context.
-An agent only has the context it can inspect.
+<a id="sql-tests"></a>
+## What each key does in SQL
 
-MCP helps because tools expose names, descriptions, and input schemas that a
-model can use before it acts
-([MCP tools specification, 2025-06-18](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)).
-Rowset adds dataset context on top of that: headers, index column, instructions,
-metadata, column schema, relationships, and rows.
+### A surrogate key alone lets duplicates in
 
-But the index value is still the point where context becomes action. If the
-agent is asked to update a row by `TASK-812`, it needs exactly one row behind
-that value. If the dataset index is `title`, the update may fail later when the
-title changes. If the index is `owner`, the update is not an identity operation
-at all. It is a guess.
+```sql
+CREATE TABLE customers (
+  id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email text NOT NULL
+);
 
-This is why [choosing an index column for agent-managed
-rows](/blog/choose-index-column-agent-rows) should happen before production
-rows accumulate. Row identity becomes part of the operating contract.
-
-## How this affects retries and duplicate prevention
-
-Row identity and idempotency are not the same thing, but they support the same
-kind of safety. Stripe's API docs describe idempotency keys as a way to retry a
-request without accidentally performing the same operation twice
-([Stripe API docs](https://docs.stripe.com/api/idempotent_requests)).
-
-For agent-managed rows, a stable index gives you a similar practical benefit at
-the dataset level. If an agent loses context after creating or updating a row,
-it can come back to the same `sku`, `slug`, `task_id`, or `rowset_id` instead of
-creating a duplicate that merely looks similar.
-
-This does not remove the need for careful API behavior, validation, or review.
-It does make the recovery path clearer:
-
-1. Inspect the dataset with `get_dataset`.
-2. Confirm the index column.
-3. Look up the row by index value.
-4. Patch the existing row instead of creating a second one.
-
-That pattern is easier to execute when the index is a real workflow handle.
-
-## How this affects exports and imports
-
-Use a business key when rows need to round-trip through another system that
-already knows the key. If a product catalog comes from an ecommerce backend,
-`sku` or `product_id` should usually travel with every export and import. If a
-content queue connects to a repo, `slug` is usually the thing both systems can
-name.
-
-Use generated `rowset_id` when Rowset is the first system giving the row a safe
-identity. If you later export those rows to CSV, JSONL, SQLite, or another
-tool, keep the `rowset_id` column in the exported data if you expect future
-updates to come back to Rowset.
-
-The dangerous middle ground is stripping identity during export. A dataset can
-start with generated `rowset_id`, leave Rowset, get edited elsewhere, and come
-back without the generated values. At that point the agent has to match rows
-from content, which is weaker than lookup.
-
-If you use generated identity, treat it as part of the row data whenever the
-workflow leaves Rowset.
-
-## How this affects relationships
-
-Relationships make the decision more durable. Rowset relationships use target
-row index values. One dataset can store another dataset's row index value, and
-Rowset can resolve that link through MCP or REST.
-
-For example:
-
-- `People.person_id` identifies people.
-- `Messages.message_id` identifies messages.
-- `Messages.person_id` points back to the person.
-
-With relationship integrity enabled, Rowset can reject non-blank relationship
-values that do not match the target dataset's index. That is useful only if the
-target index is stable enough to act like a real reference.
-
-Generated `rowset_id` can work for relationships inside Rowset, especially when
-Rowset owns both datasets. A business key is better when another system or human
-will create the relationship value outside Rowset. A message imported from a
-CRM is more likely to carry `person_id` than an opaque Rowset-generated value.
-
-## A safe migration pattern
-
-Do not force the perfect index on day one. Use a two-stage pattern when identity
-is uncertain:
-
-1. Start with generated `rowset_id`.
-2. Keep candidate business identifiers as normal columns.
-3. Add column descriptions explaining their current reliability.
-4. Watch which value agents and source systems actually use.
-5. Move to a business key only when it is required, stable, unique, and present.
-
-This keeps early datasets usable without turning a weak field into permanent
-identity too soon.
-
-For example, a research dataset might start with:
-
-```json
-{
-  "headers": ["title", "source_url", "summary"],
-  "rows": [
-    {
-      "title": "MCP tool schema note",
-      "source_url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools",
-      "summary": "Tools expose names, descriptions, and input schemas."
-    }
-  ]
-}
+INSERT INTO customers (email) VALUES ('ana@example.com');
+INSERT INTO customers (email) VALUES ('ana@example.com');
 ```
 
-If `index_column` is omitted, Rowset adds `rowset_id`. Later, if the workflow
-settles on a real `citation_key`, make that explicit for future datasets instead
-of retroactively pretending `source_url` was always safe.
+Both inserts work, and Ana is now customers 1 and 2. The IDs are unique, but the
+customer is not. This is what happens when an import runs twice.
 
-## What to put in dataset instructions
+Add the rule about the real data:
 
-The index decision should be visible to future agents. Put it in dataset
-instructions, not only in the setup chat.
+```sql
+CREATE TABLE customers (
+  id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  email text NOT NULL UNIQUE,
+  name  text NOT NULL
+);
+```
 
-For a business key:
+Adding Ana a second time now fails with `duplicate key value violates unique constraint`.
+To update the existing customer instead, name the natural key:
+
+```sql
+INSERT INTO customers (email, name) VALUES ('ana@example.com', 'Ana B.')
+ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name;
+```
+
+The rule compares exact text. `Ana@example.com`, with a capital A, still went in as
+a new customer. Decide how to clean a value before you treat it as a key.
+
+### Changing a natural key can touch many rows
+
+If `email` is the primary key, every order stores the email. With a normal foreign
+key, PostgreSQL refuses to change an email that an order still uses. If you add
+`ON UPDATE CASCADE`, it changes the orders too.
+
+We loaded 100,000 customers and 1,000,000 orders, gave one customer 100,009 of the
+orders, and changed that customer's email:
+
+| Orders point at | Rows changed | Time in our single run |
+|---|---:|---:|
+| `email`, with `ON UPDATE CASCADE` | 100,010 | 2.75 seconds |
+| `id` | 1 | Under 1 millisecond |
+
+Most customers have far fewer orders, so treat this as a heavy case. The row count
+matters more than the time, which depends on the machine.
+
+The orders table was also larger with emails in it: 65 MB, against 42 MB with
+`bigint` IDs and 50 MB with UUIDs. Our emails were all 26 characters long.
+
+### A surrogate key can change when you reload
+
+We loaded the same three SKUs into two empty tables. The second file also had a new
+SKU at the top:
+
+| SKU | ID after first load | ID after second load |
+|---|---:|---:|
+| `SKU-104` | 1 | 2 |
+| `SKU-205` | 2 | 3 |
+| `SKU-310` | 3 | 4 |
+
+A spreadsheet that saved "product 2" now points at a different product. When you
+move data between systems, match on the natural key or carry the old IDs across.
+
+IDs can also skip numbers. In our test, one failed insert and one `ON CONFLICT`
+update each used one up, so the second customer got ID 4. Do not use the highest ID
+as a row count.
+
+<a id="which-key"></a>
+## Which key should you use?
+
+Ask four questions about the natural key:
+
+1. Does every row have a value on the day it is created?
+2. Is it unique in the whole table, not only within one supplier or workspace?
+3. Will it stay the same if someone fixes a typo, rebrands, or moves house?
+4. Can you store it in every table, log, and URL that points at the row?
+
+If any answer is no, do not make it the primary key.
+
+| Data | Good default | Why |
+|---|---|---|
+| Countries, currencies | Natural: the ISO code | Short, shared, and rarely changed |
+| Customers, users | Surrogate, plus `UNIQUE` on email if your rules require it | People change their email |
+| Products | Surrogate, plus `UNIQUE` on SKU | SKUs get renamed or reused |
+| Rows copied from another system | That system's ID, plus a column naming the system | You need it to match the next copy |
+| Table linking two others | Both IDs together | The pair is the record |
+| Notes, scraped text | Surrogate | There is nothing reliable to use |
+
+If it takes two or more columns to identify a row, read the
+[composite key guide](/blog/composite-primary-key-ai-agents).
+
+A national ID or tax number passes the first three questions more often than the
+fourth. A key gets copied into many places, so do not use private data as one.
+
+<a id="surrogate-types"></a>
+## Integer, UUID, or hash?
+
+- **Integer from the database.** Small and easy to read. It is only unique inside
+  one table, and a visible `/orders/4817` tells people roughly how many orders you
+  have.
+- **UUID.** Any system can create one without asking the database first. It takes 16
+  bytes, against 8 for a `bigint`. PostgreSQL 18 added
+  [`uuidv7()`](https://www.postgresql.org/docs/current/functions-uuid.html), whose
+  values start with the creation time, so new rows sort together.
+- **Hash of the real columns.** Data teams often mean this one.
+  [dbt describes a surrogate key](https://www.getdbt.com/blog/guide-to-surrogate-key)
+  as an ID derived from the data, usually by hashing several columns. The same input
+  gives the same ID after a reload. If one of those columns is corrected, the ID
+  changes, so it keeps the main weakness of a natural key.
+
+The last point explains many arguments about surrogate keys. Check which kind the
+other person means.
+
+<a id="ai-agents"></a>
+## What changes when an AI agent edits the rows
+
+A person who sees two similar rows can ask a colleague. An agent has the request, the
+table, and whatever it can look up. The key decides whether it finds one row or has
+to guess.
+
+**Requests use natural keys.** People write "mark SKU-104 as discontinued", not "update
+row 4817". If the table only has a surrogate key, the agent must search first, and a
+search on names can return two rows.
+
+**Retries need a natural key.** An agent may not know if its last insert worked. If the
+row has a unique natural key, it can look that value up before it tries again. With
+only a surrogate key, the new row's ID was in the reply it never received. The
+[idempotent update guide](/blog/idempotent-ai-agent-updates) covers safe retries.
+
+**An agent will fill a gap if you let it.** If a required SKU is missing, a model may
+make up a likely one. Say in the instructions that a missing key stops the write and
+goes to a person.
+
+<a id="rowset-id"></a>
+## Rowset: `rowset_id` or your own key
+
+Rowset stores datasets that AI agents read and update through
+[MCP](/docs/connect-mcp) or the [Dataset API](/docs/dataset-api). Each dataset has one
+index column, which is how an agent finds a row.
+
+You choose it when you create the dataset:
+
+- **Set `index_column` to your own key**, such as `sku` or `task_id`. Rowset rejects
+  blank and repeated values in that column.
+- **Leave `index_column` out.** Rowset adds a `rowset_id` column and numbers the
+  rows. This is a surrogate key.
+
+| Situation | Choose |
+|---|---|
+| Product catalog with stable SKUs | `sku` |
+| Content list with permanent slugs | `slug` |
+| Task board | `task_id` or the issue key |
+| Contacts | `person_id`; use `email` only if it is required and will not change |
+| Research notes | A real source ID if there is one, otherwise `rowset_id` |
+| Rows pulled from PDFs or web pages | Usually `rowset_id` |
+| Dataset that other datasets link to | Your own key, if other systems create the links |
+
+Three things to know about `rowset_id`:
+
+- **It only means something inside its dataset.** Row `2` in one dataset has nothing to
+  do with row `2` in another.
+- **Keep it in exports** if the rows will come back. Without it, the agent has to match
+  rows by their contents.
+- **It does not stop duplicates.** Keep the real identifier in a normal column, and tell
+  the agent to search that column before it adds a row.
+
+Rowset has one index per dataset, so you cannot add a second `UNIQUE` rule as you can
+in PostgreSQL. If you need the database to enforce several rules at once, keep that
+table in a relational database.
+
+### Tell the agent which key to use
+
+Put the rule in the dataset instructions, where the next agent will see it. For your
+own key:
 
 ```text
-Use sku as the stable row identity. Before updating rows, call get_dataset,
-confirm the index_column is sku, then update by index_value. Do not use name,
-price, or category as identity because they can change.
+Use sku to find rows. Before you update, call get_dataset and check that
+index_column is sku. Do not find rows by name, price, or category.
+If a row has no sku, do not make one up. Ask a person.
 ```
 
-For generated identity:
+For `rowset_id`:
 
 ```text
-This dataset uses Rowset-generated rowset_id as the stable row identity. Preserve
-rowset_id in exports and imports. Do not change generated index values. If a
-future source system provides stable IDs, add them as a normal column first and
-review before changing the workflow.
+Use rowset_id to find rows, and keep it in every export. Before you add a row,
+search source_url for the same value. If it is already there, update that row.
 ```
 
-That instruction gives the agent a local rule it can inspect before mutating
-rows. Pair it with semantic column descriptions in [dataset schema
-design](/docs/design-schema) and use [dataset instructions for AI
-agents](/blog/structure-dataset-instructions-ai-agents) when the workflow rules
-need more detail.
+The guide to [dataset instructions](/blog/structure-dataset-instructions-ai-agents) has
+more examples.
 
-## Product-led takeaway
+### If a better key turns up later
 
-Rowset's value is not that every dataset has the same kind of id. It is that
-trusted agents get an explicit, inspectable row identity before they act.
+Start with `rowset_id` when you are unsure. Keep possible keys as normal columns and
+see whether they stay filled in, unique, and unchanged. You cannot rename a generated
+index or turn it into your own key. To switch, create a new dataset and copy the rows,
+as the [migration guide](/blog/migrate-agent-dataset-business-key) shows.
 
-Use business keys when they are real. Use `rowset_id` when identity would
-otherwise be guessed. Keep the decision visible in dataset instructions. Preserve
-the index through exports. And before giving an agent write access, make sure it
-can call `get_dataset`, see the current index column, and patch rows through
-the [Dataset API](/docs/dataset-api) or [MCP tools](/docs/mcp-tools).
+For more help picking the column, read
+[how to choose an index column](/blog/choose-index-column-agent-rows). To try it on your
+own data, start with the [quickstart](/docs/quickstart).
 
+<a id="faq"></a>
 ## FAQ
 
-### Is `rowset_id` the same as a database primary key?
+### Is a surrogate key the same as a primary key?
 
-No. `rowset_id` is Rowset's generated dataset index column. It gives a row a
-stable Rowset-managed lookup value, but it is not a general database schema
-primitive or a promise that external systems already know the value.
+No. The primary key is the column, or columns, a table uses as its main identifier.
+That can be a surrogate key or a natural key.
 
-### Should agents always use business keys?
+### Is a business key the same as a natural key?
 
-No. Agents should use business keys only when those keys are stable, unique,
-required, and available to the future workflow. If the key is uncertain, a
-generated `rowset_id` is safer than a misleading natural key.
+Most people use the two terms for the same thing, and so does this guide. Some teams
+keep "natural key" for facts that exist outside any company, and "business key" for IDs
+a company assigns, such as a SKU or an invoice number.
 
-### Can generated `rowset_id` values be edited?
+### Is an email address a good primary key?
 
-Treat generated `rowset_id` values as Rowset-managed identity. Rowset can accept
-unchanged generated values in full-row updates, but agents should not rewrite
-them as business data.
+Usually not. It is unique in many systems, but people change it, share it, or leave it
+blank. Use a surrogate key, and add a `UNIQUE` rule on email if each account needs its
+own.
 
-### What if a better business key appears later?
+### Can a table have both a natural and a surrogate key?
 
-Add the new key as a normal column first, describe it, and verify that it is
-unique and present. Change the workflow only after agents and source systems can
-reliably use that value.
+Yes, and it is a good default. Make the surrogate key the primary key and put `NOT NULL`
+and `UNIQUE` on the natural key.
 
-### Which index is better for relationships?
+### Is `rowset_id` a database primary key?
 
-Use the target dataset's stable business key when other systems or humans will
-write relationship values. Generated `rowset_id` is fine for Rowset-owned
-relationships when those generated values are preserved wherever related rows
-are created or imported.
+No. It is the index column of one Rowset dataset. Rowset assigns the value, and agents
+should not change it.

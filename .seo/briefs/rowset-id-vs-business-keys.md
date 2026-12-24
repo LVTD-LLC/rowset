@@ -79,3 +79,17 @@ Inbound added:
 - AEO: pass; direct answer, decision table, FAQ, source-backed claims.
 - Duplication: pass; adjacent to but not duplicative of the shipped index-column guide.
 - Source integrity: pass; no fabricated metrics, quotes, or customer stories.
+
+## Refresh 2026-12-24
+
+- Target: `surrogate key vs natural key` (US 210/mo, KD 2, checked 2026-12-22). Live SERP 2026-12-24: AI
+  overview, PAA, forum threads, opinion pieces, vendor and tutorial pages.
+- Information gain: observed duplicate, key-change, and reload results, plus the agent retry case.
+
+| Claim | Source | Checked |
+|---|---|---|
+| Duplicate, upsert, case, reload, and skipped-ID behavior | Run on PostgreSQL 17.12 | 2026-12-24 |
+| 100,010 vs 1 rows changed; 2.75 s vs under 1 ms; 65 / 42 / 50 MB | One run, synthetic 100,000 customers and 1,000,000 orders, PostgreSQL 17.12 | 2026-12-24 |
+| dbt's derived/hashed definition | https://www.getdbt.com/blog/guide-to-surrogate-key | 2026-12-24 |
+| `uuidv7()` | https://www.postgresql.org/docs/current/functions-uuid.html | 2026-12-24 |
+| Rowset rejects blank and repeated index values; `rowset_id` numbers rows; generated index cannot be renamed | `apps/api/services.py`, `apps/datasets/models.py` | 2026-12-24 |
