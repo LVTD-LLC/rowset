@@ -91,3 +91,17 @@ Gap to fill:
 - primary and government sources checked and dated August 2026
 - freshness in frontmatter, author attribution, canonical URL, and existing BlogPosting schema
 - honest product boundary and agent-readable Markdown route through the existing renderer
+
+## Refresh 2026-12-25
+
+- Target: `data matching` (US 1,000/mo, KD 0, checked 2026-12-25). Live SERP 2026-12-25: AI overview, a
+  textbook, and vendor definition pages. PAA asks for an example, Excel steps, and an AI tool.
+- Information gain: measured right, wrong, and missed matches on one dataset, where the least similar names
+  match and identical names do not.
+
+| Claim | Source | Checked |
+|---|---|---|
+| Method results, scores, blank-cell trap, Harbor Hotel failure | Published script run on Python 3.13.5, synthetic data | 2026-12-25 |
+| About 32 microseconds per name comparison | One timing, 20,000 calls, one name pair | 2026-12-25 |
+| Power Query fuzzy merge steps, 0.80 default, text columns only, transformation table | https://support.microsoft.com/en-us/excel/create-a-fuzzy-match-power-query (read, not run) | 2026-12-25 |
+| Rowset does not match records | Existing verified ledger above | 2026-08-18 |

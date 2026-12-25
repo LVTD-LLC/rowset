@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-25
+
+- Rewrite the data matching guide around one small dataset: four methods with their right, wrong, and missed matches, a script to copy, Excel steps, and limits for AI agents. Link it from the CSV comparison and crosswalk guides.
+
 ## 2026-12-24
 
 - Rewrite the business key guide as a surrogate key vs natural key guide, with SQL examples run on PostgreSQL, a decision table, integer vs UUID vs hash IDs, and how the choice affects AI agents and Rowset's `rowset_id`. Link it from the composite key guide.

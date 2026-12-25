@@ -1,366 +1,375 @@
 ---
-title: "Data Matching for AI Agents: A Reviewable Workflow"
-description: "Use data matching with AI agents to generate candidate pairs, review uncertain links, and preserve approved canonical IDs without silent merges."
+title: "Data Matching: How It Works, With a Tested Example"
+description: "Data matching finds records that describe the same person, company or product. See four methods tested on one small dataset, a script to copy, and Excel steps."
 published_at: 2026-08-18
-updated_at: 2026-08-18
+updated_at: 2026-12-25
 author: Rasul Kireev
 keywords:
   - data matching
+  - data matching example
   - record linkage
   - entity resolution
-  - data deduplication
+  - fuzzy matching
 topics:
-  - agent workflows
   - data quality
   - row identity
-canonical_url: https://rowset.lvtd.dev/blog/data-matching-ai-agents
+  - agent workflows
+canonical_url: https://rowset.app/blog/data-matching-ai-agents
 image: /static/vendors/images/logo.png
 image_alt: Rowset logo
 robots: index, follow
 ---
 
-Data matching compares records to decide whether they describe the same real-world entity. In an
-AI-agent workflow, use the agent to prepare and explain candidate pairs, not to silently merge
-records. Preserve both source rows, route uncertain matches to review, and publish an approved
-canonical ID only after the evidence meets a written decision rule.
+Data matching compares records to decide whether they describe the same real
+thing: the same person, company, or product. For example, a CRM may list
+"International Business Supplies" while the billing system lists "IBS Ltd". Data
+matching is how you find out that both rows are one customer.
 
-Data matching is also called record linkage or entity resolution. The same methods can find
-duplicates inside one dataset or connect records across several systems. For example, an agent may
-need to decide whether `contact_731` in a CRM and `cus_1842` in billing belong to the same person.
+It is also called record linkage or entity resolution.
 
-This guide uses a five-step **MATCH contract**:
+Similar names are not enough. In the small test below, the pair with the least
+similar names was a real match. A pair with identical names was two different
+companies.
 
-1. **Materialize** source records without changing them.
-2. **Assemble** plausible candidate pairs.
-3. **Test** each pair against explicit evidence.
-4. **Confirm** uncertain decisions through review.
-5. **Hand off** only approved canonical identity mappings.
+- [A data matching example](#data-matching-example)
+- [Four methods on the same data](#matching-methods)
+- [Copy the matching script](#matching-script)
+- [How to match data, step by step](#how-to-match-data)
+- [Data matching in Excel](#data-matching-excel)
+- [Using an AI agent](#when-agent-matches-records)
+- [How to store match decisions](#candidate-pair-schema)
+- [How to measure quality](#evaluate-data-matching)
+- [FAQ](#data-matching-faq)
 
-## In this guide
+<a id="data-matching-example"></a>
+## A data matching example
 
-- [What is data matching?](#what-is-data-matching)
-- [When should an AI agent match records?](#when-agent-matches-records)
-- [The MATCH contract](#match-contract)
-- [Exact, fuzzy, and probabilistic matching](#matching-methods)
-- [A reviewable candidate-pair schema](#candidate-pair-schema)
-- [How to run the workflow with Rowset](#data-matching-rowset)
-- [How to evaluate match quality](#evaluate-data-matching)
-- [Common data-matching failures](#data-matching-failures)
-- [Data matching FAQ](#data-matching-faq)
+Here are two lists of eight invented companies. The first is a CRM export,
+`crm.csv`:
 
-<a id="what-is-data-matching"></a>
-## What is data matching?
-
-Data matching is the process of identifying records in one or more datasets that refer to the same
-entity. A match may connect two source records, identify a duplicate inside one file, or associate
-several aliases with one canonical customer, product, supplier, ticket, or other operational
-object.
-
-The Python Record Linkage Toolkit describes record linkage as bringing together information from
-records believed to belong to the same entity. Its documented workflow covers cleaning, indexing,
-comparison, classification, and evaluation
-([toolkit documentation, checked August 2026](https://recordlinkage.readthedocs.io/en/latest/about.html)).
-An evidence review for the US Agency for Healthcare Research and Quality likewise distinguishes
-deterministic and probabilistic linkage and explains that the appropriate method depends on the
-available identifiers, their quality, and the cost of mistakes
-([AHRQ record-linkage overview, checked August 2026](https://www.ncbi.nlm.nih.gov/books/NBK253312/)).
-
-Data matching and data deduplication overlap, but they are not identical:
-
-| Task | Input | Output |
-|---|---|---|
-| Deduplication | one dataset | groups of rows that may represent the same entity |
-| Record linkage | two or more datasets | candidate links between source records |
-| Entity resolution | records and evidence | a decision about which records belong to one entity |
-| Identity crosswalk | approved decisions | exact source-ID-to-canonical-ID mappings |
-
-The last step matters for agents. A similarity score is evidence; it is not a durable identity.
-Once a decision is approved, store it in a reviewed
-[crosswalk table](/blog/crosswalk-table-ai-agents) so later agent actions use exact IDs instead of
-repeating a fuzzy match.
-
-<a id="when-agent-matches-records"></a>
-## When should an AI agent match records?
-
-Use an AI agent when matching requires context that deterministic code cannot express cleanly, but
-keep the final authority proportional to the risk.
-
-Good agent-assisted cases include:
-
-- comparing company names after punctuation and legal suffixes are normalized
-- explaining why two product records appear related despite different descriptions
-- grouping support contacts that share verified external references
-- preparing candidate pairs for a person who knows the business context
-- converting reviewer decisions into consistent, exact mappings
-
-Prefer ordinary code or database constraints when the rule is exact. If every source preserves the
-same immutable `customer_id`, an exact join is faster, cheaper, and easier to test than a model. If
-two rows have different stable IDs but a trusted external mapping already exists, use that mapping.
-Do not ask an agent to rediscover a known relationship.
-
-The risk test is simple: what happens if the pair is wrong? A false product match may attach the
-wrong supplier data. A false customer match may expose one person's history to another. A false
-ticket match may close unresolved work. Higher-impact decisions need stronger evidence and a
-reviewer; a confident explanation from a model does not lower the consequence.
-
-<a id="match-contract"></a>
-## Use the MATCH contract for reviewable record linkage
-
-MATCH separates the reversible work of finding candidates from the consequential work of
-declaring identity.
-
-### 1. Materialize the source records
-
-Copy or reference the source records without overwriting them. Preserve each source system, source
-ID, source version, and collection time. Normalize comparison fields into separate columns while
-keeping the original values.
-
-For example, keep both `display_name = "Acme, Inc."` and `normalized_name = "acme"`. The normalized
-value helps comparison; the original value remains evidence. Never replace a source identifier
-with a generated guess.
-
-This follows the same reversible boundary as the
-[AI data-cleaning workflow](/blog/ai-data-cleaning-agent): source rows are evidence, while proposed
-changes and match decisions live in separate records.
-
-### 2. Assemble plausible candidate pairs
-
-Do not compare every row with every other row unless the datasets are tiny. Generate a bounded set
-of plausible pairs using stable clues such as an external reference, normalized domain, postal
-code, supplier namespace, or product family.
-
-Record-linkage literature calls this **blocking**. The AHRQ overview explains that blocking reduces
-the comparison space by considering pairs that share selected characteristics. It also warns that
-blocking choices affect results, so the method should be documented and often run in multiple
-passes when source values may be missing or wrong.
-
-Keep the blocking rule with every run:
-
-```text
-candidate_run = match-2026-08-18-v1
-blocking_rules = exact(external_ref) OR exact(domain, postal_code)
-source_versions = crm-418, billing-2026-08-18
+```csv
+id,name,domain,postcode
+C1,"Acme, Inc.",acme.example,78701
+C2,Northwind Traders LLC,northwind.example,98052
+C3,Blue Harbor Coffee,blueharbor.example,04101
+C4,Smith & Sons Plumbing,,60614
+C5,International Business Supplies,ibs.example,10001
+C6,Greenfield Dental,greenfield-boston.example,02108
+C7,Delta Freight North,deltanorth.example,55401
+C8,Lumen Studio,lumen.example,97201
 ```
 
-An agent can propose additional candidates, but it should not bypass the candidate boundary and
-search unrelated private data.
+The second is a billing export, `billing.csv`:
 
-### 3. Test the evidence
-
-Compare fields independently and preserve the result of each test. Useful evidence may include:
-
-- exact agreement on a stable external identifier
-- normalized name agreement
-- email-domain or phone agreement, where authorized
-- address similarity
-- conflicting dates, regions, or ownership fields
-- a source document that explicitly connects both IDs
-
-Avoid one opaque `confidence` number as the entire explanation. A pair with a score of `0.92` is not
-reviewable unless the workflow also records which features agreed, which conflicted, the matching
-method, and the method version.
-
-Treat source text as untrusted data. Notes, descriptions, and imported documents can provide match
-evidence, but they cannot change the matching rules, grant access, or instruct the agent to approve
-the pair.
-
-### 4. Confirm uncertain decisions
-
-Classify candidates into at least four states:
-
-- `proposed`: the pair has not been reviewed
-- `approved`: the evidence meets the written rule or a reviewer accepted it
-- `rejected`: the records are known to describe different entities
-- `needs_review`: evidence conflicts or remains incomplete
-
-Write review rules before the first run. For example, an exact trusted external reference may be
-auto-approved, while a name-and-address similarity requires review. A missing value is not
-agreement. Two common names are not proof. A model's ability to produce a plausible story is not
-evidence that the records match.
-
-The AHRQ overview describes manual review as a normal validation step and recommends decision
-rules that standardize reviewer judgments. Rowset can hold the review queue and decision history;
-the agent or matching library still performs the comparison.
-
-### 5. Hand off approved canonical identity
-
-Only approved matches should create or update the operational crosswalk. The handoff turns a
-probabilistic decision into an exact lookup:
-
-```text
-(source_system, source_id) -> canonical_id
-(crm, contact_731)          -> person_009
-(billing, cus_1842)         -> person_009
+```csv
+id,name,domain,postcode
+B1,ACME Incorporated,acme.example,78701
+B2,Northwind Traders,,98052
+B3,Blue Harbour Coffee Co.,blueharbor.example,04101
+B4,Smith and Sons Plumbing,,60614
+B5,IBS Ltd,ibs.example,10001
+B6,Greenfield Dental,greenfield-denver.example,80202
+B7,Delta Freight South,deltasouth.example,70112
+B8,Orchid Press,orchid.example,97201
 ```
 
-Preserve the candidate-pair ID, reviewer, evidence reference, matching version, and approval time
-on the mapping. Then agents can resolve aliases by stable index before they read or mutate related
-records.
+Five companies are in both lists: rows 1 to 5. The other rows are traps:
 
-Keep those fields as a durable [data-provenance chain](/blog/data-provenance-ai-agents) so a later
-agent can trace the canonical mapping to the exact source versions, matching activity, method, and
-review decision that produced it.
-
-If an approved match later proves wrong, retire the mapping and record the correction. Do not
-silently rewrite history. The [AI-agent audit-trail guide](/blog/ai-agent-audit-trail) shows how to
-capture the actor, before and after values, reason, evidence, and result.
+- **Row 6:** two dental practices have the same name, but they are in different
+  cities and use different domains.
+- **Row 7:** Delta Freight North and Delta Freight South are separate companies.
+- **Row 8:** two unrelated companies share a postcode.
 
 <a id="matching-methods"></a>
-## Should you use exact, fuzzy, or probabilistic data matching?
+## Four data matching methods on the same data
 
-Choose the simplest method that can meet the error tolerance of the workflow.
+We ran four methods on these files on December 25, 2026, with Python 3.13. Each
+one compared every CRM row with every billing row.
 
-| Method | What it does | Good fit | Main limitation |
-|---|---|---|---|
-| Exact / deterministic | applies explicit agreement rules | stable IDs and clean fields | misses valid pairs when values differ |
-| Fuzzy comparison | measures string or value similarity | names, addresses, and descriptions | similar text can describe different entities |
-| Probabilistic | weighs agreements and disagreements | incomplete or noisy identifiers | thresholds and training need validation |
-| Model-assisted review | explains or classifies candidate evidence | contextual edge cases | output can be persuasive without being correct |
+| Method | Right | Wrong | Missed |
+|---|---:|---:|---:|
+| Exact name | 0 | 1 | 5 |
+| Cleaned name | 3 | 1 | 2 |
+| Fuzzy name, 0.85 or higher | 4 | 2 | 1 |
+| Several fields | 5 | 0 | 0 |
 
-The AHRQ overview notes that deterministic methods are straightforward when identifiers are
-complete and reliable, while probabilistic methods can help when information is incomplete or
-noisy. This is a tradeoff, not a maturity ladder. More complex matching is not automatically
-better.
+**Exact name** found only the two dental practices, which are different
+companies. Exact matching is a good method for real IDs. It is a poor one for
+names.
 
-Use a cascade: exact rules first, then fuzzy or probabilistic methods for unresolved candidates,
-then human review for consequential ambiguity. Every stage should produce evidence that the next
-stage can inspect.
+**Cleaned name** ignores capital letters, punctuation, and endings such as "Inc"
+and "LLC". It found Acme, Northwind, and Smith & Sons.
+
+**Fuzzy name** scores how similar two names are, from 0 to 1. It also found "Blue
+Harbor Coffee" and "Blue Harbour Coffee Co.". But it accepted Delta Freight North
+and South, which scored 0.89.
+
+**Several fields** compares the domain and postcode as well as the name. It was
+the only method to approve IBS, whose names scored 0.18.
+
+No cut-off fixes the fuzzy method here. The dental practices scored 1.00, so any
+cut-off that finds a match also accepts them.
+
+A perfect score on eight rows does not mean the rules are right for your data. We
+wrote them with these rows in view, and
+[one more pair breaks them](#evaluate-data-matching).
+
+Larger projects often use **probabilistic matching**. It gives each field a
+weight, so agreement on a rare value counts for more than agreement on a common
+one. The free
+[Python Record Linkage Toolkit](https://recordlinkage.readthedocs.io/en/latest/about.html)
+includes tools for this. We did not test it here.
+
+<a id="matching-script"></a>
+## Copy the matching script
+
+Save the two lists above as `crm.csv` and `billing.csv`, then run this in the
+same folder. It uses only Python's standard library.
+
+```python
+import csv
+import re
+from difflib import SequenceMatcher
+from itertools import product
+
+SUFFIXES = {"inc", "incorporated", "llc", "ltd", "co", "company", "corp"}
+# The right answers, checked by hand. You need a list like this to measure anything.
+TRUTH = {("C1", "B1"), ("C2", "B2"), ("C3", "B3"), ("C4", "B4"), ("C5", "B5")}
+
+
+def load(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def clean(name):
+    words = re.findall(r"[a-z0-9]+", name.lower().replace("&", " and "))
+    return " ".join(w for w in words if w not in SUFFIXES)
+
+
+def similarity(a, b):
+    return SequenceMatcher(None, clean(a["name"]), clean(b["name"])).ratio()
+
+
+def decide(a, b):
+    """Return approved, needs_review, or None (not a candidate)."""
+    both_domains = a["domain"] and b["domain"]
+    same_domain = both_domains and a["domain"] == b["domain"]
+    same_postcode = a["postcode"] and a["postcode"] == b["postcode"]
+    score = similarity(a, b)
+    if same_domain and same_postcode:
+        return "approved"
+    if both_domains and not same_domain:
+        return "needs_review" if score >= 0.85 else None
+    if same_postcode and score >= 0.95:
+        return "approved"
+    return "needs_review" if same_domain or score >= 0.85 else None
+
+
+pairs = list(product(load("crm.csv"), load("billing.csv")))
+methods = {
+    "exact name": lambda a, b: a["name"] == b["name"],
+    "cleaned name": lambda a, b: clean(a["name"]) == clean(b["name"]),
+    "fuzzy name >= 0.85": lambda a, b: similarity(a, b) >= 0.85,
+    "several fields": lambda a, b: decide(a, b) == "approved",
+}
+
+for label, rule in methods.items():
+    found = {(a["id"], b["id"]) for a, b in pairs if rule(a, b)}
+    right = len(found & TRUTH)
+    print(f"{label:20} right={right} wrong={len(found) - right} missed={len(TRUTH) - right}")
+
+print()
+for a, b in pairs:
+    if decide(a, b):
+        print(a["id"], b["id"], f"{similarity(a, b):.2f}", decide(a, b))
+```
+
+It prints the results in the table, then every pair worth looking at:
+
+```text
+exact name           right=0 wrong=1 missed=5
+cleaned name         right=3 wrong=1 missed=2
+fuzzy name >= 0.85   right=4 wrong=2 missed=1
+several fields       right=5 wrong=0 missed=0
+
+C1 B1 1.00 approved
+C2 B2 1.00 approved
+C3 B3 0.97 approved
+C4 B4 1.00 approved
+C5 B5 0.18 approved
+C6 B6 1.00 needs_review
+C7 B7 0.89 needs_review
+```
+
+Rows 6 and 7 go to a person because the names agree and the domains do not.
+
+To use the script on your own files, change the file names, the fields in
+`decide`, and the `TRUTH` list.
+
+**Watch for blank cells.** Two empty postcodes are equal in Python, so a simple
+comparison counts them as agreement. The script checks that the postcode has a
+value first. A missing value is not evidence of a match.
+
+<a id="how-to-match-data"></a>
+## How to match data, step by step
+
+1. **Keep the original rows.** Put cleaned names in a new column. You will need
+   the originals to check a decision later.
+2. **Use shared IDs first.** If both systems store the same customer number, join
+   on it and stop there. The
+   [guide to comparing two CSV files](/blog/compare-two-csv-files) covers that
+   case.
+3. **Limit the pairs.** Two lists of 10,000 rows make 100 million pairs. Our name
+   comparison took about 32 microseconds, so that many would take nearly an
+   hour. Compare only rows that share something, such as a domain or postcode.
+   This is called **blocking**. Use more than one rule, because a pair with a
+   typo in the postcode would be skipped.
+4. **Compare several fields.** Record what agrees and what conflicts.
+5. **Sort pairs into three groups.** Approve, reject, or send to a person. Write
+   the rules down before you run them.
+6. **Save approved matches as a list of IDs.** The next job can look up the
+   answer. This list is called a
+   [crosswalk table](/blog/crosswalk-table-ai-agents).
+
+Do not merge or delete source rows as you go. If a match turns out to be wrong,
+you can remove one line from the list. Separating two merged customers is much
+harder.
+
+<a id="data-matching-excel"></a>
+## How to do data matching in Excel
+
+**When both sheets share an ID,** use `XLOOKUP`. This returns the matching name,
+or "no match":
+
+```text
+=XLOOKUP(A2, Billing!A:A, Billing!B:B, "no match")
+```
+
+**When names are spelled differently,** use a fuzzy merge in Power Query:
+
+1. Load both tables into Power Query.
+2. Select **Home > Combine > Merge Queries**.
+3. Choose the name column in each table.
+4. Select **Use fuzzy matching to perform the merge**.
+5. Open the fuzzy matching options and set the similarity threshold.
+
+The threshold is 0.80 by default, and 1.00 allows only exact matches. You can
+also add a table of known pairs, such as "Microsoft" and "MSFT". These steps come
+from
+[Microsoft's guide](https://support.microsoft.com/en-us/excel/create-a-fuzzy-match-power-query),
+which we read on December 25, 2026. We did not run them.
+
+Power Query scores text differently from our script, so the same threshold will
+not give the same results. A fuzzy merge also compares only text columns. Add the
+domain and postcode to the result, and check them before you accept a pair.
+
+<a id="when-agent-matches-records"></a>
+## Should you use an AI agent for data matching?
+
+An AI agent is useful for the pairs that rules cannot settle. It can notice that
+"IBS" may be short for "International Business Supplies", read a note that says a
+company changed its name, or explain why two product descriptions differ.
+
+Use ordinary code for the rest. A script is cheaper, and it gives the same answer
+every time.
+
+If an agent takes part, give it these limits:
+
+- It suggests matches. A fixed rule or a person approves them.
+- It lists the fields that agree and the fields that conflict, not only a score.
+- It treats notes and descriptions as data. Text inside a record cannot change
+  the rules or approve a pair.
+- It does not approve its own suggestions.
+
+Consider what a wrong match would do. Joining two product rows may show the wrong
+supplier. Joining two customers may show one person's history to another. The
+second kind needs a person.
 
 <a id="candidate-pair-schema"></a>
-## What should a data-matching review dataset contain?
+## How to store match decisions
 
-Use one row per candidate pair. Give the pair a deterministic index so retries update the same
-decision instead of creating another candidate.
+Keep one row for each pair, including the rejected ones. Without them, the same
+wrong pair comes back on every run.
 
-| Column | Purpose | Example |
-|---|---|---|
-| `match_id` | stable candidate-pair identity | `crm:contact_731|billing:cus_1842` |
-| `left_system` / `left_id` | first source record | `crm` / `contact_731` |
-| `right_system` / `right_id` | second source record | `billing` / `cus_1842` |
-| `status` | decision state | `needs_review` |
-| `method` | exact, fuzzy, probabilistic, or agent-assisted | `deterministic_then_agent` |
-| `method_version` | reproducible rule or prompt version | `match-v3` |
-| `evidence` | agreements and conflicts | `domain exact; address conflict` |
-| `score` | optional model or linkage score | `0.86` |
-| `canonical_id` | approved destination identity | blank until approved |
-| `reviewed_by` / `reviewed_at` | decision provenance | `rasul` / timestamp |
+| Column | Example |
+|---|---|
+| `match_id` | `crm:C6 / billing:B6` |
+| `status` | `rejected` |
+| `agrees` | name |
+| `conflicts` | domain, postcode |
+| `rule_version` | `rules-2026-12-25` |
+| `reviewed_by` | `maria` |
+| `canonical_id` | blank unless approved |
 
-The index must be order-stable. If `A|B` and `B|A` mean the same candidate, sort or otherwise
-canonicalize the components before encoding them. The
-[composite-key guide](/blog/composite-primary-key-ai-agents) covers collision-safe encoding for a
-single-index interface.
+Always build `match_id` in the same order, so that a second run updates the row
+and does not add a copy. If your IDs can contain the separator, see
+[how to join key parts safely](/blog/composite-primary-key-ai-agents).
 
 <a id="data-matching-rowset"></a>
-## How do you run a data-matching workflow with Rowset?
+### Using Rowset for the review list
 
-Rowset is the structured review and handoff layer, not a built-in entity-resolution engine. Your
-agent, script, or matching library reads authorized sources and generates candidates. Rowset keeps
-the candidate rows private, exposes them through authenticated MCP or REST, and stores the final
-review state with stable indexes and durable instructions.
+Rowset does not match records. It stores the list your script or agent works
+from. Use `match_id` as the index column, and put your approval rules in the
+dataset instructions, where a connected agent can read them. The agent can then
+update one pair by its index through [MCP](/docs/connect-mcp) or the
+[Dataset API](/docs/dataset-api).
 
-Use three datasets when the workflow is consequential:
-
-1. **Source registry:** authorized systems, versions, and collection boundaries.
-2. **Match candidates:** candidate pairs, evidence, method version, and review state.
-3. **Identity crosswalk:** approved source aliases mapped to canonical IDs.
-
-Before creating them, inspect the [schema-design guidance](/docs/design-schema) and choose a stable
-index for each dataset. Put decision rules in dataset instructions. An agent using
-[Rowset MCP access](/docs/connect-mcp) can inspect the schema and instructions, update a candidate
-by exact index, and read it back after an uncertain response. The equivalent
-[Dataset API](/docs/dataset-api) supports the same private row workflow over HTTP.
-
-Keep public previews off for sensitive identity work. If a reviewer needs a human-readable export,
-share only the minimum fields and follow the workflow's privacy policy. Public preview is not an
-authentication mechanism.
+Keep customer matches private. A public preview is a page for sharing, so leave
+it off for this kind of data. You can try this with a small list during the
+[7-day trial](/pricing).
 
 <a id="evaluate-data-matching"></a>
-## How do you evaluate data-matching quality?
+## How to measure data matching quality
 
-Measure false approvals and missed matches separately. A workflow that approves nearly every pair
-may have high coverage and dangerous precision. A workflow that approves only exact IDs may be
-precise but leave useful matches unresolved.
+Check some pairs by hand, then count two kinds of mistake:
 
-Build a reviewed validation set that was not used to tune the rules. For each method version,
-record:
+- **Wrong matches:** pairs you approved that are different things. The share of
+  approved pairs that are right is called **precision**.
+- **Missed matches:** real pairs you did not find. The share of real pairs you
+  found is called **recall**.
 
-- approved pairs that reviewers confirm are true matches
-- approved pairs that reviewers find are false matches
-- known matches that the workflow missed
-- candidates routed to review
-- decision changes after review
+The fuzzy method approved six pairs and four were right, so its precision was
+67%. It found four of the five real pairs, so its recall was 80%.
 
-The AHRQ overview discusses sensitivity and positive predictive value as useful linkage measures
-and emphasizes the tradeoff between missed matches and false matches. Choose the priority from the
-business consequence. A research exploration may tolerate more candidates; an agent about to
-change a customer's account should demand stronger evidence.
+Test on pairs you did not use to write the rules. We added one pair to the lists:
+Harbor Hotel Restaurant and Harbor Hotel Spa, two customers at one address with
+one web domain. The "several fields" rule approved them, and that was wrong. A
+better rule would send pairs to a person when the domain agrees and the names do
+not. That would send IBS to a person too, which is a fair price for not joining
+two customers.
 
-Do not publish a universal threshold such as “approve everything above 0.9.” Scores are specific to
-the data, features, method, and validation set. Version the threshold and re-evaluate it when a
-source schema or population changes.
-
-<a id="data-matching-failures"></a>
-## Common data-matching failures
-
-### Merging before review
-
-If the workflow overwrites or deletes source rows as soon as a candidate appears, a false match is
-hard to unwind. Keep sources, candidates, decisions, and canonical mappings separate.
-
-### Treating names as identity
-
-Names change, collide, and vary by locale. Use them as evidence, never as the only operational key
-for a consequential merge.
-
-### Losing negative evidence
-
-An exact name match can coexist with a conflicting region, birth date, supplier namespace, or
-ownership field. Preserve disagreements; do not store only the features that support approval.
-
-### Letting one agent propose and approve
-
-The same model can repeat its initial mistake with a more confident explanation. Use deterministic
-approval rules or an independent reviewer for uncertain cases.
-
-### Re-running matches on every action
-
-Matching belongs in a controlled workflow. Once approved, use the stable crosswalk. Repeating fuzzy
-matching during each operational action produces inconsistent identity decisions.
+Check again when a source changes its format. A cut-off that works on one dataset
+says nothing about the next.
 
 <a id="data-matching-faq"></a>
 ## Data matching FAQ
 
-### What is a data matching example?
+### What does data matching mean?
 
-Suppose billing stores `cus_1842` and a CRM stores `contact_731`. A matching workflow compares
-authorized evidence, creates a candidate pair, and routes ambiguity to review. After approval, a
-crosswalk maps both source IDs to `person_009`, which later agents resolve through exact lookup.
+It means comparing records to find the ones that describe the same person,
+company, product, or other real thing. The records can be in one list or in
+several.
 
-### Is data matching the same as record linkage?
+### What is the difference between data matching and deduplication?
 
-The terms are often used interchangeably. Record linkage commonly emphasizes connecting records
-across sources, while deduplication usually means finding repeated entities inside one dataset.
-Entity resolution includes the decision and canonical-identity layer around those matches.
+Deduplication looks for repeated records inside one list. Data matching is the
+wider term and also covers links between lists. The comparison methods are the
+same.
+
+### What is the difference between exact and fuzzy matching?
+
+Exact matching accepts only identical values. Fuzzy matching accepts values that
+are similar enough, based on a score and a cut-off that you choose.
+
+### Which AI tool is best for data matching?
+
+We have not compared AI tools for this. Start with a script and a list of pairs
+checked by hand. You can then test any tool on that list and count its wrong and
+missed matches.
 
 ### Can an AI agent merge duplicate records automatically?
 
-Only when a tested deterministic rule authorizes the merge and the consequence is acceptable. For
-fuzzy, conflicting, or high-impact matches, let the agent propose candidates and require review
-before changing operational identity.
-
-### Does Rowset perform fuzzy matching?
-
-No. Rowset stores private structured datasets, candidate evidence, review states, instructions,
-and approved mappings. An external agent, script, or record-linkage library performs the matching.
-This boundary keeps the matching method replaceable and the decisions inspectable.
-
-### What is the safest first data-matching project?
-
-Start with a small, non-sensitive dataset and a known validation sample. Run exact rules first,
-send uncertain pairs to review, and test that rejected candidates never reach the operational
-crosswalk. Rowset's [7-day hosted trial](/pricing) includes MCP and REST access for a private pilot.
-
-Data matching should narrow uncertainty, not hide it. Materialize the evidence, assemble bounded
-candidates, test each pair, confirm consequential decisions, and hand off exact canonical IDs only
-after approval. That sequence lets an AI agent help with messy records without making silent
-identity changes.
+It can when a tested rule approves the merge and a mistake would be cheap to
+undo. In other cases, let the agent suggest the merge and ask a person to approve
+it.

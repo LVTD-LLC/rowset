@@ -2,7 +2,7 @@
 title: "How to Compare Two CSV Files for Differences by Key"
 description: "Compare two CSV files by ID, not by line. A tested Python script, results from six other methods, and rules for applying the changes safely."
 published_at: 2026-12-22
-updated_at: 2026-12-22
+updated_at: 2026-12-25
 author: Rasul Kireev
 keywords:
   - compare two csv files
@@ -460,7 +460,8 @@ Look for columns that identify a row together, such as email and signup date, an
 join them into one key column in both files. If no combination is unique, you can
 list lines that exist in only one file, but you cannot say which row changed into
 which. The guide to [choosing an index column](/blog/choose-index-column-agent-rows)
-covers this choice.
+covers this choice. If names or addresses are spelled differently in each file,
+use [data matching](/blog/data-matching-ai-agents) to pair the rows first.
 
 ### Can I compare two CSV files with different columns?
 
