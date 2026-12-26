@@ -2,7 +2,7 @@
 title: "Spreadsheet Database for AI Agents: What to Use"
 description: "Compare spreadsheets, spreadsheet-databases, and agent dataset backends using identity, schema, access, relationships, and recovery."
 published_at: 2026-07-22
-updated_at: 2026-12-20
+updated_at: 2026-12-26
 author: Rasul Kireev
 keywords:
   - spreadsheet database
@@ -305,7 +305,9 @@ The same separation works for supplier catalogs, feedback triage, QA queues, and
 
 ## How to migrate without breaking the workflow
 
-Do not begin by copying every column. Begin by naming the operational contract.
+Do not begin by copying every column. Begin by naming the operational contract. For the
+hands-on part, follow the tested steps to
+[convert an Excel spreadsheet to a database](/blog/convert-spreadsheet-to-database).
 
 1. **Identify the source of truth.** Decide whether the spreadsheet, spreadsheet-database, application
    database, or new agent dataset owns each field.

@@ -440,7 +440,8 @@ python3 compare_csv.py yesterday.csv today.csv --key sku
 Rowset does not fetch files from your supplier, and rows are updated one at a
 time. If thousands of rows change in every export, load them into a database
 instead. If the list is short and only people edit it, a spreadsheet and this
-script are enough.
+script are enough. If the table you maintain is still an Excel sheet, see how to
+[convert the spreadsheet to a database](/blog/convert-spreadsheet-to-database).
 
 To try it with your own list, follow the [quickstart](/docs/quickstart) and use
 the ID column from your export as the index.

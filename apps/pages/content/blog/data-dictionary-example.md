@@ -68,7 +68,9 @@ Allowed values are separated by `|`, so a comma inside a value cannot break the
 file. This version also has an example value and the system each column comes
 from, which the shorter table above leaves out.
 
-If you document several tables, add a `table` column at the front, and keep a
+If you document several tables, for example after you
+[split a spreadsheet into database tables](/blog/convert-spreadsheet-to-database),
+add a `table` column at the front, and keep a
 separate list that says what one row of each table represents. "One row per
 ticket" and "one row per message" lead to very different counts.
 
