@@ -51,6 +51,7 @@ from apps.pages.schema import (
     organization_schema,
     product_schema,
     software_application_schema,
+    web_tool_schema,
 )
 from apps.pages.search import (
     NOINDEX_ROBOTS_POLICY,
@@ -191,6 +192,28 @@ class PricingView(PublicMarkdownContextMixin, TemplateView):
             context["has_pro_subscription"] = False
 
         context["schema_json"] = json_ld(product_schema())
+        return context
+
+
+class CsvValidatorView(PublicMarkdownContextMixin, TemplateView):
+    template_name = "tools/csv-validator.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        path = reverse("csv_validator")
+        context["schema_json"] = json_ld(
+            [
+                web_tool_schema(
+                    name="CSV validator",
+                    description=(
+                        "Checks a CSV file in the browser for broken quotes, wrong column counts, "
+                        "repeated IDs and encoding problems, with line numbers."
+                    ),
+                    path=path,
+                ),
+                breadcrumb_list_schema((("Home", "/"), ("CSV validator", path))),
+            ]
+        )
         return context
 
 

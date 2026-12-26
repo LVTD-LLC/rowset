@@ -1,0 +1,203 @@
+{% extends "base_landing.html" %}
+{% load static %}
+{% block meta %}
+    <title>CSV Validator: Find Errors by Line Number · Rowset</title>
+    <meta name="description"
+          content="Check a CSV file for broken quotes, wrong column counts, repeated IDs and encoding problems. See the line number of each one. The file stays in your browser." />
+    <meta name="robots" content="{{ search_robots_policy }}" />
+    <link rel="canonical" href="{{ canonical_url }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CSV Validator: Find Errors by Line Number" />
+    <meta property="og:url" content="{{ canonical_url }}" />
+    <meta property="og:description"
+          content="Check a CSV file for broken quotes, wrong column counts, repeated IDs and encoding problems." />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:title" content="CSV Validator: Find Errors by Line Number" />
+    <meta name="twitter:description"
+          content="Check a CSV file for broken quotes, wrong column counts, repeated IDs and encoding problems." />
+{% endblock meta %}
+{% block content %}
+    <article>
+        <header class="bg-[#1313a4] text-white">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <h1 class="font-display text-5xl font-semibold tracking-tight text-balance sm:text-6xl">CSV validator</h1>
+                <p class="mt-5 max-w-[60ch] text-lg text-pretty text-blue-100">Paste CSV text or choose a file to see what is wrong and on which line. The check runs in your browser, so the file is not uploaded.</p>
+            </div>
+        </header>
+        <section class="bg-[#f5f5ff] text-slate-950 dark:bg-neutral-900 dark:text-white"
+                 aria-label="Check a CSV file"
+                 data-csv-validator
+                 data-csv-example-key="sku">
+            <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-14">
+                <div class="min-w-0">
+                    <label for="csv-text" class="font-semibold">CSV text</label>
+                    <textarea id="csv-text"
+                              rows="11"
+                              spellcheck="false"
+                              autocomplete="off"
+                              autocapitalize="off"
+                              wrap="off"
+                              data-csv-text
+                              data-csv-control
+                              disabled
+                              class="ph-no-capture fb-input mt-2 block w-full px-3 py-2 font-mono text-base sm:text-sm">sku,name,price,stock
+00412,Desk lamp,24.00,18
+A-100,Notebook,3.20,250
+A-101,"Pen, blue",1.10,900
+A-102,Stapler, large,7.50,35
+B-200,Tape,2.00,unknown
+A-100,Notebook A5,4.10,120
+B-201,Scissors,5.40,60
+B-202,Ruler,1.80,75</textarea>
+                    <label for="csv-file" class="mt-5 block font-semibold">Or choose a file, up to 20 MB</label>
+                    <input id="csv-file"
+                           type="file"
+                           accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+                           data-csv-file
+                           data-csv-control
+                           disabled
+                           class="ph-no-capture mt-2 block w-full text-sm file:mr-3 file:min-h-11 file:border file:border-solid file:border-slate-400 file:bg-white file:px-4 file:font-semibold file:text-slate-950" />
+                    <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="csv-key" class="font-semibold">ID column</label>
+                            <select id="csv-key"
+                                    autocomplete="off"
+                                    data-csv-key
+                                    data-csv-control
+                                    disabled
+                                    class="ph-no-capture fb-input mt-2 block min-h-11 w-full px-3 py-2 text-base sm:text-sm">
+                                <option value="">Do not check IDs</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="csv-delimiter" class="font-semibold">Separator</label>
+                            <select id="csv-delimiter"
+                                    autocomplete="off"
+                                    data-csv-delimiter
+                                    data-csv-control
+                                    disabled
+                                    class="fb-input mt-2 block min-h-11 w-full px-3 py-2 text-base sm:text-sm">
+                                <option value="">Detect</option>
+                                <option value=",">Comma</option>
+                                <option value=";">Semicolon</option>
+                                <option value="&#9;">Tab</option>
+                                <option value="|">Pipe</option>
+                            </select>
+                        </div>
+                    </div>
+                    <label class="mt-4 flex min-h-11 items-center gap-3">
+                        <input type="checkbox"
+                               checked
+                               autocomplete="off"
+                               data-csv-header
+                               data-csv-control
+                               disabled
+                               class="size-5" />
+                        <span>The first row has column names</span>
+                    </label>
+                    <div class="mt-4 flex flex-wrap gap-3">
+                        <button type="button"
+                                data-csv-check
+                                data-csv-control
+                                disabled
+                                class="fb-focus inline-flex min-h-12 items-center justify-center bg-[#1313a4] px-5 py-3 font-semibold text-white hover:bg-slate-950 dark:bg-[#ffdd3d] dark:text-[#1313a4] dark:hover:bg-white">Check CSV</button>
+                        <button type="button"
+                                data-csv-clear
+                                data-csv-control
+                                disabled
+                                class="fb-focus inline-flex min-h-12 items-center justify-center border border-slate-400 px-5 py-3 font-semibold hover:bg-white dark:hover:bg-neutral-800">Clear</button>
+                    </div>
+                    <noscript><p class="mt-4 font-semibold">This tool needs JavaScript, because the check runs in your browser.</p></noscript>
+                </div>
+                <div class="min-w-0" aria-live="polite">
+                    <div hidden
+                         data-csv-results
+                         class="ph-no-capture border-2 border-slate-950 bg-white p-5 sm:p-6 dark:border-white dark:bg-neutral-950">
+                        <h2 data-csv-headline
+                            class="break-words text-2xl font-semibold tracking-tight"></h2>
+                        <p data-csv-summary
+                           class="mt-2 break-words text-slate-600 dark:text-neutral-300"></p>
+                        <div data-csv-list class="mt-5"></div>
+                        <button type="button"
+                                hidden
+                                data-csv-copy
+                                class="fb-focus mt-2 min-h-11 border border-slate-400 px-4 py-2 font-semibold hover:bg-[#f5f5ff] dark:hover:bg-neutral-800">Copy report</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <div class="bg-white text-slate-950 dark:bg-neutral-950 dark:text-white">
+            <div class="docs-code-blocks prose prose-slate mx-auto max-w-3xl px-4 py-14 sm:px-6 dark:prose-invert lg:py-20">
+                <h2>What the results mean</h2>
+                <p>A <strong>problem</strong> means that a row cannot be read reliably, or that a column name or ID breaks a rule most imports need. Fix these first. A <strong>warning</strong> means the file can be read, but a value may be wrong or may change when another program opens it.</p>
+                <p>One missing quote can cause several messages further down. Fix the lowest line number first, then check the file again.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Result</th>
+                            <th scope="col">How to fix it</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Wrong number of columns</td>
+                            <td>Look for a comma inside a value. Put quotes around that value.</td>
+                        </tr>
+                        <tr>
+                            <td>Quote never closed</td>
+                            <td>Add the missing quote at the end of the value.</td>
+                        </tr>
+                        <tr>
+                            <td>Text after a closing quote</td>
+                            <td>Write a quote inside a value as two quotes: <code>"24"" screen"</code>.</td>
+                        </tr>
+                        <tr>
+                            <td>Repeated ID</td>
+                            <td>Decide which row is right. Do not delete one just because it comes second.</td>
+                        </tr>
+                        <tr>
+                            <td>Text encoding</td>
+                            <td>Export the file again as UTF-8. Replacing the odd letters by hand is easy to get wrong.</td>
+                        </tr>
+                        <tr>
+                            <td>Numbers that start with zero, or whole numbers longer than 15 digits</td>
+                            <td>Import the column as text. <a href="https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers">Excel removes leading zeros and keeps 15 digits</a> by default.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <h2>What the example shows</h2>
+                <p>The example is a made-up product list with eight rows. With <code>sku</code> as the ID column, the validator finds two problems and two warnings:</p>
+                <ul>
+                    <li><strong>Line 5</strong> has five values instead of four, because the comma in <code>Stapler, large</code> is not inside quotes. Line 4 has a comma too, but <code>"Pen, blue"</code> is quoted, so it is fine.</li>
+                    <li><strong>Line 7</strong> uses the ID <code>A-100</code> again. The two rows have different names and prices, so removing exact copies would not catch it.</li>
+                    <li><strong>Line 6</strong> has the word <code>unknown</code> in a column of numbers.</li>
+                    <li><strong>Line 2</strong> has the ID <code>00412</code>, which Excel can turn into <code>412</code>.</li>
+                </ul>
+                <h2>What it checks</h2>
+                <p>CSV has no single official standard. The validator follows <a href="https://www.rfc-editor.org/rfc/rfc4180">RFC 4180</a>, which describes the format most programs use: every row has the same number of values, and values with commas, quotes or line breaks go inside double quotes. Semicolons, tabs and pipes work as separators too.</p>
+                <p>It also looks for blank or repeated column names, blank lines, identical rows, spaces around values, mixed line endings, and files that are not saved as UTF-8. Column names count as repeated even if only the capital letters differ.</p>
+                <p>A column gets the "text in a number column" warning when it has at least five values and at least 80% of them are numbers. Below that, the validator says nothing. Rows with the wrong number of values are left out of the ID and value checks, so check again after you fix them.</p>
+                <h2>What it cannot tell you</h2>
+                <p>A file with no problems here can still fail an import. The validator does not know which columns your other program needs, which date format it accepts, or whether a price is correct. It does not change your file either.</p>
+                <p>To check values against your own rules, write the rules down first. Our <a href="{% url 'blog_post' slug='data-dictionary-example' %}">data dictionary example</a> has a script that does this. For large files on the command line, see this <a href="https://builtwithrust.com/guides/qsv-csv-validation">guide to CSV validation with qsv</a>.</p>
+                <h2>Keep the data correct after you fix it</h2>
+                <p>A fixed file is only correct until the next export. To see what changed in a new one, <a href="{% url 'blog_post' slug='compare-two-csv-files' %}">compare the two CSV files by ID</a>. If two rows describe the same thing under different names, use <a href="{% url 'blog_post' slug='data-matching-ai-agents' %}">data matching</a>.</p>
+                <p>If AI agents update the list, Rowset, which we make, stores it as a private table. Each row has a unique ID, and a second row with the same ID is rejected. Your agent reads the file and adds the rows. The <a href="{% url 'docs_page' slug='quickstart' %}">quickstart</a> shows how to connect one.</p>
+                <p><a href="{% url 'account_signup' %}"
+   data-posthog-cta="signup"
+   data-posthog-cta-location="csv_validator">Start a 7-day trial</a></p>
+                <h2>Questions</h2>
+                <h3>Is my file uploaded?</h3>
+                <p>No. The page reads it with JavaScript on your device. If you allow analytics, we record that a check ran, whether you pasted text or chose a file, and whether it found anything. We do not record the file name, column names or values.</p>
+                <h3>Can I check an Excel file?</h3>
+                <p>Not directly. In Excel, save the sheet as CSV UTF-8, then choose that file here.</p>
+                <h3>Why does the file look fine in Excel?</h3>
+                <p>Excel opens many broken files without a message. An extra value goes into the next empty column, and a leading zero disappears. The line numbers here refer to the text file, so open it in a text editor to find the line.</p>
+            </div>
+        </div>
+    </article>
+    <script defer src="{% static 'js/csv-validator.js' %}"></script>
+{% endblock content %}
+{% block schema %}
+    <script type="application/ld+json">{{ schema_json|safe }}</script>
+{% endblock schema %}

@@ -27,6 +27,7 @@ POSTHOG_PAGEVIEW_GROUPS = {
     "blog_posts": "blog",
     "changelog": "marketing",
     "comparison_page": "marketing",
+    "csv_validator": "marketing",
     "docs_home": "docs",
     "docs_page": "docs",
     "landing": "marketing",

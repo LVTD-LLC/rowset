@@ -388,7 +388,7 @@ def test_agent_onboarding_guidance_creates_confirmed_resources_safely():
         assert "re-run the bounded searches" in source
 
 
-PUBLIC_CONTENT_PATH_PREFIXES = ("/blog/", "/docs/", "/use-cases/", "/vs/")
+PUBLIC_CONTENT_PATH_PREFIXES = ("/blog/", "/docs/", "/tools/", "/use-cases/", "/vs/")
 PUBLIC_CONTENT_ROOT_PATHS = {
     "/blog",
     "/build-vs-buy",
@@ -532,6 +532,7 @@ def test_seo_link_inventory_uses_live_canonical_routes(client):
         "/use-cases/personal-crm.md",
         "/vs/airtable.md",
         "/vs/google-sheets.md",
+        "/tools/csv-validator.md",
     ),
 )
 def test_public_markdown_routes_return_markdown(client, path):
@@ -556,6 +557,7 @@ def test_public_markdown_routes_return_markdown(client, path):
             "/docs/database-mcp-server.md",
             "# MCP Database Servers: Options by Database and When to Use Rowset",
         ),
+        ("/tools/csv-validator.md", "# CSV validator"),
         ("/vs/airtable.md", "# Rowset vs Airtable"),
         ("/vs/google-sheets.md", "# Rowset vs Google Sheets"),
     ),
@@ -578,6 +580,7 @@ def test_public_markdown_inventory_registry_reuses_canonical_sources():
     assert CURATED_PUBLIC_PAGE_SOURCES == {
         "blog": "public/blog.md",
         "build-vs-buy": "public/build-vs-buy.md",
+        "csv-validator": "public/csv-validator.md",
         "index": "public/index.md",
         "pricing": "public/pricing.md",
         "privacy-policy": "public/privacy-policy.md",
@@ -608,6 +611,7 @@ def test_public_markdown_route_name_and_missing_slug(client):
         ("/", "https://rowset.example/index.md"),
         ("/build-vs-buy", "https://rowset.example/build-vs-buy.md"),
         ("/pricing", "https://rowset.example/pricing.md"),
+        ("/tools/csv-validator", "https://rowset.example/tools/csv-validator.md"),
         ("/privacy-policy", "https://rowset.example/privacy-policy.md"),
         ("/terms-of-service", "https://rowset.example/terms-of-service.md"),
         ("/uses", "https://rowset.example/uses.md"),
@@ -1672,6 +1676,7 @@ def test_landing_page_redirects_authenticated_users_to_home(client):
         "landing",
         "build_vs_buy",
         "changelog",
+        "csv_validator",
         "pricing",
         "privacy_policy",
         "terms_of_service",
@@ -2300,6 +2305,30 @@ def test_build_vs_buy_page_has_article_faq_and_breadcrumb_schema(client):
     assert schema_types == {"Article", "BreadcrumbList", "FAQPage"}
     article = next(entry for entry in schema if entry["@type"] == "Article")
     assert article["url"] == "https://rowset.example/build-vs-buy"
+
+
+@override_settings(SITE_URL="https://rowset.example")
+def test_csv_validator_page_runs_in_the_browser_and_has_tool_schema(client):
+    response = client.get(reverse("csv_validator"), secure=True, HTTP_HOST="testserver")
+
+    assert response.status_code == 200
+    content = response.content.decode()
+    tool = content.split("data-csv-validator", maxsplit=1)[1].split("</section>", maxsplit=1)[0]
+    assert "<form" not in tool
+    assert " name=" not in tool
+    assert "js/csv-validator.js" in content
+    schema = {entry["@type"]: entry for entry in json.loads(_json_ld_payload(content))}
+    assert set(schema) == {"WebApplication", "BreadcrumbList"}
+    assert schema["WebApplication"]["url"] == "https://rowset.example/tools/csv-validator"
+    assert schema["WebApplication"]["offers"]["price"] == "0"
+
+
+def test_csv_validator_is_linked_from_the_footer_and_related_guides(client):
+    href = f'href="{reverse("csv_validator")}"'
+
+    assert href in _nav_html(client.get(reverse("landing")).content.decode(), "Footer navigation")
+    for slug in ("compare-two-csv-files", "data-dictionary-example", "ai-data-cleaning-agent"):
+        assert href in client.get(reverse("blog_post", args=[slug])).content.decode()
 
 
 def test_landing_and_footer_offer_trial_instead_of_free_tier(client):

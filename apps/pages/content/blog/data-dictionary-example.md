@@ -2,7 +2,7 @@
 title: "Data Dictionary Example: Free Template and Checker"
 description: "A complete data dictionary example for one table, a CSV template to copy, and a short script that finds where your data and dictionary disagree."
 published_at: 2026-12-22
-updated_at: 2026-12-22
+updated_at: 2026-12-26
 author: Rasul Kireev
 keywords:
   - data dictionary example
@@ -227,8 +227,9 @@ and the dictionary in the second. Do not add every value the script reports to
 the allowed list, or the list stops meaning anything.
 
 The check has limits. It confirms that `2026-12-14` is a date, not that it is
-the right date. It does not look for duplicate IDs or compare one column with
-another, such as a solved ticket with no `solved_at`. To see what changed between
+the right date. It does not look for duplicate IDs, which our
+[CSV validator](/tools/csv-validator) finds once you choose the ID column. Nor does it compare one column
+with another, such as a solved ticket with no `solved_at`. To see what changed between
 two exports, [compare the CSV files by key](/blog/compare-two-csv-files).
 
 <a id="draft-one-from-postgresql"></a>

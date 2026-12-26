@@ -34,6 +34,7 @@ PUBLIC_CONTENT_PREFIX = ("apps", "pages", "content")
 PUBLIC_CONTENT_SECTIONS = {"blog", "docs", "public", "use-cases", "vs"}
 PUBLIC_PAGE_PATHS = {
     "blog": "/blog",
+    "csv-validator": "/tools/csv-validator",
     "index": "/",
     "pricing": "/pricing",
     "privacy-policy": "/privacy-policy",
@@ -50,6 +51,7 @@ GLOBAL_PUBLIC_PREFIXES = (
     "frontend/templates/blog/",
     "frontend/templates/components/",
     "frontend/templates/pages/",
+    "frontend/templates/tools/",
 )
 
 GitChange = tuple[str, tuple[str, ...]]

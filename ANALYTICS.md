@@ -53,6 +53,12 @@ The first-value metric is `rowset_first_verified_indexed_row_update`. Dataset cr
 not qualify: Rowset must complete a write addressed by the dataset's stable index and re-read the
 saved row, or a future event with an explicitly documented equivalent verification guarantee.
 
+Free tool use is measured with `rowset_csv_validator_used`, a consented browser event sent when a
+visitor checks their own CSV on `/tools/csv-validator`. It carries `input_type` (`paste` or `file`)
+and `outcome` (`problems`, `warnings`, or `nothing_found`), plus the shared environment and traffic
+category. It never includes file names, column names, counts, or values, and the built-in example
+does not send it.
+
 Public dataset measurement uses the same funnel vocabulary:
 
 | Stage | Canonical signal | Meaning |

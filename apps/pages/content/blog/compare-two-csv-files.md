@@ -2,7 +2,7 @@
 title: "How to Compare Two CSV Files for Differences by Key"
 description: "Compare two CSV files by ID, not by line. A tested Python script, results from six other methods, and rules for applying the changes safely."
 published_at: 2026-12-22
-updated_at: 2026-12-25
+updated_at: 2026-12-26
 author: Rasul Kireev
 keywords:
   - compare two csv files
@@ -116,6 +116,11 @@ times and the second row 16 times.
 
 This was a test of correctness on seven rows. We did not measure speed or try
 large files.
+
+A broken row can show up as a false change. If you are not sure the files are
+clean, run both through our [CSV validator](/tools/csv-validator) first. It lists
+rows with the wrong number of columns by line number, and repeated IDs once you
+choose the ID column.
 
 <a id="python-script"></a>
 ## Compare two CSV files with a Python script

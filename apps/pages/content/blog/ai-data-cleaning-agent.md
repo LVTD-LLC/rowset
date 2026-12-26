@@ -2,7 +2,7 @@
 title: "AI for Data Cleaning: A Safe Agent Workflow"
 description: "Use AI for data cleaning with a reversible workflow for raw rows, proposed changes, human review, validation, and controlled writes."
 published_at: 2026-07-21
-updated_at: 2026-12-22
+updated_at: 2026-12-26
 author: Rasul Kireev
 keywords:
   - AI for data cleaning
@@ -108,7 +108,7 @@ At minimum, collect:
 - minimum and maximum dates or numbers where meaningful
 - candidate entity matches that require interpretation
 
-Use code for facts the computer can calculate exactly. For a CSV, pandas can detect missing values with `isna()` and identify exact duplicate rows with `duplicated()`. Let the agent explain the profile, group anomalies, and draft rules, but do not ask the model to estimate counts from a truncated sample.
+Use code for facts the computer can calculate exactly. For a CSV, first [check that every row can be read](/tools/csv-validator), because one missing quote shifts the values after it. Then pandas can detect missing values with `isna()` and identify exact duplicate rows with `duplicated()`. Let the agent explain the profile, group anomalies, and draft rules, but do not ask the model to estimate counts from a truncated sample.
 
 The profile becomes the baseline for final reconciliation. If the raw dataset contains 8,400 rows and the approved plan removes 12 exact duplicates, the clean dataset should contain 8,388 rows unless another explicit rule explains the difference. Numbers here are illustrative, not Rowset customer metrics.
 
