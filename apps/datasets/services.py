@@ -2587,7 +2587,10 @@ def _apply_dataset_rows_search(queryset, contexts: list[_DatasetRowsQueryContext
 
     if not search_filter:
         return queryset.none()
-    return queryset.annotate(**annotations).filter(search_filter)
+    # alias() keeps the per-column search expressions out of the SELECT list.
+    # annotate() would add one SELECT entry per dataset per column, which hits
+    # PostgreSQL's target-list limit on profiles with many wide datasets.
+    return queryset.alias(**annotations).filter(search_filter)
 
 
 def _dataset_rows_header_value_expression(context: _DatasetRowsQueryContext, header: str):
