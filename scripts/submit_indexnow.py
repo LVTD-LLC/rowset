@@ -51,6 +51,7 @@ GLOBAL_PUBLIC_PREFIXES = (
     "frontend/templates/blog/",
     "frontend/templates/components/",
     "frontend/templates/pages/",
+    "frontend/templates/tools/",
 )
 
 GitChange = tuple[str, tuple[str, ...]]

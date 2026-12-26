@@ -88,6 +88,35 @@ test("detects the separator and accepts a manual choice", () => {
   assert.equal(validate("name\nAnna\n").delimiterFound, false);
 });
 
+test("is not fooled by decimal commas in semicolon files", () => {
+  const rows = Array.from({ length: 30 }, (_, i) => `x${i};1,0;2,5`).join("\n");
+  const withHeader = validate(`name;price;qty\n${rows}\nbad;1,5;2,5;9\n`);
+  assert.equal(withHeader.delimiter, ";");
+  assert.equal(withHeader.problems, 1);
+  const withoutHeader = validate("1,5;2,5\n3,5;4,5\n5,5;6,5\n", { hasHeader: false });
+  assert.equal(withoutHeader.columns.length, 2);
+  assert.equal(validate("1,a;b\n2,c;d\n", { hasHeader: false }).delimiter, ",");
+});
+
+test("lists problems before warnings and orders each by line", () => {
+  const groups = plain(validate('id,name\n1,"one" x\n2,b\n\n3\n4,"open\n5,e').groups);
+  assert.deepEqual(groups.map(({ check }) => check), ["after-quote", "column-count", "unclosed-quote", "blank-line"]);
+});
+
+test("reads signs, exponents and grouped digits as numbers", () => {
+  const column = (values) => found(`n\n${values.join("\n")}\n`);
+  assert.deepEqual(column(["1", "2", "3", "4", "5", "-"]), { "mixed-types": [7] });
+  assert.deepEqual(column(["1", "-2.5", "3e5", ".5", "+4"]), {});
+  assert.deepEqual(column(["-1234567890123456"]), { "long-numbers": [2] });
+  assert.deepEqual(column(['"1,234,567,890,123,456"']), { "long-numbers": [2] });
+  assert.deepEqual(column(["52.520008123456789"]), {});
+});
+
+test("refuses files with too many rows or columns instead of crashing", () => {
+  assert.equal(validate("\n".repeat(2_000_002) + "a").tooLarge, true);
+  assert.equal(validate(",".repeat(20_000)).tooLarge, true);
+});
+
 test("names columns by position when there is no header", () => {
   const result = validate("1,2\n1,3\n", { hasHeader: false, keyIndex: 0 });
   assert.equal(result.rows, 2);

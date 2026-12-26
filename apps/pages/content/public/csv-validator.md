@@ -2,7 +2,7 @@
 
 Check a CSV file for broken quotes, wrong column counts, repeated IDs and encoding problems, with
 the line number of each one. The tool runs in the browser, so the file is not uploaded. It needs
-JavaScript and accepts files up to 20 MB: [open the CSV validator](/tools/csv-validator).
+JavaScript and accepts files up to 20 MB, 2 million rows and 10,000 columns: [open the CSV validator](/tools/csv-validator).
 
 ## Problems it reports
 
@@ -18,7 +18,7 @@ JavaScript and accepts files up to 20 MB: [open the CSV validator](/tools/csv-va
 - Blank lines and identical rows
 - Spaces around values
 - Text in a column that is mostly numbers (at least five values, at least 80% numbers)
-- Numbers that start with zero or have 16 or more digits, which Excel can change
+- Numbers that start with zero and whole numbers with 16 or more digits, which Excel can change
 
 It follows [RFC 4180](https://www.rfc-editor.org/rfc/rfc4180) and also accepts semicolons, tabs and
 pipes as separators.

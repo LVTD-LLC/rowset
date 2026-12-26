@@ -56,7 +56,7 @@ B-202,Ruler,1.80,75</textarea>
                            data-csv-file
                            data-csv-control
                            disabled
-                           class="mt-2 block w-full text-sm file:mr-3 file:min-h-11 file:border file:border-solid file:border-slate-400 file:bg-white file:px-4 file:font-semibold file:text-slate-950" />
+                           class="ph-no-capture mt-2 block w-full text-sm file:mr-3 file:min-h-11 file:border file:border-solid file:border-slate-400 file:bg-white file:px-4 file:font-semibold file:text-slate-950" />
                     <div class="mt-5 grid gap-4 sm:grid-cols-2">
                         <div>
                             <label for="csv-key" class="font-semibold">ID column</label>
@@ -130,7 +130,7 @@ B-202,Ruler,1.80,75</textarea>
             <div class="docs-code-blocks prose prose-slate mx-auto max-w-3xl px-4 py-14 sm:px-6 dark:prose-invert lg:py-20">
                 <h2>What the results mean</h2>
                 <p>A <strong>problem</strong> means that a row cannot be read reliably, or that a column name or ID breaks a rule most imports need. Fix these first. A <strong>warning</strong> means the file can be read, but a value may be wrong or may change when another program opens it.</p>
-                <p>One missing quote can cause several messages further down. Fix the first line in the list, then check the file again.</p>
+                <p>One missing quote can cause several messages further down. Fix the lowest line number first, then check the file again.</p>
                 <table>
                     <thead>
                         <tr>
@@ -160,7 +160,7 @@ B-202,Ruler,1.80,75</textarea>
                             <td>Export the file again as UTF-8. Replacing the odd letters by hand is easy to get wrong.</td>
                         </tr>
                         <tr>
-                            <td>Numbers that start with zero, or are longer than 15 digits</td>
+                            <td>Numbers that start with zero, or whole numbers longer than 15 digits</td>
                             <td>Import the column as text. <a href="https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers">Excel removes leading zeros and keeps 15 digits</a> by default.</td>
                         </tr>
                     </tbody>

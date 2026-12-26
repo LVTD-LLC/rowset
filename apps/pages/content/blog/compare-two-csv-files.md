@@ -119,7 +119,8 @@ large files.
 
 A broken row can show up as a false change. If you are not sure the files are
 clean, run both through our [CSV validator](/tools/csv-validator) first. It lists
-rows with the wrong number of columns and repeated IDs by line number.
+rows with the wrong number of columns by line number, and repeated IDs once you
+choose the ID column.
 
 <a id="python-script"></a>
 ## Compare two CSV files with a Python script

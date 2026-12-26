@@ -3,6 +3,8 @@
   const MAX_BYTES = 20 * 1024 * 1024;
   const STORED_PER_CHECK = 50;
   const SHOWN_PER_CHECK = 10;
+  const MAX_ROWS = 2_000_000;
+  const MAX_COLUMNS = 10_000;
   const DELIMITERS = [
     { value: ",", name: "commas" },
     { value: ";", name: "semicolons" },
@@ -26,9 +28,11 @@
     "outer-spaces": ["warning", "Spaces around values"],
     "mixed-types": ["warning", "Text in a number column"],
     "leading-zeros": ["warning", "Numbers that start with zero"],
-    "long-numbers": ["warning", "Numbers longer than 15 digits"],
+    "long-numbers": ["warning", "Whole numbers longer than 15 digits"],
   };
-  const NUMBER = /^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)?(?:\.\d+)?$/;
+  const WHOLE = String.raw`(?:\d+|\d{1,3}(?:,\d{3})+)`;
+  const NUMBER = new RegExp(String.raw`^[+-]?(?:${WHOLE}(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$`, "i");
+  const WHOLE_NUMBER = new RegExp(`^[+-]?${WHOLE}$`);
 
   function plural(count, word) {
     return `${count.toLocaleString("en-US")} ${word}${count === 1 ? "" : "s"}`;
@@ -141,12 +145,14 @@
           record.cells.push(value);
         }
 
+        if (record.cells.length > MAX_COLUMNS) return { tooLarge: true };
         more = text[position] === delimiter;
         if (more) position += 1;
       }
 
       if (position < text.length) takeLineBreak();
       records.push(record);
+      if (records.length > MAX_ROWS) return { tooLarge: true };
     }
 
     return { records, quoteIssues, endings };
@@ -158,21 +164,19 @@
 
   function detectDelimiter(text) {
     const sample = text.slice(0, 65536);
+    // "1,5;2,5" splits evenly on both. Commas that sit only between digits are decimal commas.
+    const decimalCommas = !/(?:^|\D),|,(?:\D|$)/m.test(sample);
     let best = { score: 0, width: 1, value: "" };
 
     DELIMITERS.forEach(({ value }) => {
-      let records = parse(sample, value).records;
+      let records = parse(sample, value).records || [];
       if (sample.length < text.length && records.length > 1) records = records.slice(0, -1);
       records = records.filter((record) => !isBlank(record)).slice(0, 50);
-      const widths = new Map();
-      records.forEach(({ cells }) => widths.set(cells.length, (widths.get(cells.length) || 0) + 1));
-      widths.forEach((count, width) => {
-        if (width < 2) return;
-        const score = count / records.length;
-        if (score > best.score || (score === best.score && width > best.width)) {
-          best = { score, width, value };
-        }
-      });
+      const width = records[0]?.cells.length || 0;
+      if (width < 2) return;
+      const score = records.filter(({ cells }) => cells.length === width).length / records.length;
+      const winsTie = width > best.width || (best.value === "," && decimalCommas);
+      if (score > best.score || (score === best.score && winsTie)) best = { score, width, value };
     });
 
     return best.value;
@@ -188,7 +192,9 @@
       const [level, title] = CHECKS[check];
       const group = groups.get(check) || { check, level, title, count: 0, items: [] };
       group.count += 1;
-      if (group.items.length < STORED_PER_CHECK) group.items.push({ line, message });
+      if (group.items.length < STORED_PER_CHECK) {
+        group.items.push({ line, message: typeof message === "function" ? message() : message });
+      }
       groups.set(check, group);
       if (level === "error") problems += 1;
       else warnings += 1;
@@ -198,7 +204,8 @@
 
     const detected = options.delimiter || detectDelimiter(text);
     const delimiter = detected || ",";
-    const { records, quoteIssues, endings } = parse(text, delimiter);
+    const { records, quoteIssues, endings, tooLarge } = parse(text, delimiter);
+    if (tooLarge) return { tooLarge: true };
     quoteIssues.forEach(({ check, line, message }) => report(check, line, message));
 
     (options.notes || []).forEach((message) => report("encoding", null, message));
@@ -278,14 +285,14 @@
         report(
           "column-count",
           record.line,
-          `This row has ${plural(record.cells.length, "value")}. The ${hasHeader ? "header" : "first row"} has ${width}.`,
+          () => `This row has ${plural(record.cells.length, "value")}. The ${hasHeader ? "header" : "first row"} has ${width}.`,
         );
         return;
       }
 
       const rowKey = JSON.stringify(record.cells);
       if (wholeRows.has(rowKey)) {
-        report("duplicate-row", record.line, `This row is identical to line ${wholeRows.get(rowKey)}.`);
+        report("duplicate-row", record.line, () => `This row is identical to line ${wholeRows.get(rowKey)}.`);
       } else {
         wholeRows.set(rowKey, record.line);
       }
@@ -299,15 +306,15 @@
         if (NUMBER.test(value)) column.numbers += 1;
         else column.texts.push([record.line, value]);
         if (/^0\d+$/.test(value)) note(column.zeros, record.line, value);
-        if (/^\d{16,}$/.test(value)) note(column.long, record.line, value);
+        if (WHOLE_NUMBER.test(value) && value.replace(/\D/g, "").length > 15) note(column.long, record.line, value);
       });
 
       if (keyIndex >= 0) {
         const key = record.cells[keyIndex].trim();
         if (!key) {
-          report("blank-key", record.line, `${columns[keyIndex]} is empty.`);
+          report("blank-key", record.line, () => `${columns[keyIndex]} is empty.`);
         } else if (keys.has(key)) {
-          report("duplicate-key", record.line, `${quoted(key)} is already used on line ${keys.get(key)}.`);
+          report("duplicate-key", record.line, () => `${quoted(key)} is already used on line ${keys.get(key)}.`);
         } else {
           keys.set(key, record.line);
         }
@@ -325,7 +332,7 @@
       }
       if (column.filled >= 5 && column.numbers < column.filled && column.numbers / column.filled >= 0.8) {
         column.texts.forEach(([line, value]) => {
-          report("mixed-types", line, `${name} is mostly numbers, but this value is ${quoted(value)}.`);
+          report("mixed-types", line, () => `${name} is mostly numbers, but this value is ${quoted(value)}.`);
         });
       }
       if (column.zeros.count) {
@@ -344,13 +351,16 @@
       }
     });
 
-    const order = Object.keys(CHECKS);
+    const firstLine = (group) => group.items[0].line ?? Infinity;
+    const byPriority = (a, b) =>
+      (a.level === "error" ? 0 : 1) - (b.level === "error" ? 0 : 1) ||
+      (firstLine(a) < firstLine(b) ? -1 : firstLine(a) > firstLine(b) ? 1 : 0);
     return {
       empty: false,
       columns,
       delimiter,
       delimiterFound: Boolean(detected),
-      groups: [...groups.values()].sort((a, b) => order.indexOf(a.check) - order.indexOf(b.check)),
+      groups: [...groups.values()].sort(byPriority),
       keyColumn: keyIndex >= 0 ? columns[keyIndex] : "",
       problems,
       rows: rows.length,
@@ -441,7 +451,9 @@
     const copyButton = find("copy");
     const example = input.value;
     let file = null;
+    let keyChoice = root.dataset.csvExampleKey ? { index: 0, name: root.dataset.csvExampleKey } : null;
     let latest = null;
+    let readId = 0;
 
     function sourceName() {
       if (file) return file.name;
@@ -457,13 +469,23 @@
       results.hidden = false;
     }
 
-    function updateKeyOptions(columns, selectedName) {
+    // Keeps the chosen column by position while its name matches, and otherwise finds it by name.
+    function updateKeyOptions(columns, keepPosition = false) {
       const options = [new window.Option("Do not check IDs", "")];
-      columns.forEach((name, index) => options.push(new window.Option(name, String(index))));
+      columns.forEach((name, index) => {
+        const repeated = columns.indexOf(name) !== columns.lastIndexOf(name);
+        options.push(new window.Option(repeated ? `${name} (column ${index + 1})` : name, String(index)));
+      });
       keySelect.replaceChildren(...options);
-      const selected = selectedName ? columns.indexOf(selectedName) : -1;
-      keySelect.value = selected >= 0 ? String(selected) : "";
-      return selected >= 0 ? selected : undefined;
+      let index = -1;
+      if (keyChoice) {
+        const samePlace =
+          keyChoice.index < columns.length && (keepPosition || columns[keyChoice.index] === keyChoice.name);
+        index = samePlace ? keyChoice.index : columns.indexOf(keyChoice.name);
+      }
+      keyChoice = index >= 0 ? { index, name: columns[index] } : null;
+      keySelect.value = index >= 0 ? String(index) : "";
+      return index;
     }
 
     function render(result) {
@@ -518,7 +540,7 @@
       });
     }
 
-    function check({ keyName, record = false } = {}) {
+    function check({ keepPosition = false, record = false } = {}) {
       const text = file ? file.text : input.value;
       if (!file && text.length > MAX_BYTES) {
         showMessage("This text is too long. The limit is 20 MB.");
@@ -529,15 +551,18 @@
         hasHeader: headerInput.checked,
         notes: file ? file.notes : [],
       };
-      const selectedName = keyName ?? (keySelect.value ? keySelect.selectedOptions[0].textContent : "");
       let result = validate(text, options);
+      if (result.tooLarge) {
+        showMessage("This file has more than 2 million rows or 10,000 columns, so it was not checked.");
+        return;
+      }
       if (result.empty) {
-        updateKeyOptions([], "");
+        updateKeyOptions([]);
         showMessage(file ? "This file is empty." : "Paste some CSV text or choose a file first.");
         return;
       }
-      const keyIndex = updateKeyOptions(result.columns, selectedName);
-      if (keyIndex !== undefined) result = validate(text, { ...options, keyIndex });
+      const keyIndex = updateKeyOptions(result.columns, keepPosition);
+      if (keyIndex >= 0) result = validate(text, { ...options, keyIndex });
       render(result);
       if (record) track(result);
     }
@@ -547,31 +572,8 @@
       results.hidden = true;
     }
 
-    find("check").addEventListener("click", () => check({ record: true }));
-    find("clear").addEventListener("click", () => {
-      file = null;
-      fileInput.value = "";
-      input.value = "";
-      updateKeyOptions([], "");
-      clearResults();
-      input.focus();
-    });
-    input.addEventListener("focus", () => {
-      if (input.value === example) input.select();
-    });
-    input.addEventListener("input", () => {
-      file = null;
-      fileInput.value = "";
-      clearResults();
-    });
-    [keySelect, delimiterSelect, headerInput].forEach((control) => {
-      control.addEventListener("change", () => {
-        if (file || input.value.trim()) check();
-      });
-    });
-    fileInput.addEventListener("change", async () => {
-      const chosen = fileInput.files[0];
-      if (!chosen) return;
+    async function readFile(chosen) {
+      const id = (readId += 1);
       file = null;
       input.value = "";
       if (chosen.size > MAX_BYTES) {
@@ -579,19 +581,62 @@
         return;
       }
       showMessage(`Checking ${chosen.name}…`);
+      let decoded;
       try {
-        const decoded = decode(await chosen.arrayBuffer());
-        if (fileInput.files[0] !== chosen) return;
-        if (decoded.notCsv) {
-          showMessage("This is a spreadsheet or ZIP file, not a CSV, so it was not checked. Save the sheet as CSV UTF-8 first.");
-          return;
-        }
-        file = { name: chosen.name, ...decoded };
+        decoded = decode(await chosen.arrayBuffer());
       } catch (_error) {
-        showMessage("Your browser could not read this file, so it was not checked.");
+        if (id === readId) {
+          showMessage("This file could not be read. If you changed it after choosing it, choose it again.");
+        }
         return;
       }
-      check({ keyName: "", record: true });
+      if (id !== readId) return;
+      if (decoded.notCsv) {
+        showMessage("This is a spreadsheet or ZIP file, not a CSV, so it was not checked. Save the sheet as CSV UTF-8 first.");
+        return;
+      }
+      file = { name: chosen.name, source: chosen, ...decoded };
+      check({ record: true });
+    }
+
+    find("check").addEventListener("click", () => {
+      if (file) readFile(file.source);
+      else check({ record: true });
+    });
+    find("clear").addEventListener("click", () => {
+      readId += 1;
+      file = null;
+      keyChoice = null;
+      fileInput.value = "";
+      input.value = "";
+      updateKeyOptions([]);
+      clearResults();
+      input.focus();
+    });
+    input.addEventListener("focus", () => {
+      if (input.value === example) input.select();
+    });
+    input.addEventListener("input", () => {
+      readId += 1;
+      file = null;
+      fileInput.value = "";
+      clearResults();
+    });
+    function recheck(options) {
+      if (file || input.value.trim()) check(options);
+    }
+    keySelect.addEventListener("change", () => {
+      keyChoice = keySelect.value ? { index: Number(keySelect.value), name: "" } : null;
+      recheck({ keepPosition: true });
+    });
+    delimiterSelect.addEventListener("change", () => recheck());
+    headerInput.addEventListener("change", () => recheck({ keepPosition: true }));
+    // Lets the same file be chosen again after it was edited.
+    fileInput.addEventListener("click", () => {
+      fileInput.value = "";
+    });
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files[0]) readFile(fileInput.files[0]);
     });
     copyButton.addEventListener("click", async () => {
       if (!latest) return;
@@ -605,7 +650,7 @@
     root.querySelectorAll("[data-csv-control]").forEach((control) => {
       control.disabled = false;
     });
-    check({ keyName: root.dataset.csvExampleKey });
+    check();
   }
 
   document.querySelectorAll?.("[data-csv-validator]").forEach(mount);
