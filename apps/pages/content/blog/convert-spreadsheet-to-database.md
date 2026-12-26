@@ -50,18 +50,33 @@ This guide uses that sheet from start to finish. The script and SQL are below.
 ## The example sheet
 
 The orders are made up, but the problems are common ones. This is what a person
-sees in Excel:
+sees in Excel. The first number is the row in the sheet:
 
-| | Order | Date | Customer | Email | SKU | Item | Qty | Price | Total | Paid |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 2 | 1001 | 2026-11-03 | Norden Ltd | ap@norden.example | 00412 | Desk lamp | 2 | 24.00 | 48.00 | yes |
-| 3 | | | | | 00977 | Stapler | 5 | 7.50 | 37.50 | yes |
-| 4 | 1002 | 2026-11-09 | Papel SA | compras@papel.example | 00412 | Desk lamp | 1 | 24.00 | 24.00 | Y |
-| 5 | 1003 | 14/11/2026 | Norden Ltd. | ap@norden.example | 00977 | Stapler | 10 | 7.50 | 75.00 | no |
-| 6 | | | | | | | | | | |
-| 7 | 1004 | 2026-12-01 | Ruiz Hnos | hola@ruiz.example | 00412 | Desk lamp | 3 | 26.00 | 78.00 | |
-| 8 | 1005 | 2026-12-04 | Papel SA | compras@papel.example | 00310 | Tape | 12 rolls | 2.00 | 24.00 | no |
-| 9 | Total | | | | | | | | 286.50 | |
+```text
+Row  Order  Date        Customer     Email
+2    1001   2026-11-03  Norden Ltd   ap@norden.example
+3
+4    1002   2026-11-09  Papel SA     compras@papel.example
+5    1003   14/11/2026  Norden Ltd.  ap@norden.example
+6
+7    1004   2026-12-01  Ruiz Hnos    hola@ruiz.example
+8    1005   2026-12-04  Papel SA     compras@papel.example
+9    Total
+```
+
+The same rows continue to the right:
+
+```text
+Row  SKU    Item       Qty       Price   Total  Paid
+2    00412  Desk lamp  2         24.00   48.00  yes
+3    00977  Stapler    5          7.50   37.50  yes
+4    00412  Desk lamp  1         24.00   24.00  Y
+5    00977  Stapler    10         7.50   75.00  no
+6
+7    00412  Desk lamp  3         26.00   78.00
+8    00310  Tape       12 rolls   2.00   24.00  no
+9                                       286.50
+```
 
 A person reads it correctly without thinking. A program meets these problems:
 
@@ -111,12 +126,12 @@ be right in one row and wrong in the next. Each repeated group becomes its own
 table. Microsoft's [database design guide](https://support.microsoft.com/en-us/access/database-design-basics)
 calls this dividing the information into subject-based tables.
 
-| Table | One row is | ID | Columns |
-|---|---|---|---|
-| `customers` | one customer | `customer_id` | name, email |
-| `products` | one product | `sku` | name |
-| `orders` | one order | `order_id` | date, customer, paid |
-| `order_lines` | one product on one order | `order_id` and `sku` together | quantity, price |
+| Table | One row is | Columns, ID first |
+|---|---|---|
+| `customers` | one customer | `customer_id`, name, email |
+| `products` | one product | `sku`, name |
+| `orders` | one order | `order_id`, date, customer, paid |
+| `order_lines` | one product on one order | `order_id` and `sku` together, quantity, price |
 
 Three choices in that table are easy to get wrong:
 
