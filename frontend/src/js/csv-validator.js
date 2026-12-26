@@ -152,7 +152,7 @@
 
       if (position < text.length) takeLineBreak();
       records.push(record);
-      if (records.length > MAX_ROWS) return { tooLarge: true };
+      if (records.length > MAX_ROWS + 1) return { tooLarge: true };
     }
 
     return { records, quoteIssues, endings };
@@ -164,7 +164,7 @@
 
   function detectDelimiter(text) {
     const sample = text.slice(0, 65536);
-    // "1,5;2,5" splits evenly on both. Commas that sit only between digits are decimal commas.
+    // Commas that sit only between digits are decimal commas.
     const decimalCommas = !/(?:^|\D),|,(?:\D|$)/m.test(sample);
     let best = { score: 0, width: 1, value: "" };
 
@@ -174,9 +174,11 @@
       records = records.filter((record) => !isBlank(record)).slice(0, 50);
       const width = records[0]?.cells.length || 0;
       if (width < 2) return;
-      const score = records.filter(({ cells }) => cells.length === width).length / records.length;
-      const winsTie = width > best.width || (best.value === "," && decimalCommas);
-      if (score > best.score || (score === best.score && winsTie)) best = { score, width, value };
+      const score = records.filter(({ broken, cells }) => !broken && cells.length === width).length / records.length;
+      const beatsDecimalComma = best.value === "," && decimalCommas;
+      if (beatsDecimalComma || score > best.score || (score === best.score && width > best.width)) {
+        best = { score, width, value };
+      }
     });
 
     return best.value;
@@ -321,6 +323,7 @@
       }
     });
 
+    const mixed = [];
     stats.forEach((column, index) => {
       const name = quoted(columns[index]);
       if (column.spaces.count) {
@@ -331,9 +334,7 @@
         );
       }
       if (column.filled >= 5 && column.numbers < column.filled && column.numbers / column.filled >= 0.8) {
-        column.texts.forEach(([line, value]) => {
-          report("mixed-types", line, () => `${name} is mostly numbers, but this value is ${quoted(value)}.`);
-        });
+        column.texts.forEach(([line, value]) => mixed.push({ line, name, value }));
       }
       if (column.zeros.count) {
         report(
@@ -351,7 +352,13 @@
       }
     });
 
-    const firstLine = (group) => group.items[0].line ?? Infinity;
+    mixed
+      .sort((a, b) => a.line - b.line)
+      .forEach(({ line, name, value }) => {
+        report("mixed-types", line, () => `${name} is mostly numbers, but this value is ${quoted(value)}.`);
+      });
+
+    const firstLine = (group) => Math.min(...group.items.map(({ line }) => line ?? Infinity));
     const byPriority = (a, b) =>
       (a.level === "error" ? 0 : 1) - (b.level === "error" ? 0 : 1) ||
       (firstLine(a) < firstLine(b) ? -1 : firstLine(a) > firstLine(b) ? 1 : 0);
@@ -452,6 +459,7 @@
     const example = input.value;
     let file = null;
     let keyChoice = root.dataset.csvExampleKey ? { index: 0, name: root.dataset.csvExampleKey } : null;
+    let columnNames = [];
     let latest = null;
     let readId = 0;
 
@@ -483,7 +491,8 @@
           keyChoice.index < columns.length && (keepPosition || columns[keyChoice.index] === keyChoice.name);
         index = samePlace ? keyChoice.index : columns.indexOf(keyChoice.name);
       }
-      keyChoice = index >= 0 ? { index, name: columns[index] } : null;
+      if (index >= 0) keyChoice = { index, name: columns[index] };
+      columnNames = columns;
       keySelect.value = index >= 0 ? String(index) : "";
       return index;
     }
@@ -626,7 +635,7 @@
       if (file || input.value.trim()) check(options);
     }
     keySelect.addEventListener("change", () => {
-      keyChoice = keySelect.value ? { index: Number(keySelect.value), name: "" } : null;
+      keyChoice = keySelect.value ? { index: Number(keySelect.value), name: columnNames[Number(keySelect.value)] } : null;
       recheck({ keepPosition: true });
     });
     delimiterSelect.addEventListener("change", () => recheck());

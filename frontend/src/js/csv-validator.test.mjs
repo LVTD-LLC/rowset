@@ -95,12 +95,18 @@ test("is not fooled by decimal commas in semicolon files", () => {
   assert.equal(withHeader.problems, 1);
   const withoutHeader = validate("1,5;2,5\n3,5;4,5\n5,5;6,5\n", { hasHeader: false });
   assert.equal(withoutHeader.columns.length, 2);
+  assert.equal(validate("1,5;2,5\n3,5;4,5\n5,5;6,5;9\n", { hasHeader: false }).problems, 1);
+  assert.equal(validate('"Name, first";"City, land"\n"Doe, A";"Rome, IT"\n').delimiter, ";");
   assert.equal(validate("1,a;b\n2,c;d\n", { hasHeader: false }).delimiter, ",");
 });
 
 test("lists problems before warnings and orders each by line", () => {
   const groups = plain(validate('id,name\n1,"one" x\n2,b\n\n3\n4,"open\n5,e').groups);
   assert.deepEqual(groups.map(({ check }) => check), ["after-quote", "column-count", "unclosed-quote", "blank-line"]);
+});
+
+test("lists text in number columns by line across columns", () => {
+  assert.deepEqual(found("p,q\n1,1\n2,x\n3,3\n4,4\n5,5\n6,6\ny,7\n"), { "mixed-types": [3, 8] });
 });
 
 test("reads signs, exponents and grouped digits as numbers", () => {
