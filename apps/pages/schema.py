@@ -80,6 +80,21 @@ def software_application_schema() -> dict:
     }
 
 
+def web_tool_schema(*, name: str, description: str, path: str) -> dict:
+    return {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": name,
+        "description": description,
+        "url": public_url(path),
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+        "publisher": {"@type": "Organization", "name": ROWSET_NAME, "url": public_url("/")},
+    }
+
+
 def product_schema() -> dict:
     return {
         "@context": "https://schema.org",

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26
+
+### Added
+
+- Add a CSV validator at `/tools/csv-validator` that finds broken quotes, wrong column counts, repeated IDs and encoding problems by line number. Files are checked in the browser and are not uploaded.
+
 ## 2026-12-25
 
 - Rewrite the data matching guide around one small dataset: four methods with their right, wrong, and missed matches, a script to copy, Excel steps, and limits for AI agents. Link it from the CSV comparison and crosswalk guides.

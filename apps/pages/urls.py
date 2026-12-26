@@ -78,6 +78,12 @@ urlpatterns = [
         {"section_slug": "use-cases", "page_slug": "index"},
         name="content_page_markdown",
     ),
+    path(
+        "tools/csv-validator.md",
+        views.public_page_markdown,
+        {"page_slug": "csv-validator"},
+        name="csv_validator_markdown",
+    ),
     path("<slug:page_slug>.md", views.public_page_markdown, name="public_page_markdown"),
     path("blog/<slug:slug>.md", views.blog_post_markdown, name="blog_post_markdown"),
     path("vs/<slug:slug>.md", views.comparison_page_markdown, name="comparison_page_markdown"),
@@ -97,6 +103,10 @@ urlpatterns = [
     path(
         "build-vs-buy/",
         RedirectView.as_view(pattern_name="build_vs_buy", permanent=True, query_string=True),
+    ),
+    path(
+        "tools/csv-validator/",
+        RedirectView.as_view(pattern_name="csv_validator", permanent=True, query_string=True),
     ),
     path(
         "pricing/",
@@ -152,6 +162,7 @@ urlpatterns = [
     ),
     path("pricing", views.PricingView.as_view(), name="pricing"),
     path("build-vs-buy", views.BuildVsBuyView.as_view(), name="build_vs_buy"),
+    path("tools/csv-validator", views.CsvValidatorView.as_view(), name="csv_validator"),
     path("changelog", views.changelog_view, name="changelog"),
     path("docs", views.docs_home_view, name="docs_home"),
     path("docs/<slug:slug>", views.docs_page_view, name="docs_page"),
