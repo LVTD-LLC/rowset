@@ -146,9 +146,11 @@ up. You need Python and the openpyxl package:
 pip install openpyxl
 ```
 
-Work on a copy of the workbook. Put four SQL files in the same folder as the script. The first
-is `fixes.sql`, and it starts empty. The second is `problems.sql`, which lists
-everything that needs a decision:
+We ran everything below with Python 3.13, openpyxl 3.1.5, and SQLite 3.53.
+
+Work on a copy of the workbook. Put four SQL files in the same folder as the
+script. The first is `fixes.sql`, and it starts empty. The second is
+`problems.sql`, which lists everything that needs a decision:
 
 ```sql
 SELECT sheet_row, 'no SKU, and not the Total row' AS problem, order_id AS value
