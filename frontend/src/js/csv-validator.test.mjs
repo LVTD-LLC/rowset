@@ -97,6 +97,7 @@ test("is not fooled by decimal commas in semicolon files", () => {
   assert.equal(withoutHeader.columns.length, 2);
   assert.equal(validate("1,5;2,5\n3,5;4,5\n5,5;6,5;9\n", { hasHeader: false }).problems, 1);
   assert.equal(validate('"Name, first";"City, land"\n"Doe, A";"Rome, IT"\n').delimiter, ";");
+  assert.equal(validate("1,2|3\n4,5\n6,7\n").delimiter, ",");
   assert.equal(validate("1,a;b\n2,c;d\n", { hasHeader: false }).delimiter, ",");
 });
 

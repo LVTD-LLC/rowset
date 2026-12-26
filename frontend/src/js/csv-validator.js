@@ -175,7 +175,7 @@
       const width = records[0]?.cells.length || 0;
       if (width < 2) return;
       const score = records.filter(({ broken, cells }) => !broken && cells.length === width).length / records.length;
-      const beatsDecimalComma = best.value === "," && decimalCommas;
+      const beatsDecimalComma = best.value === "," && decimalCommas && score > 0.5;
       if (beatsDecimalComma || score > best.score || (score === best.score && width > best.width)) {
         best = { score, width, value };
       }
@@ -479,6 +479,7 @@
 
     // Keeps the chosen column by position while its name matches, and otherwise finds it by name.
     function updateKeyOptions(columns, keepPosition = false) {
+      const keep = keepPosition && keySelect.value !== "";
       const options = [new window.Option("Do not check IDs", "")];
       columns.forEach((name, index) => {
         const repeated = columns.indexOf(name) !== columns.lastIndexOf(name);
@@ -488,7 +489,7 @@
       let index = -1;
       if (keyChoice) {
         const samePlace =
-          keyChoice.index < columns.length && (keepPosition || columns[keyChoice.index] === keyChoice.name);
+          keyChoice.index < columns.length && (keep || columns[keyChoice.index] === keyChoice.name);
         index = samePlace ? keyChoice.index : columns.indexOf(keyChoice.name);
       }
       if (index >= 0) keyChoice = { index, name: columns[index] };
