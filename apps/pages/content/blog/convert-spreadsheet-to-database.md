@@ -146,7 +146,7 @@ up. You need Python and the openpyxl package:
 pip install openpyxl
 ```
 
-We ran everything below with Python 3.13, openpyxl 3.1.5, and SQLite 3.53.
+We ran everything below with Python 3.14, openpyxl 3.1.5, and SQLite 3.53.
 
 Work on a copy of the workbook. Put four SQL files in the same folder as the
 script. The first is `fixes.sql`, and it starts empty. The second is
