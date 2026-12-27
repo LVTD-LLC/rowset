@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-27
+
+- Rewrite the referential integrity guide with examples run on PostgreSQL and SQLite: how to find orphan rows in tables or CSV files, add a foreign key to messy data, choose an `ON DELETE` rule, and avoid four gaps. Link it from the composite key and spreadsheet conversion guides.
+
 ## 2026-12-26
 
 ### Added

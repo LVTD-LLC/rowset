@@ -1,314 +1,366 @@
 ---
-title: "Referential Integrity for AI-Agent Datasets"
-description: "Use referential integrity to stop AI agents from creating orphan records, broken links, and unsafe deletes across related datasets."
+title: "Referential Integrity: Definition, SQL Examples, and Orphans"
+description: "Referential integrity means every reference points to a row that exists. See what breaks it, how to find orphan rows, and which ON DELETE rule to use."
 published_at: 2026-08-11
-updated_at: 2026-08-11
+updated_at: 2026-12-27
 author: Rasul Kireev
 keywords:
   - referential integrity
   - referential integrity constraint
+  - referential integrity example
   - orphan records
   - foreign key constraint
 topics:
-  - agent workflows
-  - dataset operations
+  - database design
   - relationships
-canonical_url: https://rowset.lvtd.dev/blog/referential-integrity-ai-agents
+  - agent workflows
+canonical_url: https://rowset.app/blog/referential-integrity-ai-agents
 image: /static/vendors/images/logo.png
 image_alt: Rowset logo
 robots: index, follow
 ---
 
-Referential integrity means every stored reference points to a valid target record, or is
-deliberately blank. In an AI-agent workflow, protect it before a child write, after an uncertain
-response, before renaming or deleting a target, and during periodic orphan checks. The agent should
-never repair a broken link by guessing.
+Referential integrity means that every reference in your data points to a row that
+exists. If order 101 says it belongs to customer 1, there must be a customer 1.
 
-For example, if `Messages.person_id` points to `People.person_id`, every non-blank person ID in a
-message must identify a real person row. A missing target creates an orphan record: the message
-claims a relationship that the system cannot resolve.
+An order that points to a missing customer is an orphan row. It still loads and
+still counts in a total, but nobody can say whose order it is.
 
-This guide uses a five-step **VALID integrity contract**:
+In a SQL database, a foreign key enforces the rule. Declaring one is not always
+enough, though. When we tested this on PostgreSQL 17.12 and SQLite 3.46.1, SQLite
+accepted orphans until we turned its checks on.
 
-1. **Verify** the target exists.
-2. **Add** the parent first when creation is authorized.
-3. **Link** the exact stable index value.
-4. **Inspect** the stored child and resolved target after the write.
-5. **Delete** or rename targets deliberately, with dependent rows handled first.
-
-## In this guide
-
-- [What is referential integrity?](#what-is-referential-integrity)
-- [Why is it different for AI agents?](#referential-integrity-ai-agents)
-- [The VALID integrity contract](#valid-integrity-contract)
-- [How Rowset enforces relationships](#rowset-referential-integrity)
-- [How to enable enforcement on existing data](#enable-integrity-existing-data)
-- [Which delete behavior should you choose?](#referential-actions)
-- [How to recover from a violation](#repair-integrity-violation)
-- [Referential integrity FAQ](#referential-integrity-faq)
+- [An example of referential integrity](#what-is-referential-integrity)
+- [How to find orphan rows](#find-orphans)
+- [How to add a foreign key to messy data](#enable-integrity-existing-data)
+- [Which ON DELETE rule should you use?](#referential-actions)
+- [Four gaps a foreign key can leave](#gaps)
+- [When an AI agent writes the rows](#valid-integrity-contract)
+- [Linked datasets in Rowset](#rowset-referential-integrity)
+- [FAQ](#referential-integrity-faq)
 
 <a id="what-is-referential-integrity"></a>
-## What is referential integrity?
+## An example of referential integrity
 
-Referential integrity is the rule that every reference between records remains valid. In a
-relational database, a foreign key in a child table must match a primary or unique key in a parent
-table. PostgreSQL defines a foreign-key constraint as requiring values in one column or group of
-columns to match values in a row of another table
-([PostgreSQL constraints, checked August 2026](https://www.postgresql.org/docs/current/ddl-constraints.html)).
+Here are two tables. Each order names a customer:
 
-Three mutations can break that rule:
+```sql
+CREATE TABLE customers (
+  customer_id int PRIMARY KEY,
+  name        text NOT NULL
+);
 
-- inserting or updating a child with a target ID that does not exist
-- deleting a parent that still has dependent children
-- changing a parent's referenced key without updating its children
+CREATE TABLE orders (
+  order_id    int PRIMARY KEY,
+  customer_id int REFERENCES customers (customer_id),
+  total       numeric(10,2) NOT NULL
+);
 
-The terms describe roles, not importance. A People row is the parent of a Message row when the
-message stores its `person_id`. The same People row can be a child in another relationship, such
-as `People.account_id -> Accounts.account_id`.
-
-Referential integrity is narrower than data integrity. Data integrity also covers valid types,
-ranges, required fields, uniqueness, and business rules. Referential integrity deals specifically
-with whether links between records point somewhere real.
-
-The existing guide to [modeling relationships between agent-managed datasets](/blog/relationship-modeling-agent-datasets)
-helps decide when two entities deserve separate datasets and which stable index should connect
-them. This guide starts after that design decision. Its job is to keep the chosen link valid while
-an agent changes data.
-
-<a id="referential-integrity-ai-agents"></a>
-## Why does referential integrity need an agent workflow?
-
-A database constraint can reject an invalid write, but an agent still has to decide what to do
-next. That decision is where unsafe repairs appear.
-
-Suppose an agent tries to create a message for `P-404` and receives "target row not found." Several
-responses are possible:
-
-- stop and report the missing person
-- search for the correct existing person
-- create a new person, if the user and dataset instructions authorize it
-- leave the relationship blank and route the message to review, if blanks are allowed
-- invent a plausible person ID and retry
-
-Only the last response is always wrong. The other choices depend on workflow authority and the
-meaning of the missing target. A constraint detects the broken link; durable instructions define
-the safe recovery path.
-
-Agent tool calls also create an ordering problem. Creating a person and creating a message may be
-two separate MCP or REST operations. The first call can succeed while its response is lost, or the
-second can fail after the parent exists. Treating the pair as if it were one atomic operation can
-produce duplicates on retry.
-
-Use a [stable index and idempotent update pattern](/blog/idempotent-ai-agent-updates): read by the
-business key after an uncertain response, reuse the confirmed target, then write the child. Do not
-mint a second parent merely because the agent did not receive the first response.
-
-<a id="valid-integrity-contract"></a>
-## Use the VALID integrity contract
-
-VALID turns referential integrity from a database error into an agent operating procedure.
-
-### 1. Verify the target
-
-Resolve the relationship before writing the child. Search when the target dataset is unknown, then
-use an exact index lookup once you know the dataset and key.
-
-For `Messages.person_id = P-17`, verify that `People` contains `P-17`. A fuzzy match on a display
-name is evidence for review, not permission to substitute a different ID. If several source systems
-use different IDs, translate them through an approved
-[crosswalk table](/blog/crosswalk-table-ai-agents) first.
-
-### 2. Add the parent first
-
-Create the parent only when the workflow authorizes creation and search has ruled out an existing
-record. Give it a stable index before any child refers to it.
-
-Parent-first ordering makes the invariant easy to state: a child write never introduces a target
-that the agent has not already read or created. It also keeps a failure on the child side from
-leaving a broken reference.
-
-### 3. Link the exact stable index
-
-Store the target's index value, not a label that happens to look unique. Names, titles, and mutable
-emails are weak relationship handles. Values such as `person_id`, `sku`, `ticket_id`, and
-`content_id` make exact lookup and enforcement predictable.
-
-If the target is identified by several fields, encode the full identity deliberately. The
-[composite-primary-key guide](/blog/composite-primary-key-ai-agents) shows how to carry a scoped
-tuple through a single-index agent interface without ambiguous concatenation.
-
-### 4. Inspect the stored result
-
-Read the child after a successful or uncertain write, then resolve its relationship. Confirm two
-facts separately:
-
-1. the child contains the intended target index value
-2. that value resolves to the intended target row
-
-This catches serialization mistakes, trimmed or transformed values, writes to the wrong dataset,
-and timeouts where the mutation succeeded but the response did not arrive.
-
-### 5. Delete or rename deliberately
-
-Before deleting a parent or changing its index, list or count incoming references. Decide whether
-the children should be deleted, reassigned, detached, or preserved with the operation blocked.
-
-For agent-managed operational data, blocking is the safest default. Automatic cascading deletes
-can turn one mistaken tool call into the removal of an entire dependent record set. Use a cascade
-only when the child has no meaning outside the parent and the destructive scope is explicit.
-
-<a id="rowset-referential-integrity"></a>
-## How does Rowset enforce referential integrity?
-
-Rowset relationships connect a source dataset column to the index column of a target dataset. A
-relationship can say `Messages.person_id -> People.person_id`, while both datasets remain available
-through authenticated [MCP tools](/docs/connect-mcp) and the [Dataset API](/docs/dataset-api).
-
-With relationship enforcement enabled, Rowset:
-
-- accepts a non-blank source value only when the target index exists
-- allows a blank value for a relationship that is not known yet
-- rejects enabling enforcement while existing non-blank values lack targets
-- blocks deletion of a referenced target row
-- blocks changing a target index while enforced source rows still reference it
-
-These rules protect target existence and identity. They do not decide whether a missing person
-should be created, whether an optional link may remain blank, or who may approve a destructive
-cleanup. Put those decisions in dataset instructions and review policy.
-
-Inspect the dataset with `get_dataset` before row work so the agent sees outgoing and incoming
-relationship summaries. Use `resolve_dataset_relationship` when you need the target row behind a
-source value. The [link-datasets reference](/docs/link-datasets) lists the equivalent REST routes.
-
-An instruction block can make the repair boundary explicit:
-
-```text
-Messages.person_id points to People.person_id.
-Resolve person_id before creating or updating a message.
-If the target is missing, search People by exact external identifiers.
-Do not create a new person or replace person_id from a name match without approval.
-After a write, read the message and resolve the relationship.
-Do not delete or rename a referenced People row until dependent messages are reviewed.
+INSERT INTO customers VALUES (1, 'Ana'), (2, 'Ben');
+INSERT INTO orders VALUES (101, 1, 40.00), (102, 2, 15.50);
 ```
 
-<a id="enable-integrity-existing-data"></a>
-## How do you enable enforcement on existing data?
+`customers` is the parent table and `orders` is the child table. The word
+`REFERENCES` creates the foreign key.
 
-Audit first. Turning on enforcement without checking existing values can fail immediately or hide
-how many exceptions need a real decision.
+Four kinds of change could leave an order without its customer. PostgreSQL refused
+all four:
 
-Use this sequence:
-
-1. List distinct non-blank values in the proposed source column.
-2. Compare them with exact index values in the target dataset.
-3. Put missing values in a review queue; do not auto-create targets from display labels.
-4. Correct confirmed mistakes, create authorized targets, or blank explicitly optional links.
-5. Create the enforced relationship only after every remaining non-blank value resolves.
-6. Run a final sample of relationship resolutions and record the audit date.
-
-Keep source evidence for every correction. If `P-071` becomes `P-17`, record why those values refer
-to the same person instead of silently rewriting the child. The
-[AI-agent audit trail guide](/blog/ai-agent-audit-trail) provides a durable mutation record for the
-actor, before/after values, reason, evidence, and result.
-
-When messy source material must land before matching is complete, stage it outside the enforced
-dataset or start with enforcement disabled and an explicit review status. An unenforced
-relationship is a navigation hint, not proof that every target exists.
-
-<a id="referential-actions"></a>
-## Which referential action should an agent workflow use?
-
-SQL databases provide several actions for target updates and deletes. PostgreSQL and SQLite both
-document `NO ACTION`, `RESTRICT`, `CASCADE`, `SET NULL`, and `SET DEFAULT` for foreign keys
-([PostgreSQL](https://www.postgresql.org/docs/current/ddl-constraints.html),
-[SQLite](https://www.sqlite.org/foreignkeys.html), checked August 2026).
-
-| Action | What happens | Agent-workflow guidance |
+| Change | Example | PostgreSQL's reason |
 |---|---|---|
-| Restrict / no action | The parent change is blocked while children depend on it. | Best default for independently valuable operational records. |
-| Cascade | Parent deletion or key update propagates to children. | Use only when children cannot exist independently and the full destructive scope is approved. |
-| Set null | Child references become blank. | Useful for optional links when the child remains meaningful and a review queue catches detachment. |
-| Set default | Child references receive a configured default. | Use only when the default is a real valid target with clear business meaning. |
+| Add a child | An order for customer 9 | Customer 9 "is not present" |
+| Edit a child | Move order 101 to customer 9 | Customer 9 "is not present" |
+| Delete a parent | Delete customer 1 | Customer 1 "is still referenced" |
+| Change a parent's ID | Turn customer 1 into 5 | Customer 1 "is still referenced" |
 
-PostgreSQL distinguishes `RESTRICT` from deferrable `NO ACTION` and advises choosing the delete
-behavior from the meaning of the related objects. If child rows are components that cannot exist
-independently, cascading may fit. If parent and child represent independent objects, blocking the
-delete is usually more appropriate.
+A foreign key does not check that the customer is the right one. If Ana's order says
+customer 2, the reference is valid and the data is still wrong.
 
-Rowset's enforced relationships follow the conservative operational choice: referenced target
-deletion and index changes are blocked. If you intend to remove a target, update or delete its
-dependent rows explicitly first. This keeps each mutation visible to the agent and reviewable by a
-human.
+<a id="find-orphans"></a>
+## How to find orphan rows
+
+If your tables have no foreign key, look for orphans first. This query lists each
+missing customer, how many orders point to it, and one order to look at:
+
+```sql
+SELECT o.customer_id,
+       count(*)        AS orders,
+       min(o.order_id) AS example_order
+FROM orders o
+WHERE o.customer_id IS NOT NULL
+  AND NOT EXISTS (
+    SELECT 1 FROM customers c
+    WHERE c.customer_id = o.customer_id
+  )
+GROUP BY o.customer_id
+ORDER BY orders DESC;
+```
+
+**Do not write this with `NOT IN`.** We ran both versions against a customer list
+that had one empty ID in it. `NOT EXISTS` found the three orphans. `NOT IN` found
+zero, with no error, because comparing a value with NULL is never true or false.
+
+SQLite has a check built in. `PRAGMA foreign_key_check;` lists every row that breaks
+a declared foreign key, even if checks were off when the row was added.
+
+### Check two CSV files
+
+If the data is still in files, this Python script lists each orphan order. It compares
+IDs as text, ignores spaces around them, and needs no extra packages:
+
+```python
+import csv
+
+PARENT, PARENT_KEY = "customers.csv", "customer_id"
+CHILD, CHILD_ID, CHILD_REF = "orders.csv", "order_id", "customer_id"
+
+with open(PARENT, newline="", encoding="utf-8-sig") as f:
+    known = {(row[PARENT_KEY] or "").strip() for row in csv.DictReader(f)}
+
+orphans, blanks = [], []
+with open(CHILD, newline="", encoding="utf-8-sig") as f:
+    for row in csv.DictReader(f):
+        ref = (row[CHILD_REF] or "").strip()
+        if not ref:
+            blanks.append(row[CHILD_ID])
+        elif ref not in known:
+            orphans.append((row[CHILD_ID], ref))
+
+for row_id, ref in orphans:
+    print(f"{CHILD_ID} {row_id}: no {PARENT_KEY} {ref!r} in {PARENT}")
+print(f"orphans: {len(orphans)}, blank references: {len(blanks)}")
+```
+
+On our six test orders it printed:
+
+```text
+order_id 103: no customer_id '9' in customers.csv
+order_id 105: no customer_id '02' in customers.csv
+order_id 106: no customer_id '9' in customers.csv
+orphans: 3, blank references: 1
+```
+
+Order 105 is a formatting problem: `02` should be `2`. Look at each missing ID
+before you delete anything. The cause is often a leading zero, a stray character, or
+a customer file that was exported too early.
+
+<a id="enable-integrity-existing-data"></a>
+## How to add a foreign key to messy data
+
+PostgreSQL will not add a normal foreign key while orphans exist. It stops at the
+first one it finds. You can add the rule for new rows now and clean up the old rows
+later. This example assumes an `orders` table that was created without a foreign key,
+unlike the one above:
+
+```sql
+ALTER TABLE orders
+  ADD CONSTRAINT orders_customer_fk
+  FOREIGN KEY (customer_id) REFERENCES customers (customer_id)
+  NOT VALID;
+```
+
+After this, a new order for customer 9 was refused, but the three old orphans in our
+test table were still there. `NOT VALID` means "do not check the existing rows yet".
+
+Fix the old rows in one of three ways:
+
+- **Correct the reference** if you can prove which customer it meant.
+- **Add the missing parent** if that customer is real and was never imported.
+- **Set the reference to NULL** if an order is allowed to have no customer.
 
 <a id="repair-integrity-violation"></a>
-## What happens if referential integrity is violated?
+Keep a copy of the original value, so you can undo a wrong guess. Then ask
+PostgreSQL to check everything:
 
-An enforced system rejects the invalid mutation. An unenforced system can retain an orphan that
-fails to resolve later. In either case, use the evidence to repair the relationship. Clearing the
-error message alone is incomplete.
+```sql
+ALTER TABLE orders VALIDATE CONSTRAINT orders_customer_fk;
+```
 
-Use this recovery order:
+This fails while any orphan is left. Once it passes, the rule covers the old rows
+too.
 
-1. Preserve the rejected payload or orphan row as evidence.
-2. Inspect the source dataset, relationship definition, and target index column.
-3. Search for the intended target using stable source identifiers.
-4. Classify the cause: typo, wrong namespace, missing parent, retired target, or unauthorized
-   creation.
-5. Propose one explicit repair and require review when identity or deletion is uncertain.
-6. Apply the change with an idempotent write.
-7. Read the child and resolve the target again.
+SQLite cannot add a foreign key to an existing table this way. You create a new table
+with the foreign key and copy the rows into it.
 
-Do not make the error disappear by disabling enforcement permanently. If temporary unmatched rows
-are legitimate, model that state: allow blank links, use a staging dataset, or keep a review status
-that distinguishes `unmatched` from `approved`.
+<a id="referential-actions"></a>
+## Which ON DELETE rule should you use?
 
-## A practical checklist
+`ON DELETE` decides what happens to the orders when someone deletes the customer. We
+deleted a parent row under each rule:
 
-Before an AI agent writes related records, confirm:
+| Rule | What happened | Use it when |
+|---|---|---|
+| `NO ACTION` (default) | Delete refused | The child matters on its own |
+| `RESTRICT` | Delete refused | Same, and the check must never wait |
+| `CASCADE` | Child row deleted too | The child means nothing alone, like the lines of an invoice |
+| `SET NULL` | Child kept, reference emptied | The link is optional |
+| `SET DEFAULT` | Child moved to the column's default parent | You have a real "unassigned" row |
 
-- the parent and child datasets have separate, useful jobs
-- the target index is stable, unique, and visible to the agent
-- the source column stores that exact index value
-- dataset instructions define when target creation is authorized
-- uncertain tool responses trigger read-back, not blind retry
-- existing source values have been audited before enforcement
-- target deletes and index changes are blocked or explicitly reviewed
-- repairs preserve evidence and finish with relationship resolution
+If you are not sure, keep the default. A refused delete is easy to fix, and a cascade
+can remove far more rows than you expected.
 
-When these checks pass, referential integrity gives the agent a clear stop condition and gives
-reviewers a durable contract for every linked write. You can test the pattern with a private
-dataset through the [Rowset quickstart](/docs/quickstart) and keep the hosted product after the
-trial on [Rowset Pro](/pricing).
+Three details from the tests:
+
+- `SET NULL` on a `NOT NULL` column can be declared, but the delete then fails.
+- `SET DEFAULT` failed until the default parent row existed. If the column has no
+  default, it empties the reference, like `SET NULL`.
+- `NO ACTION` can wait until the end of a transaction if the foreign key is
+  `DEFERRABLE INITIALLY DEFERRED`. That let us delete a parent and put it back in one
+  transaction. `RESTRICT` refused straight away, even when declared the same way.
+
+`ON UPDATE` takes the same rules for a change to the parent's ID. You rarely need it
+if the ID never changes, which is one reason to use a
+[surrogate key](/blog/rowset-id-vs-business-keys).
+
+<a id="gaps"></a>
+## Four gaps a foreign key can leave
+
+### 1. SQLite does not check by default
+
+SQLite accepted an order for customer 9 and let us delete customer 1, although the
+foreign key was declared. Its documentation says the checks are
+[off by default and must be turned on for each connection](https://www.sqlite.org/foreignkeys.html):
+
+```sql
+PRAGMA foreign_keys = ON;
+```
+
+Run it every time you connect, before you start a transaction. In our test, a second
+connection to the same file had the checks off again. Running the command inside a
+transaction did nothing and gave no error.
+
+### 2. An empty reference is allowed
+
+PostgreSQL accepted an order with no customer at all. That is right if the link is
+optional. If every order needs a customer, add `NOT NULL` to the column.
+
+With a key made of two columns, one empty column turns off the check for the whole
+pair. Make both columns `NOT NULL` if the reference is required. The
+[composite key guide](/blog/composite-primary-key-ai-agents) also covers the optional
+case.
+
+### 3. The checks can be switched off
+
+Some import and replication tools turn off the triggers that PostgreSQL uses for
+foreign keys. We did the same with `session_replication_role`, which normally needs
+superuser rights, and an order for customer 777 went in. PostgreSQL still listed the
+foreign key as valid.
+
+Run the orphan query after a large import or a restore, even if the foreign key is
+there.
+
+### 4. Deletes can be slow
+
+PostgreSQL does [not add an index to the child column](https://www.postgresql.org/docs/17/ddl-constraints.html)
+for you. Without one, it reads the whole child table for each parent you delete.
+
+We deleted 100 parents that had no children, next to a child table of 1,000,000 rows,
+three times each way:
+
+| Index on the child column | Time to delete 100 parents |
+|---|---|
+| No | 5.8 to 6.0 seconds |
+| Yes | 0.01 to 0.04 seconds |
+
+The times depend on the machine. The fix is one line:
+
+```sql
+CREATE INDEX orders_customer_id_idx ON orders (customer_id);
+```
+
+In PostgreSQL this blocks writes to the table until it finishes. On a busy table, use
+`CREATE INDEX CONCURRENTLY`, outside a transaction.
+
+<a id="valid-integrity-contract"></a>
+<a id="referential-integrity-ai-agents"></a>
+## When an AI agent writes the rows
+
+A foreign key can refuse a bad write. It cannot decide what happens next. An agent
+that sees "customer 9 is not present" might create a new customer 9 to make the error
+go away. Then the reference is valid and points to a customer who was never real.
+
+Give the agent these five rules:
+
+1. **Look up the parent first.** Use its exact ID. A matching name is a reason to
+   ask, not a match.
+2. **Add the parent before the child**, and only if the agent is allowed to create
+   parents.
+3. **Store the ID, not the name.** Names change and repeat.
+4. **Read the row back after writing.** Do this after a timeout too, because the
+   write may have worked. The guide to
+   [safe retries](/blog/idempotent-ai-agent-updates) covers that case.
+5. **Do not delete or rename a parent** until someone has decided what happens to
+   its children.
+
+You can paste this into the agent's instructions and change the names:
+
+```text
+orders.customer_id must match a customer_id in customers.
+Look up the customer by exact customer_id before you write an order.
+If it is missing, stop and report the order and the ID you were given.
+Do not create a customer or pick one by name without approval.
+After writing, read the order back and look up its customer again.
+Never delete a customer or change a customer_id that orders still use.
+```
+
+If two systems use different IDs for the same customer, keep the matches in a
+[crosswalk table](/blog/crosswalk-table-ai-agents), so the agent does not have to
+guess.
+
+<a id="rowset-referential-integrity"></a>
+## Linked datasets in Rowset
+
+[Rowset](/) stores private datasets that AI agents read and update through MCP or a
+REST API. You can link a column in one dataset to the index column of another, for
+example `Orders.customer_id` to `Customers.customer_id`. With enforcement on, which is
+the default, Rowset:
+
+- refuses a value that has no matching row in the other dataset
+- allows a blank value
+- refuses to create the link while unmatched values exist
+- refuses to delete a row, or change its index value, while other rows point to it
+
+Deleting a row never deletes the rows that point to it. You update or delete those
+first.
+
+The checks protect rows, not whole datasets. Deleting the customers dataset also
+removes the link, and the old customer IDs stay behind in the orders dataset.
+
+Rowset makes these checks in its own code when a row is written, not with a database
+foreign key for each link. If several agents write to linked datasets at the same
+time, compare the IDs again when they finish.
+
+[How to link datasets](/docs/link-datasets) has the MCP calls and REST routes. To try
+it with your own data, start with the [quickstart](/docs/quickstart). If you are still
+deciding what should be its own dataset, read
+[how to model relationships](/blog/relationship-modeling-agent-datasets).
 
 <a id="referential-integrity-faq"></a>
-## Referential integrity FAQ
+## FAQ
 
-### What is meant by referential integrity?
+### What is referential integrity in simple terms?
 
-Referential integrity means every non-blank reference in a child record matches a valid key in its
-parent record. It prevents inserts, updates, key changes, or deletes from leaving links that point
-to missing data.
-
-### What is the difference between data integrity and referential integrity?
-
-Data integrity covers the overall correctness of stored data, including types, required values,
-uniqueness, ranges, and business rules. Referential integrity is one part of data integrity. It
-focuses on keeping references between records valid.
-
-### Should an AI agent create a missing parent automatically?
-
-Only when the user or dataset instructions authorize creation and an exact search confirms the
-parent does not already exist. A missing target may be a typo, wrong ID namespace, delayed import,
-or duplicate. The agent should not turn every lookup failure into a new record.
-
-### Are blank relationship values referential-integrity violations?
-
-Not necessarily. Optional relationships may be blank by design. A required relationship should be
-enforced with both a valid target check and a required-value rule; target validation alone does not
-make a blank field invalid.
+Every reference points to something that exists. An order cannot name a customer who
+is not in the customer list.
 
 ### Is referential integrity the same as a foreign key?
 
-No. Referential integrity is the property that references remain valid. A foreign-key constraint
-is a database mechanism for enforcing that property. Rowset relationships provide similar
-target-existence protection at the dataset and agent-tool layer.
+No. Referential integrity is the state you want. A foreign key is the database rule
+that protects it. Data can be free of orphans without a foreign key, but nothing
+stops the next bad write.
+
+### What is the difference between data integrity and referential integrity?
+
+Data integrity is the wider idea: correct types, required values, no duplicates, and
+sensible amounts. Referential integrity is the part about links between rows.
+
+### What happens if referential integrity is violated?
+
+With a foreign key that is being checked, the database refuses the change. Without
+one, the orphan is stored. An ordinary `JOIN` then leaves the row out, so a report by
+customer can add up to less than the total of all orders.
+
+### Does a foreign key allow NULL?
+
+Yes, unless the column is also `NOT NULL`. A NULL means "no reference", so it is not
+an orphan.

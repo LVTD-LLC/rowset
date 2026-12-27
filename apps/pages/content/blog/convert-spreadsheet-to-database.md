@@ -391,7 +391,8 @@ number column. It needs SQLite 3.37 or later. `REFERENCES` stops an order from
 pointing to a customer who does not exist, but SQLite checks that only when
 [foreign keys are turned on](https://www.sqlite.org/foreignkeys.html) for each
 connection. The script does that. Any other program that writes to the file must
-do it too.
+do it too. If the data is already loaded, first
+[look for orphan rows](/blog/referential-integrity-ai-agents#find-orphans).
 
 The last file, `compare.sql`, checks the result against the sheet:
 
