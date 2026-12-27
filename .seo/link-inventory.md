@@ -97,7 +97,7 @@
 | `/blog/migrate-agent-dataset-business-key` | https://rowset.lvtd.dev/blog/migrate-agent-dataset-business-key | Migrate an AI-Agent Dataset to a Business Key | business-key migration for agent datasets, migrate generated row identity, agent dataset index migration, map mirror verify cutover retire, move from rowset_id to a business key |
 | `/blog/composite-primary-key-ai-agents` | https://rowset.app/blog/composite-primary-key-ai-agents | Composite Key: Definition, SQL Examples, and Four Traps | composite key, composite primary key, composite identity, deterministic row index, multi-field business key, SCOPE identity contract |
 | `/blog/crosswalk-table-ai-agents` | https://rowset.lvtd.dev/blog/crosswalk-table-ai-agents | Crosswalk Table: Definition, Example, and How to Build One | crosswalk table, identity mapping table, source ID to canonical ID, TRACE mapping contract, reviewed ID mappings |
-| `/blog/referential-integrity-ai-agents` | https://rowset.lvtd.dev/blog/referential-integrity-ai-agents | Referential Integrity for AI-Agent Datasets | referential integrity, agent dataset integrity, prevent orphan records, VALID integrity contract, safe linked-dataset writes |
+| `/blog/referential-integrity-ai-agents` | https://rowset.app/blog/referential-integrity-ai-agents | Referential integrity | referential integrity, find orphan rows, referential integrity example, ON DELETE rule |
 | `/blog/data-matching-ai-agents` | https://rowset.app/blog/data-matching-ai-agents | Data Matching: How It Works, With a Tested Example | data matching, data matching guide, data matching example, record linkage, fuzzy matching |
 
 ## Shipped SEO Sprint Pages

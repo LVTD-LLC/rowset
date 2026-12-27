@@ -126,7 +126,9 @@ INSERT INTO stock_counts VALUES (3, 'no-such-workspace', NULL, 5);    -- accepte
 The second insert names a workspace that does not exist, and PostgreSQL accepts
 it. By default, one `NULL` in the pair turns the check off for that row. Make
 both columns `NOT NULL`. If the whole reference is optional, add `MATCH FULL` to
-the foreign key, which allows all parts or none.
+the foreign key, which allows all parts or none. The guide to
+[referential integrity](/blog/referential-integrity-ai-agents) shows how to find rows
+that already point to nothing.
 
 ### 3. Column order decides which searches are fast
 

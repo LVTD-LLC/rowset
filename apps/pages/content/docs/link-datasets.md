@@ -30,8 +30,8 @@ match an existing target row index. Blank values are allowed.
 
 Enforcement also blocks deleting a referenced target row or changing its index
 while source rows still point to it. Handle the dependent rows explicitly first.
-For the parent-first write, read-back, orphan-audit, and deletion workflow, read
-[Referential Integrity for AI-Agent Datasets](/blog/referential-integrity-ai-agents).
+To find rows that already point to nothing, and for rules to give an agent, read
+the [referential integrity guide](/blog/referential-integrity-ai-agents).
 
 ## MCP tools
 

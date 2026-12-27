@@ -104,3 +104,19 @@ Gap to fill:
 - existing renderer emits `BlogPosting`, author, canonical, `datePublished`, and `dateModified`;
   the FAQ remains semantic HTML because the current content renderer does not emit `FAQPage`
 
+
+## Refresh 2026-12-27
+
+- Target: `referential integrity` (US 1,300/mo, KD 0, checked 2026-12-25). Live SERP 2026-12-26: AI
+  overview, PAA, Wikipedia, IBM, vendor explainers, a forum thread, a study site.
+- Information gain: observed results for each kind of violation and each delete rule, the `NOT IN`
+  failure, checks that are off or bypassed, delete time with and without an index, and a CSV script.
+
+| Claim | Source | Checked |
+|---|---|---|
+| Four refused changes, delete rules, `NOT VALID`, `NOT IN`, trigger bypass | Run on PostgreSQL 17.12 | 2026-12-27 |
+| 100 parent deletes: 5.8 to 6.0 s without a child index, 0.01 to 0.04 s with one | Three runs each, synthetic 100,000 parents and 1,000,000 children | 2026-12-27 |
+| Checks off by default, per connection, no effect inside a transaction | Run on SQLite 3.46.1; https://www.sqlite.org/foreignkeys.html | 2026-12-27 |
+| No automatic index on the referencing column | https://www.postgresql.org/docs/17/ddl-constraints.html | 2026-12-27 |
+| CSV script output | Run on Python 3.13.5 | 2026-12-27 |
+| Rowset enforcement rules and application-level checks | `apps/api/services.py` | 2026-12-27 |
