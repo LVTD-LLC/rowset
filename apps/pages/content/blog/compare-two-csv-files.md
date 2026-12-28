@@ -2,7 +2,7 @@
 title: "How to Compare Two CSV Files for Differences by Key"
 description: "Compare two CSV files by ID, not by line. A tested Python script, results from six other methods, and rules for applying the changes safely."
 published_at: 2026-12-22
-updated_at: 2026-12-26
+updated_at: 2026-12-28
 author: Rasul Kireev
 keywords:
   - compare two csv files
@@ -29,6 +29,10 @@ Matching by ID gives you three lists:
 - **Added:** the ID is only in the new file.
 - **Removed:** the ID is only in the old file.
 - **Changed:** the ID is in both files, but at least one value differs.
+
+To see these lists without installing anything, use our
+[CSV compare tool](/tools/csv-compare). It runs in your browser, and the files are
+not uploaded.
 
 We made a small pair of files with common export problems in them and ran seven
 methods on it on December 22, 2026. The results, a script you can copy, and
@@ -456,9 +460,10 @@ columns are also in the same order and every value is written the same way.
 
 ### Can I use an online CSV comparison tool?
 
-For a quick look at files you could publish anyway, yes. Do not upload customer,
-price, or staff data to a site you have not checked. Also test it with two rows in
-swapped order, to see whether it matches by ID or by line.
+Yes, if you know where the files go. Do not upload customer, price, or staff data
+to a site you have not checked. Our [CSV compare tool](/tools/csv-compare) reads
+both files in your browser and does not upload them. Test any tool with two rows
+in swapped order, to see whether it matches by ID or by line.
 
 ### What if there is no ID column?
 

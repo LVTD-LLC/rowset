@@ -34,6 +34,7 @@ PUBLIC_CONTENT_PREFIX = ("apps", "pages", "content")
 PUBLIC_CONTENT_SECTIONS = {"blog", "docs", "public", "use-cases", "vs"}
 PUBLIC_PAGE_PATHS = {
     "blog": "/blog",
+    "csv-compare": "/tools/csv-compare",
     "csv-validator": "/tools/csv-validator",
     "index": "/",
     "pricing": "/pricing",

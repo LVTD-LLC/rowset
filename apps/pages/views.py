@@ -195,26 +195,45 @@ class PricingView(PublicMarkdownContextMixin, TemplateView):
         return context
 
 
-class CsvValidatorView(PublicMarkdownContextMixin, TemplateView):
-    template_name = "tools/csv-validator.html"
+class BrowserToolView(PublicMarkdownContextMixin, TemplateView):
+    tool_name = ""
+    tool_description = ""
+    tool_url_name = ""
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        path = reverse("csv_validator")
+        path = reverse(self.tool_url_name)
         context["schema_json"] = json_ld(
             [
                 web_tool_schema(
-                    name="CSV validator",
-                    description=(
-                        "Checks a CSV file in the browser for broken quotes, wrong column counts, "
-                        "repeated IDs and encoding problems, with line numbers."
-                    ),
+                    name=self.tool_name,
+                    description=self.tool_description,
                     path=path,
                 ),
-                breadcrumb_list_schema((("Home", "/"), ("CSV validator", path))),
+                breadcrumb_list_schema((("Home", "/"), (self.tool_name, path))),
             ]
         )
         return context
+
+
+class CsvValidatorView(BrowserToolView):
+    template_name = "tools/csv-validator.html"
+    tool_name = "CSV validator"
+    tool_description = (
+        "Checks a CSV file in the browser for broken quotes, wrong column counts, "
+        "repeated IDs and encoding problems, with line numbers."
+    )
+    tool_url_name = "csv_validator"
+
+
+class CsvCompareView(BrowserToolView):
+    template_name = "tools/csv-compare.html"
+    tool_name = "CSV compare"
+    tool_description = (
+        "Compares two CSV files in the browser by ID and lists added, removed and changed rows "
+        "with their old and new values."
+    )
+    tool_url_name = "csv_compare"
 
 
 class BuildVsBuyView(PublicMarkdownContextMixin, TemplateView):

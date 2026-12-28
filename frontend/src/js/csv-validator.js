@@ -435,7 +435,7 @@
     return lines.join("\n");
   }
 
-  Rowset.csvValidator = { decode, parse, reportText, summary, validate };
+  Rowset.csvValidator = { decode, detectDelimiter, isBlank, parse, plural, reportText, summary, validate };
 
   function element(tag, className, text) {
     const node = document.createElement(tag);

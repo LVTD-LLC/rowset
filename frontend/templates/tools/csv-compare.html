@@ -1,0 +1,243 @@
+{% extends "base_landing.html" %}
+{% load static %}
+{% block meta %}
+    <title>CSV Compare: Find Changed Rows by ID · Rowset</title>
+    <meta name="description"
+          content="Compare two CSV files by ID, not by line. See added, removed and changed rows with old and new values, then download the list. The files stay in your browser." />
+    <meta name="robots" content="{{ search_robots_policy }}" />
+    <link rel="canonical" href="{{ canonical_url }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CSV Compare: Find Changed Rows by ID" />
+    <meta property="og:url" content="{{ canonical_url }}" />
+    <meta property="og:description"
+          content="Compare two CSV files by ID. See added, removed and changed rows with old and new values." />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:title" content="CSV Compare: Find Changed Rows by ID" />
+    <meta name="twitter:description"
+          content="Compare two CSV files by ID. See added, removed and changed rows with old and new values." />
+{% endblock meta %}
+{% block content %}
+    <article>
+        <header class="bg-[#1313a4] text-white">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <h1 class="font-display text-5xl font-semibold tracking-tight text-balance sm:text-6xl">CSV compare</h1>
+                <p class="mt-5 max-w-[60ch] text-lg text-pretty text-blue-100">Add an old and a new CSV file to see which rows were added, removed or changed. Rows are matched by ID, so their order does not matter. The files stay in your browser and are not uploaded.</p>
+            </div>
+        </header>
+        <section class="bg-[#f5f5ff] text-slate-950 dark:bg-neutral-900 dark:text-white"
+                 aria-label="Compare two CSV files"
+                 data-csv-compare>
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <div class="grid gap-8 lg:grid-cols-2">
+                    <div class="min-w-0">
+                        <label for="compare-old-text" class="font-semibold">Old CSV text</label>
+                        <textarea id="compare-old-text"
+                                  rows="9"
+                                  spellcheck="false"
+                                  autocomplete="off"
+                                  autocapitalize="off"
+                                  wrap="off"
+                                  data-compare-old-text
+                                  data-compare-control
+                                  disabled
+                                  class="ph-no-capture fb-input mt-2 block w-full px-3 py-2 font-mono text-base sm:text-sm">sku,name,price,stock,supplier
+00412,Desk lamp,24.00,18,Norden
+412,Lamp shade,9.50,40,Norden
+A-100,Notebook,3.20,250,Papel
+A-101,"Pen, blue",1.10,900,Papel
+A-102,Stapler,7.50,35,Papel
+B-200,Tape,2.00,,Ruiz
+B-201,Scissors,5.40,60,Ruiz</textarea>
+                        <label for="compare-old-file" class="mt-5 block font-semibold">Or choose the old file, up to 20 MB</label>
+                        <input id="compare-old-file"
+                               type="file"
+                               accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+                               data-compare-old-file
+                               data-compare-control
+                               disabled
+                               class="ph-no-capture mt-2 block w-full text-sm file:mr-3 file:min-h-11 file:border file:border-solid file:border-slate-400 file:bg-white file:px-4 file:font-semibold file:text-slate-950" />
+                    </div>
+                    <div class="min-w-0">
+                        <label for="compare-new-text" class="font-semibold">New CSV text</label>
+                        <textarea id="compare-new-text"
+                                  rows="9"
+                                  spellcheck="false"
+                                  autocomplete="off"
+                                  autocapitalize="off"
+                                  wrap="off"
+                                  data-compare-new-text
+                                  data-compare-control
+                                  disabled
+                                  class="ph-no-capture fb-input mt-2 block w-full px-3 py-2 font-mono text-base sm:text-sm">sku,supplier,name,price,stock
+B-201,Ruiz,Scissors,5.40,60
+B-200,Ruiz,Tape,2.00,0
+A-103,Papel,Eraser,0.80,500
+A-102,Papel,Stapler,7.5,35
+A-101,Papel,"Pen, blue",1.25,900
+412,Norden,Lamp shade,9.50,40
+00412,Norden,Desk lamp,24.00,12</textarea>
+                        <label for="compare-new-file" class="mt-5 block font-semibold">Or choose the new file, up to 20 MB</label>
+                        <input id="compare-new-file"
+                               type="file"
+                               accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+                               data-compare-new-file
+                               data-compare-control
+                               disabled
+                               class="ph-no-capture mt-2 block w-full text-sm file:mr-3 file:min-h-11 file:border file:border-solid file:border-slate-400 file:bg-white file:px-4 file:font-semibold file:text-slate-950" />
+                    </div>
+                </div>
+                <div class="mt-6 grid gap-4 sm:grid-cols-3">
+                    <div class="min-w-0">
+                        <label for="compare-key" class="font-semibold">ID column</label>
+                        <select id="compare-key"
+                                autocomplete="off"
+                                data-compare-key
+                                data-compare-control
+                                disabled
+                                class="ph-no-capture fb-input mt-2 block min-h-11 w-full px-3 py-2 text-base sm:text-sm">
+                            <option value="">Add both files first</option>
+                        </select>
+                    </div>
+                    <div class="min-w-0">
+                        <label for="compare-second-key" class="font-semibold">Second ID column, if needed</label>
+                        <select id="compare-second-key"
+                                autocomplete="off"
+                                data-compare-second-key
+                                data-compare-control
+                                disabled
+                                class="ph-no-capture fb-input mt-2 block min-h-11 w-full px-3 py-2 text-base sm:text-sm">
+                            <option value="">None</option>
+                        </select>
+                    </div>
+                    <div class="min-w-0">
+                        <label for="compare-delimiter" class="font-semibold">Separator</label>
+                        <select id="compare-delimiter"
+                                autocomplete="off"
+                                data-compare-delimiter
+                                data-compare-control
+                                disabled
+                                class="fb-input mt-2 block min-h-11 w-full px-3 py-2 text-base sm:text-sm">
+                            <option value="">Detect</option>
+                            <option value=",">Comma</option>
+                            <option value=";">Semicolon</option>
+                            <option value="&#9;">Tab</option>
+                            <option value="|">Pipe</option>
+                        </select>
+                    </div>
+                </div>
+                <label class="mt-4 flex min-h-11 items-center gap-3">
+                    <input type="checkbox"
+                           checked
+                           autocomplete="off"
+                           data-compare-numbers
+                           data-compare-control
+                           disabled
+                           class="size-5 shrink-0" />
+                    <span>Treat numbers such as 7.50 and 7.5 as the same</span>
+                </label>
+                <div class="mt-4 flex flex-wrap gap-3">
+                    <button type="button"
+                            data-compare-run
+                            data-compare-control
+                            disabled
+                            class="fb-focus inline-flex min-h-12 items-center justify-center bg-[#1313a4] px-5 py-3 font-semibold text-white hover:bg-slate-950 dark:bg-[#ffdd3d] dark:text-[#1313a4] dark:hover:bg-white">Compare files</button>
+                    <button type="button"
+                            data-compare-clear
+                            data-compare-control
+                            disabled
+                            class="fb-focus inline-flex min-h-12 items-center justify-center border border-slate-400 px-5 py-3 font-semibold hover:bg-white dark:hover:bg-neutral-800">Clear</button>
+                </div>
+                <noscript><p class="mt-4 font-semibold">This tool needs JavaScript, because the comparison runs in your browser.</p></noscript>
+                <div class="mt-8" aria-live="polite">
+                    <div hidden
+                         data-compare-results
+                         class="ph-no-capture border-2 border-slate-950 bg-white p-5 sm:p-6 dark:border-white dark:bg-neutral-950">
+                        <h2 data-compare-headline
+                            class="break-words text-2xl font-semibold tracking-tight"></h2>
+                        <p data-compare-summary
+                           class="mt-2 break-words text-slate-600 dark:text-neutral-300"></p>
+                        <button type="button"
+                                hidden
+                                data-compare-download
+                                class="fb-focus mt-4 min-h-11 border border-slate-400 px-4 py-2 font-semibold hover:bg-[#f5f5ff] dark:hover:bg-neutral-800">Download changes as CSV</button>
+                        <div data-compare-list class="mt-5"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <div class="bg-white text-slate-950 dark:bg-neutral-950 dark:text-white">
+            <div class="docs-code-blocks prose prose-slate mx-auto max-w-3xl px-4 py-14 sm:px-6 dark:prose-invert lg:py-20">
+                <h2>How to read the result</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Result</th>
+                            <th scope="col">What it means</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Added</td>
+                            <td>The ID is only in the new file.</td>
+                        </tr>
+                        <tr>
+                            <td>Removed</td>
+                            <td>The ID is only in the old file. If many rows are missing, check that the new export is complete.</td>
+                        </tr>
+                        <tr>
+                            <td>Changed</td>
+                            <td>The ID is in both files and at least one value differs. You see the old and new value of each one.</td>
+                        </tr>
+                        <tr>
+                            <td>Not compared</td>
+                            <td>The ID is blank or used more than once in a file. The tool lists the lines and does not guess which rows belong together.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <h2>What the example shows</h2>
+                <p>The two example files are made-up exports of one product list. The new file has its rows in reverse order and its <code>supplier</code> column in another place. A line-by-line comparison would mark every line as different. Matched by <code>sku</code>, there are five real differences:</p>
+                <ul>
+                    <li><code>A-103</code> was added and <code>A-100</code> was removed.</li>
+                    <li>The price of <code>A-101</code> went from 1.10 to 1.25.</li>
+                    <li>The stock of <code>00412</code> went from 18 to 12.</li>
+                    <li>The stock of <code>B-200</code> went from blank to 0. Blank can mean that nobody counted, so it is not treated as zero.</li>
+                </ul>
+                <p>The price of <code>A-102</code> went from <code>7.50</code> to <code>7.5</code>. That is the same number, so the tool mentions it but does not count it.</p>
+                <h2>Choose the right ID column</h2>
+                <p>A good ID is filled in on every row, never repeats, and stays the same between exports: a SKU, an order number, an account ID. The tool suggests the shared column with the most different values that appear in both files. Check that choice, because names can score as high as IDs.</p>
+                <p>Sometimes one column is not enough. If each product appears once per warehouse, choose the product as the ID and the warehouse as the second ID column. This is called a <a href="{% url 'blog_post' slug='composite-primary-key-ai-agents' %}">composite key</a>.</p>
+                <p>IDs must match exactly, so <code>00412</code> and <code>412</code> are two different products. When an added ID and a removed one differ only by spaces, capital letters or leading zeros, the tool says so. That often means a spreadsheet changed the IDs: <a href="https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers">Excel removes leading zeros</a> by default.</p>
+                <h2>How the comparison works</h2>
+                <ol>
+                    <li>Each file is split into rows and values by the <a href="https://www.rfc-editor.org/rfc/rfc4180">RFC 4180</a> rules. The two files can use different separators.</li>
+                    <li>If a row has a broken quote or the wrong number of values, the comparison stops and names the line. Our <a href="{% url 'csv_validator' %}">CSV validator</a> finds more kinds of errors.</li>
+                    <li>Columns are matched by name, so their order does not matter. A column that is only in one file is named and left out.</li>
+                    <li>Values are compared as text. With the number option on, only plain numbers can be equal in two forms. <code>1,000</code> and <code>1000</code> count as different, and so do <code>007</code> and <code>7</code>.</li>
+                </ol>
+                <p>Turn the number option off if a column holds versions, because version 1.10 is not version 1.1.</p>
+                <h2>What it cannot do</h2>
+                <p>It cannot tell which file is right, or whether a missing row was deleted or lost in the export. A renamed column looks like one missing column and one new one. If the files have no shared ID, use <a href="{% url 'blog_post' slug='data-matching-ai-agents' %}">data matching</a> to pair the rows first.</p>
+                <p>Each file can be up to 20 MB. For larger files, or to run the same comparison every day, use the script in our guide to <a href="{% url 'blog_post' slug='compare-two-csv-files' %}">comparing two CSV files</a>. It writes the same list of changes.</p>
+                <h2>Use the list of changes</h2>
+                <p>The download has one line for each changed value: the ID, the kind of change, the column, the old value and the new value. Added and removed rows have only the ID. If you open the list in Excel, import the ID column as text.</p>
+                <p>Keep the old value when you update another table. If that table still has the old value, the update is safe. If it has something else, a person edited it, so check before you overwrite it.</p>
+                <p>AI agents can do this work in Rowset, which we make. It stores the list as a private table where each row has a unique ID, and an agent can read or update one row by that ID. The <a href="{% url 'docs_page' slug='quickstart' %}">quickstart</a> shows how to connect one.</p>
+                <p><a href="{% url 'account_signup' %}"
+   data-posthog-cta="signup"
+   data-posthog-cta-location="csv_compare">Start a 7-day trial</a></p>
+                <h2>Questions</h2>
+                <h3>Are my files uploaded?</h3>
+                <p>No. The page reads them with JavaScript on your device. If you allow analytics, we record that a comparison ran, whether you pasted text or chose a file, and whether it found differences. We do not record file names, column names or values.</p>
+                <h3>Can I compare two Excel files?</h3>
+                <p>Not directly. Save each sheet as CSV UTF-8 in Excel, then choose those files here.</p>
+                <h3>Why is every row added and removed?</h3>
+                <p>The IDs do not match. Check that the ID column is the right one and that both files write the ID the same way.</p>
+            </div>
+        </div>
+    </article>
+    <script defer src="{% static 'js/csv-validator.js' %}"></script>
+    <script defer src="{% static 'js/csv-compare.js' %}"></script>
+{% endblock content %}
+{% block schema %}
+    <script type="application/ld+json">{{ schema_json|safe }}</script>
+{% endblock schema %}

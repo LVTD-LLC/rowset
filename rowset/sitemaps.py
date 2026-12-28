@@ -25,6 +25,7 @@ class StaticViewSitemap(sitemaps.Sitemap):
             "pricing",
             "build_vs_buy",
             "csv_validator",
+            "csv_compare",
             "blog_posts",
         ]
 

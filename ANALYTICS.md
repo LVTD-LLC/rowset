@@ -59,6 +59,9 @@ and `outcome` (`problems`, `warnings`, or `nothing_found`), plus the shared envi
 category. It never includes file names, column names, counts, or values, and the built-in example
 does not send it.
 
+`rowset_csv_compare_used` does the same for `/tools/csv-compare`. Its `outcome` is `differences`,
+`no_differences`, or `not_compared`, and the same limits on content apply.
+
 Public dataset measurement uses the same funnel vocabulary:
 
 | Stage | Canonical signal | Meaning |
