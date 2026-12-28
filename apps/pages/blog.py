@@ -47,7 +47,7 @@ class BlogPost:
     author: str
     keywords: tuple[str, ...]
     topics: tuple[str, ...]
-    image_url: str
+    image: str
     image_alt: str
     robots: str
     reading_time_minutes: int
@@ -59,6 +59,11 @@ class BlogPost:
     @property
     def canonical_url(self) -> str:
         return build_canonical_url(self.get_absolute_url())
+
+    @property
+    def image_url(self) -> str:
+        # System checks load every post before collectstatic creates the asset manifest.
+        return _absolute_public_url(self.image)
 
     @property
     def metadata_keywords(self) -> tuple[str, ...]:
@@ -119,8 +124,7 @@ def _coerce_list(value) -> tuple[str, ...]:
     return tuple(item for item in (_coerce_string(item) for item in values) if item)
 
 
-def _absolute_public_url(value: str) -> str:
-    url = _coerce_string(value)
+def _absolute_public_url(url: str) -> str:
     if not url:
         return default_blog_image_url()
 
@@ -190,7 +194,7 @@ def load_blog_post(
         author=_coerce_string(post.get("author")) or BLOG_DEFAULT_AUTHOR,
         keywords=_coerce_list(post.get("keywords")),
         topics=_coerce_list(post.get("topics")),
-        image_url=_absolute_public_url(post.get("image")),
+        image=_coerce_string(post.get("image")),
         image_alt=_coerce_string(post.get("image_alt")),
         robots=_coerce_string(post.get("robots")) or INDEX_ROBOTS_POLICY,
         reading_time_minutes=_reading_time_minutes(content),
