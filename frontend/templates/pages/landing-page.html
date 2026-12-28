@@ -8,32 +8,33 @@
     <link rel="canonical" href="{{ canonical_url }}" />
 {% endblock meta %}
 {% block content %}
-    <section id="product" class="bg-[#1313a4] text-white">
+    <section id="product" class="bg-ink text-white">
         <p class="sr-only">Database for agent-managed work. Private structured records agents can update across sessions.</p>
         <div class="mx-auto flex max-w-7xl flex-col px-4 py-10 sm:px-6 lg:px-8">
-            <div class="py-10 sm:py-16 lg:py-24">
-                <h1 class="max-w-[20ch] font-display text-5xl font-semibold tracking-tight text-balance sm:text-7xl">
-                    The database for<br /><span class="text-[#ffdd3d]">agent-managed work.</span>
+            <div class="flex items-center justify-between gap-8 py-10 sm:py-16 lg:py-24">
+                <h1 class="max-w-[20ch] font-display text-[clamp(2rem,10vw,3rem)] leading-none font-semibold tracking-tight text-balance sm:text-7xl">
+                    The database for<br /><span class="text-folio">agent-managed work.</span>
                 </h1>
+                <img src="{% static 'vendors/images/folio.svg' %}" width="252" height="222" alt="" class="hidden w-1/5 xl:block" />
             </div>
             <div class="grid gap-6 border-t border-white/30 pt-6 lg:grid-cols-[3fr_2fr] lg:items-end">
-                <p class="max-w-[44ch] text-2xl text-pretty text-blue-100 sm:text-xl">Give AI agents one private place to read and update tasks, contacts, research, and feedback across sessions. Rowset is open source and self-hostable.</p>
+                <p class="max-w-[44ch] text-2xl text-pretty text-stone-200 sm:text-xl">Give AI agents one private place to read and update tasks, contacts, research, and feedback across sessions. Rowset is open source and self-hostable.</p>
                 <div class="flex flex-col gap-3 sm:flex-row lg:justify-end">
-                    <a href="{% url 'account_signup' %}" data-posthog-cta="signup" data-posthog-cta-location="landing_hero" class="inline-flex min-h-12 items-center justify-center bg-[#ffdd3d] px-4 py-3 font-semibold text-[#1313a4] hover:bg-white">Connect an agent →</a>
+                    <a href="{% url 'account_signup' %}" data-posthog-cta="signup" data-posthog-cta-location="landing_hero" class="inline-flex min-h-12 items-center justify-center bg-folio px-4 py-3 font-semibold text-ink hover:bg-white">Connect an agent →</a>
                     <a href="{% url 'use_case_page' slug='agent-task-board' %}" class="fb-focus inline-flex min-h-12 items-center justify-center border border-white/40 px-4 py-3 font-semibold hover:bg-white/10">See an agent task board</a>
                 </div>
             </div>
         </div>
     </section>
-    <section id="use-cases" class="bg-[#ffdd3d] text-[#1313a4]" aria-labelledby="use-cases-heading">
+    <section id="use-cases" class="bg-paper text-ink" aria-labelledby="use-cases-heading">
         <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <div class="grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-end">
                 <h2 id="use-cases-heading" class="max-w-[18ch] font-display text-5xl font-semibold tracking-tight text-balance sm:text-6xl">Start with work your agent already does.</h2>
                 <p class="max-w-[42ch] text-xl text-pretty">You ask for the outcome. Your agent writes structured rows. Rowset keeps them ready for the next run.</p>
             </div>
-            <div class="mt-12 grid border-y-2 border-[#1313a4] lg:grid-cols-3">
+            <div class="mt-12 grid border-y-2 border-ink lg:grid-cols-3">
                 <article class="py-8 lg:pr-8">
-                    <h3 class="text-2xl font-semibold tracking-tight"><a href="{% url 'use_case_page' slug='agent-task-board' %}" class="underline decoration-2 underline-offset-4 hover:text-white">Agent task board</a></h3>
+                    <h3 class="text-2xl font-semibold tracking-tight"><a href="{% url 'use_case_page' slug='agent-task-board' %}" class="underline decoration-2 underline-offset-4 hover:text-clay">Agent task board</a></h3>
                     <div class="mt-4" aria-label="Can replace Linear, Asana, and ClickUp">
                         <p class="text-xs font-semibold uppercase tracking-wide">Can replace</p>
                         <ul class="mt-2 flex flex-wrap gap-4" role="list">
@@ -42,13 +43,13 @@
                             <li class="flex items-center gap-2 text-sm font-semibold"><img src="{% static 'vendors/images/landing/competitor-icons/clickup.svg' %}" alt="" width="20" height="20" class="size-5" />ClickUp</li>
                         </ul>
                     </div>
-                    <dl class="mt-5 divide-y divide-[#1313a4]/25">
+                    <dl class="mt-5 divide-y divide-ink/25">
                         <div class="py-4 first:pt-0"><dt class="text-sm font-semibold">You ask</dt><dd class="mt-2 text-base text-pretty">“Keep this project moving and tell me what is blocked.”</dd></div>
                         <div class="py-4"><dt class="text-sm font-semibold">Agent writes</dt><dd class="mt-2 text-base text-pretty">Tasks with owners, status, priority, and next steps.</dd></div>
                         <div class="py-4 last:pb-0"><dt class="text-sm font-semibold">Later</dt><dd class="mt-2 text-base text-pretty">The next agent run resumes open work and updates the same task rows.</dd></div>
                     </dl>
                 </article>
-                <article class="border-t-2 border-[#1313a4] py-8 lg:border-l-2 lg:border-t-0 lg:px-8">
+                <article class="border-t-2 border-ink py-8 lg:border-l-2 lg:border-t-0 lg:px-8">
                     <h3 class="text-2xl font-semibold tracking-tight">Feedback and bug tracker</h3>
                     <div class="mt-4" aria-label="Can replace Zendesk, Intercom, and Jira">
                         <p class="text-xs font-semibold uppercase tracking-wide">Can replace</p>
@@ -58,14 +59,14 @@
                             <li class="flex items-center gap-2 text-sm font-semibold"><img src="{% static 'vendors/images/landing/competitor-icons/jira.svg' %}" alt="" width="20" height="20" class="size-5" />Jira</li>
                         </ul>
                     </div>
-                    <dl class="mt-5 divide-y divide-[#1313a4]/25">
+                    <dl class="mt-5 divide-y divide-ink/25">
                         <div class="py-4 first:pt-0"><dt class="text-sm font-semibold">You ask</dt><dd class="mt-2 text-base text-pretty">“Collect feedback and bugs, then show me what needs attention.”</dd></div>
                         <div class="py-4"><dt class="text-sm font-semibold">Agent writes</dt><dd class="mt-2 text-base text-pretty">Reports with source, category, severity, status, and next step.</dd></div>
                         <div class="py-4 last:pb-0"><dt class="text-sm font-semibold">Later</dt><dd class="mt-2 text-base text-pretty">New reports join the same queue, while resolved items stay searchable.</dd></div>
                     </dl>
                 </article>
-                <article class="border-t-2 border-[#1313a4] py-8 lg:border-l-2 lg:border-t-0 lg:pl-8">
-                    <h3 class="text-2xl font-semibold tracking-tight"><a href="{% url 'use_case_page' slug='personal-crm' %}" class="underline decoration-2 underline-offset-4 hover:text-white">CRM</a></h3>
+                <article class="border-t-2 border-ink py-8 lg:border-l-2 lg:border-t-0 lg:pl-8">
+                    <h3 class="text-2xl font-semibold tracking-tight"><a href="{% url 'use_case_page' slug='personal-crm' %}" class="underline decoration-2 underline-offset-4 hover:text-clay">CRM</a></h3>
                     <div class="mt-4" aria-label="Can replace HubSpot, Zoho, and SAP">
                         <p class="text-xs font-semibold uppercase tracking-wide">Can replace</p>
                         <ul class="mt-2 flex flex-wrap gap-4" role="list">
@@ -74,14 +75,14 @@
                             <li class="flex items-center gap-2 text-sm font-semibold"><img src="{% static 'vendors/images/landing/competitor-icons/sap.svg' %}" alt="" width="20" height="20" class="size-5" />SAP</li>
                         </ul>
                     </div>
-                    <dl class="mt-5 divide-y divide-[#1313a4]/25">
+                    <dl class="mt-5 divide-y divide-ink/25">
                         <div class="py-4 first:pt-0"><dt class="text-sm font-semibold">You ask</dt><dd class="mt-2 text-base text-pretty">“Show me who needs a follow-up and why.”</dd></div>
                         <div class="py-4"><dt class="text-sm font-semibold">Agent writes</dt><dd class="mt-2 text-base text-pretty">Contacts, companies, relationship stage, last interaction, and next step.</dd></div>
                         <div class="py-4 last:pb-0"><dt class="text-sm font-semibold">Later</dt><dd class="mt-2 text-base text-pretty">Future runs update the same contact history and follow-up queue.</dd></div>
                     </dl>
                 </article>
             </div>
-            <a href="{% url 'use_cases' %}" class="mt-8 inline-flex min-h-12 items-center font-semibold underline decoration-2 underline-offset-4 hover:text-white">See all workflow guides →</a>
+            <a href="{% url 'use_cases' %}" class="mt-8 inline-flex min-h-12 items-center font-semibold underline decoration-2 underline-offset-4 hover:text-clay">See all workflow guides →</a>
         </div>
     </section>
     <section class="border-b border-slate-950/10 bg-white text-slate-950 dark:border-white/15 dark:bg-neutral-950 dark:text-white" aria-labelledby="social-proof-heading">
@@ -99,7 +100,7 @@
             </div>
         </div>
     </section>
-    <section id="open-source" class="bg-[#ffdd3d] text-[#1313a4]">
+    <section id="open-source" class="bg-paper text-ink">
         <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[3fr_2fr] lg:items-end lg:px-8 lg:py-24">
             <div>
                 <h2 class="max-w-[18ch] font-display text-5xl font-semibold tracking-tight text-balance sm:text-7xl">Open source. Self-hostable.</h2>
@@ -107,30 +108,30 @@
             <div>
                 <p class="max-w-[40ch] text-xl text-pretty">Run Rowset in our cloud or on your own infrastructure. Inspect the code, shape the roadmap, and keep deployment under your control.</p>
                 <div class="mt-8 flex flex-wrap gap-x-6 gap-y-3 font-semibold">
-                    <a href="https://github.com/LVTD-LLC/rowset" class="underline decoration-2 underline-offset-4 hover:text-white">Browse the source</a>
-                    <a href="https://github.com/LVTD-LLC/rowset#deployment" class="underline decoration-2 underline-offset-4 hover:text-white">Self-hosting guide</a>
-                    <a href="{% url 'build_vs_buy' %}" class="underline decoration-2 underline-offset-4 hover:text-white">Compare build, self-host, and hosted</a>
+                    <a href="https://github.com/LVTD-LLC/rowset" class="underline decoration-2 underline-offset-4 hover:text-clay">Browse the source</a>
+                    <a href="https://github.com/LVTD-LLC/rowset#deployment" class="underline decoration-2 underline-offset-4 hover:text-clay">Self-hosting guide</a>
+                    <a href="{% url 'build_vs_buy' %}" class="underline decoration-2 underline-offset-4 hover:text-clay">Compare build, self-host, and hosted</a>
                 </div>
             </div>
         </div>
     </section>
-    <section id="durable-agent-state" class="border-b border-slate-950/10 bg-[#f5f5ff] text-slate-950 dark:border-white/15 dark:bg-neutral-950 dark:text-white" aria-labelledby="durable-agent-state-heading">
+    <section id="durable-agent-state" class="border-b border-slate-950/10 bg-stone-50 text-slate-950 dark:border-white/15 dark:bg-neutral-950 dark:text-white" aria-labelledby="durable-agent-state-heading">
         <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <div class="grid gap-6 lg:grid-cols-[3fr_2fr] lg:items-end">
                 <h2 id="durable-agent-state-heading" class="max-w-[18ch] text-5xl font-semibold tracking-tight text-balance sm:text-6xl">One request becomes state the next run can use.</h2>
                 <p class="max-w-[42ch] text-xl text-pretty text-slate-600 dark:text-neutral-300">Follow one task from a chat request to an indexed row, a later agent handoff, and your review.</p>
             </div>
-            <aside class="mt-8 grid gap-4 border-l-4 border-[#1313a4] pl-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end dark:border-[#ffdd3d]">
+            <aside class="mt-8 grid gap-4 border-l-4 border-ink pl-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end dark:border-folio">
                 <p class="max-w-[68ch] text-lg text-pretty"><strong>Memory helps an agent recall useful context.</strong> Rowset holds the current record under a stable key, so a trusted agent with write access can inspect and update the same answer across runs.</p>
-                <a href="{% url 'blog_post' slug='ai-agent-memory-vs-state' %}" class="font-semibold underline decoration-2 underline-offset-4 hover:text-[#1313a4] dark:hover:text-[#ffdd3d]">See when to use memory or structured state →</a>
+                <a href="{% url 'blog_post' slug='ai-agent-memory-vs-state' %}" class="font-semibold underline decoration-2 underline-offset-4 hover:text-ink dark:hover:text-folio">See when to use memory or structured state →</a>
             </aside>
             <ol role="list" class="mt-10 grid gap-px border-2 border-slate-950 bg-slate-950/20 md:grid-cols-2 xl:grid-cols-4 dark:border-white dark:bg-white/20">
-                <li class="bg-[#f5f5ff] p-6 dark:bg-neutral-950">
-                    <h3 class="flex items-center gap-3 text-2xl font-semibold tracking-tight"><span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#1313a4] text-sm text-white dark:bg-[#ffdd3d] dark:text-[#1313a4]">1</span>You ask</h3>
+                <li class="bg-stone-50 p-6 dark:bg-neutral-950">
+                    <h3 class="flex items-center gap-3 text-2xl font-semibold tracking-tight"><span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-sm text-white dark:bg-folio dark:text-ink">1</span>You ask</h3>
                     <p class="mt-6 text-lg text-pretty">“Keep RFO-042 moving. Leave the next step where another agent can find it.”</p>
                 </li>
                 <li class="bg-white p-6 dark:bg-neutral-900">
-                    <h3 class="flex items-center gap-3 text-2xl font-semibold tracking-tight"><span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#1313a4] text-sm text-white dark:bg-[#ffdd3d] dark:text-[#1313a4]">2</span>Agent A writes</h3>
+                    <h3 class="flex items-center gap-3 text-2xl font-semibold tracking-tight"><span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-sm text-white dark:bg-folio dark:text-ink">2</span>Agent A writes</h3>
                     <p class="mt-6 text-pretty text-slate-600 dark:text-neutral-300">Agent A creates one row in <strong class="text-slate-950 dark:text-white">agent_tasks</strong>, indexed by <strong class="text-slate-950 dark:text-white">task_id</strong>.</p>
                     <dl class="mt-5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-t border-slate-950/15 pt-4 text-sm dark:border-white/20">
                         <dt class="font-mono text-slate-500 dark:text-neutral-400">task_id</dt><dd class="font-semibold">RFO-042</dd>
@@ -139,18 +140,18 @@
                         <dt class="font-mono text-slate-500 dark:text-neutral-400">updated_by</dt><dd>Agent A</dd>
                     </dl>
                 </li>
-                <li class="bg-[#f5f5ff] p-6 dark:bg-neutral-950">
-                    <h3 class="flex items-center gap-3 text-2xl font-semibold tracking-tight"><span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#1313a4] text-sm text-white dark:bg-[#ffdd3d] dark:text-[#1313a4]">3</span>A later run reads</h3>
+                <li class="bg-stone-50 p-6 dark:bg-neutral-950">
+                    <h3 class="flex items-center gap-3 text-2xl font-semibold tracking-tight"><span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-sm text-white dark:bg-folio dark:text-ink">3</span>A later run reads</h3>
                     <p class="mt-6 text-pretty text-slate-600 dark:text-neutral-300">Agent B retrieves the <strong class="text-slate-950 dark:text-white">same indexed row</strong> for <strong class="text-slate-950 dark:text-white">RFO-042</strong> and continues from “Review mobile copy” instead of rebuilding the plan.</p>
                     <p class="mt-4 text-pretty text-slate-600 dark:text-neutral-300">Agent B updates that same row by <strong class="text-slate-950 dark:text-white">task_id</strong> when the work is ready for review.</p>
                 </li>
                 <li class="bg-white p-6 dark:bg-neutral-900">
-                    <h3 class="flex items-center gap-3 text-2xl font-semibold tracking-tight"><span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#1313a4] text-sm text-white dark:bg-[#ffdd3d] dark:text-[#1313a4]">4</span>You review</h3>
+                    <h3 class="flex items-center gap-3 text-2xl font-semibold tracking-tight"><span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink text-sm text-white dark:bg-folio dark:text-ink">4</span>You review</h3>
                     <p class="mt-6 text-pretty text-slate-600 dark:text-neutral-300">In Rowset, you inspect the current row: <strong class="text-slate-950 dark:text-white">task_id RFO-042</strong>, <strong class="text-slate-950 dark:text-white">status Review</strong>, and <strong class="text-slate-950 dark:text-white">updated_by Agent B</strong>.</p>
                     <p class="mt-4 text-pretty text-slate-600 dark:text-neutral-300">The record remains private and ready for the next run.</p>
                 </li>
             </ol>
-            <a href="{% url 'use_case_page' slug='agent-task-board' %}" class="mt-8 inline-flex min-h-12 items-center font-semibold underline decoration-2 underline-offset-4 hover:text-[#1313a4] dark:hover:text-[#ffdd3d]">Build an agent task board →</a>
+            <a href="{% url 'use_case_page' slug='agent-task-board' %}" class="mt-8 inline-flex min-h-12 items-center font-semibold underline decoration-2 underline-offset-4 hover:text-ink dark:hover:text-folio">Build an agent task board →</a>
         </div>
     </section>
     <section class="bg-white text-slate-950 dark:bg-neutral-950 dark:text-white">
@@ -158,28 +159,28 @@
             <div class="grid gap-12 lg:grid-cols-2 lg:items-start">
                 <div><h2 class="max-w-[18ch] text-5xl font-semibold tracking-tight text-balance sm:text-6xl">A private database for agent-managed work.</h2><p class="mt-6 max-w-[48ch] text-xl text-pretty text-slate-600 dark:text-neutral-300">Rowset stores structured rows with stable indexes, schema, instructions, and search. Agents access them through MCP, REST, or CLI—without direct credentials to your production database.</p></div>
                 <dl class="grid gap-px bg-slate-950/10 dark:bg-white/15 sm:grid-cols-2">
-                    <div class="bg-white p-6 dark:bg-neutral-950"><dt class="font-mono text-sm font-semibold text-[#1313a4] dark:text-[#ffdd3d]">STORE</dt><dd class="mt-3 text-xl font-semibold">Typed, indexed rows</dd><dd class="mt-2 text-base text-pretty text-slate-600 dark:text-neutral-300 sm:text-sm">Stable business keys, generated IDs, descriptions, links, and flexible column types.</dd></div>
-                    <div class="bg-white p-6 dark:bg-neutral-950"><dt class="font-mono text-sm font-semibold text-[#1313a4] dark:text-[#ffdd3d]">FIND</dt><dd class="mt-3 text-xl font-semibold">Exact and semantic search</dd><dd class="mt-2 text-base text-pretty text-slate-600 dark:text-neutral-300 sm:text-sm">Retrieve a known row or search by meaning with vector embeddings.</dd></div>
-                    <div class="bg-white p-6 dark:bg-neutral-950"><dt class="font-mono text-sm font-semibold text-[#1313a4] dark:text-[#ffdd3d]">CONNECT</dt><dd class="mt-3 text-xl font-semibold"><a href="{% url 'docs_page' slug='connect-mcp' %}" class="hover:text-[#1313a4] dark:hover:text-[#ffdd3d]">MCP</a>, <a href="{% url 'docs_page' slug='dataset-api' %}" class="hover:text-[#1313a4] dark:hover:text-[#ffdd3d]">REST</a>, and CLI</dd><dd class="mt-2 text-base text-pretty text-slate-600 dark:text-neutral-300 sm:text-sm">Use hosted tools from an agent or predictable endpoints from code.</dd></div>
-                    <div class="bg-white p-6 dark:bg-neutral-950"><dt class="font-mono text-sm font-semibold text-[#1313a4] dark:text-[#ffdd3d]">MOVE</dt><dd class="mt-3 text-xl font-semibold">Five export formats</dd><dd class="mt-2 text-base text-pretty text-slate-600 dark:text-neutral-300 sm:text-sm">Take snapshots as CSV, JSONL, XLSX, SQLite, or Parquet.</dd></div>
+                    <div class="bg-white p-6 dark:bg-neutral-950"><dt class="font-mono text-sm font-semibold text-ink dark:text-folio">STORE</dt><dd class="mt-3 text-xl font-semibold">Typed, indexed rows</dd><dd class="mt-2 text-base text-pretty text-slate-600 dark:text-neutral-300 sm:text-sm">Stable business keys, generated IDs, descriptions, links, and flexible column types.</dd></div>
+                    <div class="bg-white p-6 dark:bg-neutral-950"><dt class="font-mono text-sm font-semibold text-ink dark:text-folio">FIND</dt><dd class="mt-3 text-xl font-semibold">Exact and semantic search</dd><dd class="mt-2 text-base text-pretty text-slate-600 dark:text-neutral-300 sm:text-sm">Retrieve a known row or search by meaning with vector embeddings.</dd></div>
+                    <div class="bg-white p-6 dark:bg-neutral-950"><dt class="font-mono text-sm font-semibold text-ink dark:text-folio">CONNECT</dt><dd class="mt-3 text-xl font-semibold"><a href="{% url 'docs_page' slug='connect-mcp' %}" class="hover:text-ink dark:hover:text-folio">MCP</a>, <a href="{% url 'docs_page' slug='dataset-api' %}" class="hover:text-ink dark:hover:text-folio">REST</a>, and CLI</dd><dd class="mt-2 text-base text-pretty text-slate-600 dark:text-neutral-300 sm:text-sm">Use hosted tools from an agent or predictable endpoints from code.</dd></div>
+                    <div class="bg-white p-6 dark:bg-neutral-950"><dt class="font-mono text-sm font-semibold text-ink dark:text-folio">MOVE</dt><dd class="mt-3 text-xl font-semibold">Five export formats</dd><dd class="mt-2 text-base text-pretty text-slate-600 dark:text-neutral-300 sm:text-sm">Take snapshots as CSV, JSONL, XLSX, SQLite, or Parquet.</dd></div>
                 </dl>
             </div>
         </div>
     </section>
-    <section class="border-y border-slate-950/10 bg-[#f5f5ff] text-slate-950 dark:border-white/15 dark:bg-neutral-950 dark:text-white">
+    <section class="border-y border-slate-950/10 bg-stone-50 text-slate-950 dark:border-white/15 dark:bg-neutral-950 dark:text-white">
         <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <h2 class="max-w-[24ch] text-5xl font-semibold tracking-tight text-balance sm:text-6xl">Connect once. Then ask your agent to build.</h2>
             <ol role="list" class="mt-12 grid border-y-2 border-slate-950 lg:grid-cols-3 dark:border-white">
-                <li class="py-6 lg:pr-8"><p class="font-mono text-sm text-[#1313a4] dark:text-[#ffdd3d]">01 / CONNECT</p><h3 class="mt-4 text-2xl font-semibold tracking-tight"><a href="{% url 'docs_page' slug='configure-agent-access' %}" class="hover:text-[#1313a4] dark:hover:text-[#ffdd3d]">Copy the setup prompt</a></h3><p class="mt-3 text-base text-pretty text-slate-600 dark:text-neutral-300 sm:text-sm">Give a trusted agent the Rowset setup prompt. It configures the best supported interface and verifies access with a bearer API key.</p></li>
-                <li class="border-t border-slate-950/20 py-6 lg:border-l lg:border-t-0 lg:px-8 dark:border-white/20"><p class="font-mono text-sm text-[#1313a4] dark:text-[#ffdd3d]">02 / RECOMMEND</p><h3 class="mt-4 text-2xl font-semibold tracking-tight">Start with useful structure</h3><p class="mt-3 text-base text-pretty text-slate-600 dark:text-neutral-300 sm:text-sm">Using already-authorized context, the agent recommends one project with one to three concrete datasets, then asks, “Would you like me to create that now?” If context is insufficient, it asks, “What are you working on right now?”</p></li>
-                <li class="border-t border-slate-950/20 py-6 lg:border-l lg:border-t-0 lg:pl-8 dark:border-white/20"><p class="font-mono text-sm text-[#1313a4] dark:text-[#ffdd3d]">03 / DELEGATE</p><h3 class="mt-4 text-2xl font-semibold tracking-tight">Let it manage the rows</h3><p class="mt-3 text-base text-pretty text-slate-600 dark:text-neutral-300 sm:text-sm">The agent does not create the recommended project or datasets until you say yes. After you say yes, it creates or reuses the private resources, then reads, writes, searches, exports, and shares through authenticated tools. On a negative answer, create nothing.</p></li>
+                <li class="py-6 lg:pr-8"><p class="font-mono text-sm text-ink dark:text-folio">01 / CONNECT</p><h3 class="mt-4 text-2xl font-semibold tracking-tight"><a href="{% url 'docs_page' slug='configure-agent-access' %}" class="hover:text-ink dark:hover:text-folio">Copy the setup prompt</a></h3><p class="mt-3 text-base text-pretty text-slate-600 dark:text-neutral-300 sm:text-sm">Give a trusted agent the Rowset setup prompt. It configures the best supported interface and verifies access with a bearer API key.</p></li>
+                <li class="border-t border-slate-950/20 py-6 lg:border-l lg:border-t-0 lg:px-8 dark:border-white/20"><p class="font-mono text-sm text-ink dark:text-folio">02 / RECOMMEND</p><h3 class="mt-4 text-2xl font-semibold tracking-tight">Start with useful structure</h3><p class="mt-3 text-base text-pretty text-slate-600 dark:text-neutral-300 sm:text-sm">Using already-authorized context, the agent recommends one project with one to three concrete datasets, then asks, “Would you like me to create that now?” If context is insufficient, it asks, “What are you working on right now?”</p></li>
+                <li class="border-t border-slate-950/20 py-6 lg:border-l lg:border-t-0 lg:pl-8 dark:border-white/20"><p class="font-mono text-sm text-ink dark:text-folio">03 / DELEGATE</p><h3 class="mt-4 text-2xl font-semibold tracking-tight">Let it manage the rows</h3><p class="mt-3 text-base text-pretty text-slate-600 dark:text-neutral-300 sm:text-sm">The agent does not create the recommended project or datasets until you say yes. After you say yes, it creates or reuses the private resources, then reads, writes, searches, exports, and shares through authenticated tools. On a negative answer, create nothing.</p></li>
             </ol>
         </div>
     </section>
-    <section class="bg-[#1313a4] text-white">
+    <section class="bg-ink text-white">
         <div class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[3fr_2fr] lg:items-end lg:px-8 lg:py-24">
             <div><h2 class="max-w-[18ch] font-display text-5xl font-semibold tracking-tight text-balance sm:text-7xl">Give your work one place to stay current.</h2></div>
-            <div><p class="max-w-[40ch] text-xl text-pretty text-blue-100">Start with full product access for 7 days. Keep control with bearer-key authentication, explicit sharing, and exports whenever you want them.</p><a href="{% url 'account_signup' %}" data-posthog-cta="signup" data-posthog-cta-location="landing_bottom" class="mt-8 inline-flex min-h-12 items-center justify-center bg-[#ffdd3d] px-4 py-3 font-semibold text-[#1313a4] hover:bg-white">Start your 7-day trial →</a></div>
+            <div><p class="max-w-[40ch] text-xl text-pretty text-stone-200">Start with full product access for 7 days. Keep control with bearer-key authentication, explicit sharing, and exports whenever you want them.</p><a href="{% url 'account_signup' %}" data-posthog-cta="signup" data-posthog-cta-location="landing_bottom" class="mt-8 inline-flex min-h-12 items-center justify-center bg-folio px-4 py-3 font-semibold text-ink hover:bg-white">Start your 7-day trial →</a></div>
         </div>
     </section>
 {% endblock content %}

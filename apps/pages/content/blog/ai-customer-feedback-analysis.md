@@ -14,8 +14,6 @@ topics:
   - agent workflows
   - feedback triage
 canonical_url: https://rowset.lvtd.dev/blog/ai-customer-feedback-analysis
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

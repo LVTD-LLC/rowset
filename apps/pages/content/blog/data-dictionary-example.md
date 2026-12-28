@@ -14,8 +14,6 @@ topics:
   - data quality
   - agent workflows
 canonical_url: https://rowset.app/blog/data-dictionary-example
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

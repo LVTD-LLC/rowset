@@ -13,8 +13,6 @@ topics:
   - datasets
   - MCP
 canonical_url: https://rowset.lvtd.dev/blog/agent-managed-datasets
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

@@ -1,9 +1,7 @@
-{% load static %}
 <div class="flex h-full min-h-0 flex-col" data-app-shell="sidebar">
   <div class="flex h-16 shrink-0 items-center gap-3 border-b border-slate-950/10 px-4 dark:border-white/10">
     <a href="{% url 'home' %}" aria-label="Homepage" class="fb-focus flex min-w-0 items-center gap-2 rounded-md">
-      <img class="h-7 w-auto shrink-0" src="{% static 'vendors/images/logo.png' %}" alt="Rowset Logo">
-      <span {% if not mobile_sidebar %}data-sidebar-expanded-only {% endif %}class="truncate font-semibold tracking-tight text-slate-950 dark:text-slate-100" x-show="{% if mobile_sidebar %}true{% else %}!sidebarCollapsed{% endif %}">Rowset</span>
+      {% include "components/app_logo.html" with sidebar=True %}
     </a>
     {% if mobile_sidebar %}
       <button type="button" class="fb-focus ml-auto inline-flex size-11 items-center justify-center rounded-md text-slate-500 hover:bg-slate-950/5 hover:text-slate-950 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white" aria-label="Close navigation" @click="sidebarOpen = false">

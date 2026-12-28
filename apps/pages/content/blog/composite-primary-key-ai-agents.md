@@ -15,8 +15,6 @@ topics:
   - row identity
   - agent workflows
 canonical_url: https://rowset.app/blog/composite-primary-key-ai-agents
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

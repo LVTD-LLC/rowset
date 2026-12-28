@@ -14,8 +14,6 @@ topics:
   - data quality
   - dataset operations
 canonical_url: https://rowset.lvtd.dev/blog/ai-data-cleaning-agent
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

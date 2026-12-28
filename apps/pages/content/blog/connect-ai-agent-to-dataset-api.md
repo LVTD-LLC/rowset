@@ -14,8 +14,6 @@ topics:
   - agent workflows
   - REST API
 canonical_url: https://rowset.app/blog/connect-ai-agent-to-dataset-api
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

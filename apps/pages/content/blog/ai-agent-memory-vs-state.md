@@ -14,8 +14,6 @@ topics:
   - datasets
   - agent workflows
 canonical_url: https://rowset.lvtd.dev/blog/ai-agent-memory-vs-state
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

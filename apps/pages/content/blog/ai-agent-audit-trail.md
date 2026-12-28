@@ -16,8 +16,6 @@ topics:
   - audit trails
   - agent observability
 canonical_url: https://rowset.lvtd.dev/blog/ai-agent-audit-trail
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

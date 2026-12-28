@@ -14,8 +14,6 @@ topics:
   - dataset operations
   - agent workflows
 canonical_url: https://rowset.app/blog/compare-two-csv-files
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

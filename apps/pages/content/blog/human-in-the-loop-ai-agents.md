@@ -14,8 +14,6 @@ topics:
   - agent workflows
   - approval systems
 canonical_url: https://rowset.lvtd.dev/blog/human-in-the-loop-ai-agents
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

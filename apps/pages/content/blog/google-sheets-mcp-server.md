@@ -14,8 +14,6 @@ topics:
   - Google Sheets
   - agent access
 canonical_url: https://rowset.app/blog/google-sheets-mcp-server
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

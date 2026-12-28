@@ -202,6 +202,20 @@ def test_authenticated_blog_page_on_hosted_origin_remains_indexable(
     assert "X-Robots-Tag" not in response.headers
 
 
+def test_blog_post_defaults_to_wide_card_and_square_publisher_logo(client, blog_posts_dir):
+    write_post(
+        blog_posts_dir,
+        "example",
+        {"title": "Example", "description": "Example post", "published_at": "2026-01-01"},
+        "Content",
+    )
+    html = client.get(reverse("blog_post", kwargs={"slug": "example"})).content.decode()
+    images = "https://rowset.example/static/vendors/images"
+    assert html.count(f'property="og:image" content="{images}/rowset-social-card.png"') == 1
+    assert 'property="og:image:width" content="1200"' in html
+    assert f"{images}/logo.png" in html
+
+
 def test_blog_post_renders_markdown_and_frontmatter_metadata(client, blog_posts_dir):
     write_post(
         blog_posts_dir,

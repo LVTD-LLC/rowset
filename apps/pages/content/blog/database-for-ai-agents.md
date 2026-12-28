@@ -14,8 +14,6 @@ topics:
   - databases
   - agent state
 canonical_url: https://rowset.lvtd.dev/blog/database-for-ai-agents
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

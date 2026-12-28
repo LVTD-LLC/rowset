@@ -1,3 +1,4 @@
+{% load static %}
 {% url 'landing' as landing_url %}
 {% url 'pricing' as pricing_url %}
 {% url 'account_signup' as account_signup_url %}
@@ -14,20 +15,20 @@
 {% url 'changelog' as changelog_url %}
 {% url 'privacy_policy' as privacy_policy_url %}
 {% url 'terms_of_service' as terms_of_service_url %}
-<footer class="border-t border-white/20 bg-[#1313a4] text-white">
+<footer class="border-t border-white/20 bg-ink text-white">
     <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div class="grid gap-12 lg:grid-cols-[2fr_3fr]">
             <div>
-                <a href="{{ landing_url|default:'/' }}" class="fb-focus inline-flex items-center gap-2" aria-label="Rowset home"><span class="grid size-7 place-items-center bg-[#ffdd3d] font-mono text-sm font-semibold text-[#1313a4]">R</span><span class="font-display text-lg font-semibold">Rowset</span></a>
-                <p class="mt-5 max-w-[35ch] text-base text-pretty text-blue-100 sm:text-sm">The open-source, self-hostable backend for AI agent workflows. Private access to structured data through MCP, REST, and CLI.</p>
+                <a href="{{ landing_url|default:'/' }}" class="fb-focus inline-flex items-center gap-2" aria-label="Rowset home"><img src="{% static 'vendors/images/rowset-dark.svg' %}" width="143" height="28" alt="Rowset Logo" /></a>
+                <p class="mt-5 max-w-[35ch] text-base text-pretty text-stone-200 sm:text-sm">The open-source, self-hostable backend for AI agent workflows. Private access to structured data through MCP, REST, and CLI.</p>
             </div>
             <nav class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4" aria-label="Footer navigation">
-                <div><h2 class="text-sm font-semibold text-[#ffdd3d]">Build</h2><ul role="list" class="mt-4 grid gap-3 text-base text-blue-100 sm:text-sm"><li><a href="{{ use_cases_url }}" class="hover:text-white">Use cases</a></li><li><a href="{{ pricing_url }}" class="hover:text-white">Pricing</a></li><li><a href="{{ account_signup_url }}" class="hover:text-white">Start trial</a></li></ul></div>
-                <div><h2 class="text-sm font-semibold text-[#ffdd3d]">Learn</h2><ul role="list" class="mt-4 grid gap-3 text-base text-blue-100 sm:text-sm"><li><a href="{{ docs_home_url }}" class="hover:text-white">Documentation</a></li><li><a href="{{ blog_posts_url }}" class="hover:text-white">Blog</a></li><li><a href="{{ changelog_url }}" class="hover:text-white">Changelog</a></li><li><a href="{{ quickstart_url|default:docs_home_url }}" class="hover:text-white">Quickstart</a></li><li><a href="{{ csv_validator_url }}" class="hover:text-white">CSV validator</a></li><li><a href="{{ csv_compare_url }}" class="hover:text-white">CSV compare</a></li></ul></div>
-                <div><h2 class="text-sm font-semibold text-[#ffdd3d]">Compare</h2><ul role="list" class="mt-4 grid gap-3 text-base text-blue-100 sm:text-sm"><li><a href="{{ build_vs_buy_url }}" class="hover:text-white">Build vs buy</a></li><li><a href="{{ airtable_comparison_url }}" class="hover:text-white">Rowset vs Airtable</a></li><li><a href="{{ google_sheets_comparison_url }}" class="hover:text-white">Rowset vs Google Sheets</a></li></ul></div>
-                <div><h2 class="text-sm font-semibold text-[#ffdd3d]">Open source</h2><ul role="list" class="mt-4 grid gap-3 text-base text-blue-100 sm:text-sm"><li><a href="https://github.com/LVTD-LLC/rowset" class="hover:text-white">GitHub</a></li><li><a href="https://github.com/LVTD-LLC/rowset#deployment" class="hover:text-white">Self-hosting</a></li><li><a href="{{ uses_url }}" class="hover:text-white">Uses</a></li><li><a href="{{ privacy_policy_url }}" class="hover:text-white">Privacy</a></li><li><a href="{{ terms_of_service_url }}" class="hover:text-white">Terms</a></li></ul></div>
+                <div><h2 class="text-sm font-semibold text-folio">Build</h2><ul role="list" class="mt-4 grid gap-3 text-base text-stone-200 sm:text-sm"><li><a href="{{ use_cases_url }}" class="hover:text-white">Use cases</a></li><li><a href="{{ pricing_url }}" class="hover:text-white">Pricing</a></li><li><a href="{{ account_signup_url }}" class="hover:text-white">Start trial</a></li></ul></div>
+                <div><h2 class="text-sm font-semibold text-folio">Learn</h2><ul role="list" class="mt-4 grid gap-3 text-base text-stone-200 sm:text-sm"><li><a href="{{ docs_home_url }}" class="hover:text-white">Documentation</a></li><li><a href="{{ blog_posts_url }}" class="hover:text-white">Blog</a></li><li><a href="{{ changelog_url }}" class="hover:text-white">Changelog</a></li><li><a href="{{ quickstart_url|default:docs_home_url }}" class="hover:text-white">Quickstart</a></li><li><a href="{{ csv_validator_url }}" class="hover:text-white">CSV validator</a></li><li><a href="{{ csv_compare_url }}" class="hover:text-white">CSV compare</a></li></ul></div>
+                <div><h2 class="text-sm font-semibold text-folio">Compare</h2><ul role="list" class="mt-4 grid gap-3 text-base text-stone-200 sm:text-sm"><li><a href="{{ build_vs_buy_url }}" class="hover:text-white">Build vs buy</a></li><li><a href="{{ airtable_comparison_url }}" class="hover:text-white">Rowset vs Airtable</a></li><li><a href="{{ google_sheets_comparison_url }}" class="hover:text-white">Rowset vs Google Sheets</a></li></ul></div>
+                <div><h2 class="text-sm font-semibold text-folio">Open source</h2><ul role="list" class="mt-4 grid gap-3 text-base text-stone-200 sm:text-sm"><li><a href="https://github.com/LVTD-LLC/rowset" class="hover:text-white">GitHub</a></li><li><a href="https://github.com/LVTD-LLC/rowset#deployment" class="hover:text-white">Self-hosting</a></li><li><a href="{{ uses_url }}" class="hover:text-white">Uses</a></li><li><a href="{{ privacy_policy_url }}" class="hover:text-white">Privacy</a></li><li><a href="{{ terms_of_service_url }}" class="hover:text-white">Terms</a></li></ul></div>
             </nav>
         </div>
-        <div class="mt-12 border-t border-white/20 pt-6 text-sm text-blue-200"><p>&copy; {% now "Y" %} Rowset</p></div>
+        <div class="mt-12 border-t border-white/20 pt-6 text-sm text-stone-300"><p>&copy; {% now "Y" %} Rowset · <a href="{% static 'vendors/images/rowset-media-kit.zip' %}" class="underline underline-offset-4 hover:text-white" download="rowset-media-kit.zip">Download media kit</a></p></div>
     </div>
 </footer>

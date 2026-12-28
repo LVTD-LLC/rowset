@@ -8,20 +8,9 @@
         <meta name="viewport"
               content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-        <meta name="theme-color" content="#1313a4" />
+        <meta name="theme-color" content="#171411" />
         <!-- Other meta stuff -->
-        <link rel="apple-touch-icon"
-              sizes="180x180"
-              href="{% static 'vendors/images/apple-touch-icon.png' %}" />
-        <link rel="icon"
-              type="image/png"
-              sizes="32x32"
-              href="{% static 'vendors/images/favicon-32x32.png' %}" />
-        <link rel="icon"
-              type="image/png"
-              sizes="16x16"
-              href="{% static 'vendors/images/favicon-16x16.png' %}" />
-        <link rel="shortcut icon" href="{% static 'vendors/images/favicon.ico' %}" />
+        {% include "components/site_icons.html" %}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"

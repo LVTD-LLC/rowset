@@ -14,8 +14,6 @@ topics:
   - agent security
   - dataset design
 canonical_url: https://rowset.app/blog/ai-agent-inventory
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

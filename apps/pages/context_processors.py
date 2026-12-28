@@ -1,17 +1,12 @@
 from django.db import DatabaseError
-from django.templatetags.static import static
 
 from apps.pages.models import ReferrerBanner
+from apps.pages.schema import social_card_url
 from apps.pages.search import build_canonical_url, search_robots_policy
-from rowset.utils import build_absolute_public_url
 
 
 def social_metadata(request):
-    return {
-        "rowset_social_image_url": build_absolute_public_url(
-            static("vendors/images/rowset-social-card.png")
-        )
-    }
+    return {"rowset_social_image_url": social_card_url()}
 
 
 def search_metadata(request):

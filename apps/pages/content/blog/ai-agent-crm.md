@@ -14,8 +14,6 @@ topics:
   - customer relationship management
   - dataset design
 canonical_url: https://rowset.lvtd.dev/blog/ai-agent-crm
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

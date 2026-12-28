@@ -30,8 +30,8 @@
             <div>
                 {% if previous_page %}
                     <a href="{{ previous_page.url }}"
-                       class="fb-focus block border border-slate-950/20 p-4 no-underline hover:bg-[#f5f5ff] dark:border-white/20 dark:hover:bg-white/10">
-                        <div class="text-sm font-medium text-[#1313a4] dark:text-[#ffdd3d]">← Previous</div>
+                       class="fb-focus block border border-slate-950/20 p-4 no-underline hover:bg-stone-50 dark:border-white/20 dark:hover:bg-white/10">
+                        <div class="text-sm font-medium text-ink dark:text-folio">← Previous</div>
                         <div class="mt-1 text-base font-semibold text-slate-950 dark:text-white">{{ previous_page.title }}</div>
                     </a>
                 {% endif %}
@@ -39,8 +39,8 @@
             <div>
                 {% if next_page %}
                     <a href="{{ next_page.url }}"
-                       class="fb-focus block border border-slate-950/20 p-4 text-right no-underline hover:bg-[#f5f5ff] dark:border-white/20 dark:hover:bg-white/10">
-                        <div class="text-sm font-medium text-[#1313a4] dark:text-[#ffdd3d]">Next →</div>
+                       class="fb-focus block border border-slate-950/20 p-4 text-right no-underline hover:bg-stone-50 dark:border-white/20 dark:hover:bg-white/10">
+                        <div class="text-sm font-medium text-ink dark:text-folio">Next →</div>
                         <div class="mt-1 text-base font-semibold text-slate-950 dark:text-white">{{ next_page.title }}</div>
                     </a>
                 {% endif %}

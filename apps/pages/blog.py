@@ -15,6 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 
+from apps.pages.schema import logo_url, social_card_url
 from apps.pages.search import INDEX_ROBOTS_POLICY, build_canonical_url
 from rowset.utils import build_absolute_public_url
 
@@ -74,7 +75,7 @@ def is_blog_slug(value: str) -> bool:
 
 
 def default_blog_image_url() -> str:
-    return build_absolute_public_url(static("vendors/images/rowset-social-card.png"))
+    return social_card_url()
 
 
 def _coerce_string(value) -> str:
@@ -259,7 +260,7 @@ def blog_post_schema(post: BlogPost) -> dict:
         "publisher": {
             "@type": "Organization",
             "name": "Rowset",
-            "logo": {"@type": "ImageObject", "url": default_blog_image_url()},
+            "logo": {"@type": "ImageObject", "url": logo_url()},
         },
         "articleBody": post.content,
         "mainEntityOfPage": {"@type": "WebPage", "@id": post.canonical_url},
@@ -280,7 +281,7 @@ def blog_index_schema(posts: list[BlogPost]) -> dict:
         "publisher": {
             "@type": "Organization",
             "name": "Rowset",
-            "logo": {"@type": "ImageObject", "url": default_blog_image_url()},
+            "logo": {"@type": "ImageObject", "url": logo_url()},
         },
         "blogPost": [
             {
