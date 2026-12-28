@@ -225,6 +225,8 @@
       fileInput: find(`${name}-file`),
       example: find(`${name}-text`).value,
       file: null,
+      // Shown while a file is being read, or when it could not be used.
+      status: "",
       readId: 0,
     }));
     const keySelect = find("key");
@@ -441,7 +443,9 @@
       if (missing.length) {
         setKeyOptions([], null, null);
         const empty = missing.find((side) => side.file);
-        if (empty) showMessage(`The ${empty.name} file is empty.`);
+        const statuses = missing.map((side) => side.status).filter(Boolean);
+        if (statuses.length) showMessage(statuses.join(" "));
+        else if (empty) showMessage(`The ${empty.name} file is empty.`);
         else if (missing.length === 2) showMessage("Add an old file and a new file first.");
         else showMessage(`Now add the ${missing[0].name} file.`);
         return;
@@ -508,6 +512,7 @@
       if (other.file || other.input.value !== other.example) return;
       other.input.value = "";
       chosenKey = null;
+      setKeyOptions([], null, null);
     }
 
     async function decodeFile(source) {
@@ -523,8 +528,9 @@
       }
     }
 
-    function setFile(side, file) {
+    function setFile(side, file, status = "") {
       side.file = file;
+      side.status = status;
       const loaded = find(`${side.name}-loaded`);
       loaded.textContent = file ? `Using ${file.source.name}` : "";
       loaded.hidden = !file;
@@ -533,17 +539,13 @@
     async function readFile(side, chosen) {
       const id = (side.readId += 1);
       runId += 1;
-      setFile(side, null);
+      setFile(side, null, `Reading ${chosen.name}…`);
       side.input.value = "";
       dropExample(side);
-      showMessage(`Reading ${chosen.name}…`);
+      run();
       const { error, file } = await decodeFile(chosen);
       if (id !== side.readId) return;
-      if (error) {
-        showMessage(error);
-        return;
-      }
-      setFile(side, file);
+      setFile(side, file || null, error);
       run({ record: true });
     }
 
@@ -574,10 +576,8 @@
       const chosen = sides.filter((side) => side.file);
       const reads = await Promise.all(chosen.map((side) => decodeFile(side.file.source)));
       if (id !== runId) return;
-      chosen.forEach((side, index) => setFile(side, reads[index].file || null));
-      const failed = reads.find(({ error }) => error);
-      if (failed) showMessage(failed.error);
-      else run({ record: true });
+      chosen.forEach((side, index) => setFile(side, reads[index].file || null, reads[index].error));
+      run({ record: true });
     });
     find("clear").addEventListener("click", () => {
       runId += 1;
