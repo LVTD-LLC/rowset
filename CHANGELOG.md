@@ -6,6 +6,10 @@
 
 - Add a CSV compare tool at `/tools/csv-compare` that matches the rows of two files by ID, lists added, removed and changed rows with old and new values, and exports the list. Files are compared in the browser and are not uploaded.
 
+### Changed
+
+- Bring the Folio logo to public pages, workspaces, browser icons and social previews. Download the media kit from the site footer.
+
 ## 2026-12-27
 
 - Rewrite the referential integrity guide with examples run on PostgreSQL and SQLite: how to find orphan rows in tables or CSV files, add a foreign key to messy data, choose an `ON DELETE` rule, and avoid four gaps. Link it from the composite key and spreadsheet conversion guides.

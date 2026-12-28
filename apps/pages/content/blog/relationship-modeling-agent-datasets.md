@@ -13,8 +13,6 @@ topics:
   - relationships
   - agent workflows
 canonical_url: https://rowset.lvtd.dev/blog/relationship-modeling-agent-datasets
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

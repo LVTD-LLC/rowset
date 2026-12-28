@@ -14,8 +14,6 @@ topics:
   - Airtable
   - agent access
 canonical_url: https://rowset.app/blog/airtable-mcp-server
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

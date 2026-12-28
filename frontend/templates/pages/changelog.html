@@ -13,14 +13,14 @@
 {% endblock meta %}
 {% block content %}
     <article class="bg-white text-slate-950 dark:bg-neutral-950 dark:text-white">
-        <header class="border-b border-white/20 bg-[#1313a4] text-white">
+        <header class="border-b border-white/20 bg-ink text-white">
             <div class="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
                 <h1 class="font-display text-5xl font-semibold tracking-tight text-balance sm:text-6xl">Product updates</h1>
-                <p class="mt-6 max-w-[42ch] text-xl text-pretty text-blue-100">New features, improvements, fixes, and security updates shipped in Rowset.</p>
+                <p class="mt-6 max-w-[42ch] text-xl text-pretty text-stone-200">New features, improvements, fixes, and security updates shipped in Rowset.</p>
             </div>
         </header>
         <div class="mx-auto max-w-3xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-            <div class="prose max-w-none prose-headings:font-semibold prose-headings:tracking-tight prose-a:text-[#1313a4] prose-pre:bg-neutral-950 prose-pre:text-white dark:prose-invert dark:prose-a:text-[#ffdd3d]">{{ changelog_html|safe }}</div>
+            <div class="prose max-w-none prose-headings:font-semibold prose-headings:tracking-tight prose-a:text-clay prose-pre:bg-neutral-950 prose-pre:text-white dark:prose-invert dark:prose-a:text-folio">{{ changelog_html|safe }}</div>
         </div>
     </article>
 {% endblock content %}

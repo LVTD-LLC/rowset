@@ -13,8 +13,6 @@ topics:
   - agent security
   - dataset access
 canonical_url: https://rowset.lvtd.dev/blog/share-ai-agent-data-safely
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

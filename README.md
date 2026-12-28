@@ -1,10 +1,15 @@
-# Rowset
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="frontend/vendors/images/rowset-dark.svg">
+  <img alt="Rowset" src="frontend/vendors/images/rowset.svg" width="246">
+</picture>
 
 Rowset is a private MCP and REST backend for structured datasets that trusted AI
 agents can create, inspect, update, export, and share. Users sign in, copy an
 agent setup prompt, authorize a scoped API key, and let the agent work with
 owned datasets through stable programmatic interfaces instead of browser
 automation.
+
+[Download the media kit](frontend/vendors/images/rowset-media-kit.zip) · [Brand guide](frontend/vendors/images/Brand-guide.md)
 
 ## Key Features
 

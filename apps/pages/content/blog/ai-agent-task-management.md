@@ -14,8 +14,6 @@ topics:
   - task management
   - dataset design
 canonical_url: https://rowset.lvtd.dev/blog/ai-agent-task-management
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

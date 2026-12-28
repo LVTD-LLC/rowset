@@ -5,6 +5,10 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
+  --color-ink: #171411;
+  --color-folio: #ff481a;
+  --color-paper: #fff5e8;
+  --color-clay: #aa3212;
   --font-sans: "InterVariable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk", "InterVariable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -317,19 +321,19 @@
   }
 
   & a {
-    color: var(--color-blue-800);
+    color: var(--color-clay);
     font-weight: var(--font-weight-medium);
     text-decoration-line: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
 
     @variant hover {
-      color: var(--color-blue-950);
+      color: var(--color-ink);
       text-decoration-thickness: 2px;
     }
 
     @variant dark {
-      color: var(--color-yellow-300);
+      color: var(--color-orange-300);
     }
   }
 
@@ -360,7 +364,7 @@
   }
 
   & blockquote {
-    border-left: 4px solid var(--color-yellow-400);
+    border-left: 4px solid var(--color-folio);
     padding-left: --spacing(5);
     color: var(--color-slate-600);
     font-style: italic;

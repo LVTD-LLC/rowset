@@ -87,6 +87,17 @@ components:
 
 # Rowset Design System
 
+## Folio identity
+
+Use the [brand guide](frontend/vendors/images/Brand-guide.md) for logos, colors and
+social exports. Public pages pair ink and warm paper with Folio orange. Preserve
+the app's existing semantic colors for actions and feedback.
+
+The masters are `folio.svg` and `rowset-wordmark.svg` in `frontend/vendors/images`.
+After editing them or the guide, run `node scripts/build-media-kit.mjs` with
+rsvg-convert, Liberation Sans, ImageMagick 7 and zip installed. Commit the
+updated static exports and archive. Regular frontend builds just copy them.
+
 ## Direction
 
 Rowset now uses a quiet, light-first product system. The UI is a control

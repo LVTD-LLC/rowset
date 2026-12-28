@@ -13,8 +13,6 @@ topics:
   - agent workflows
   - row identity
 canonical_url: https://rowset.lvtd.dev/blog/choose-index-column-agent-rows
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

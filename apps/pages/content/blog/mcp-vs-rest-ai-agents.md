@@ -13,8 +13,6 @@ topics:
   - REST
   - agent workflows
 canonical_url: https://rowset.lvtd.dev/blog/mcp-vs-rest-ai-agents
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

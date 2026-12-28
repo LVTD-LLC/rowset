@@ -18,13 +18,13 @@
 {% endblock meta %}
 {% block content %}
     <article>
-        <header class="bg-[#1313a4] text-white">
+        <header class="bg-ink text-white">
             <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
                 <h1 class="font-display text-5xl font-semibold tracking-tight text-balance sm:text-6xl">CSV validator</h1>
-                <p class="mt-5 max-w-[60ch] text-lg text-pretty text-blue-100">Paste CSV text or choose a file to see what is wrong and on which line. The check runs in your browser, so the file is not uploaded.</p>
+                <p class="mt-5 max-w-[60ch] text-lg text-pretty text-stone-200">Paste CSV text or choose a file to see what is wrong and on which line. The check runs in your browser, so the file is not uploaded.</p>
             </div>
         </header>
-        <section class="bg-[#f5f5ff] text-slate-950 dark:bg-neutral-900 dark:text-white"
+        <section class="bg-stone-50 text-slate-950 dark:bg-neutral-900 dark:text-white"
                  aria-label="Check a CSV file"
                  data-csv-validator
                  data-csv-example-key="sku">
@@ -100,7 +100,7 @@ B-202,Ruler,1.80,75</textarea>
                                 data-csv-check
                                 data-csv-control
                                 disabled
-                                class="fb-focus inline-flex min-h-12 items-center justify-center bg-[#1313a4] px-5 py-3 font-semibold text-white hover:bg-slate-950 dark:bg-[#ffdd3d] dark:text-[#1313a4] dark:hover:bg-white">Check CSV</button>
+                                class="fb-focus inline-flex min-h-12 items-center justify-center bg-ink px-5 py-3 font-semibold text-white hover:bg-slate-950 dark:bg-folio dark:text-ink dark:hover:bg-white">Check CSV</button>
                         <button type="button"
                                 data-csv-clear
                                 data-csv-control
@@ -121,7 +121,7 @@ B-202,Ruler,1.80,75</textarea>
                         <button type="button"
                                 hidden
                                 data-csv-copy
-                                class="fb-focus mt-2 min-h-11 border border-slate-400 px-4 py-2 font-semibold hover:bg-[#f5f5ff] dark:hover:bg-neutral-800">Copy report</button>
+                                class="fb-focus mt-2 min-h-11 border border-slate-400 px-4 py-2 font-semibold hover:bg-stone-50 dark:hover:bg-neutral-800">Copy report</button>
                     </div>
                 </div>
             </div>

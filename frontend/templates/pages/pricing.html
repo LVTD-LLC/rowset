@@ -6,12 +6,12 @@
     <link rel="canonical" href="{{ canonical_url }}" />
 {% endblock meta %}
 {% block content %}
-    <section class="bg-[#ffdd3d] text-[#1313a4]">
+    <section class="bg-paper text-ink">
         <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <h1 class="max-w-[16ch] font-display text-6xl font-semibold tracking-tight text-balance sm:text-8xl">Full access for 7 days. Then $50/month.</h1>
-            <div class="mt-10 border-t-2 border-[#1313a4] pt-6">
+            <div class="mt-10 border-t-2 border-ink pt-6">
                 <p class="max-w-[40ch] text-2xl text-pretty sm:text-xl">Connect an agent, create real datasets, and test the workflow. No credit card required. Prefer to operate it yourself? Rowset is open source and self-hostable.</p>
-                <a href="{% url 'build_vs_buy' %}" class="mt-6 inline-flex min-h-12 items-center font-semibold underline decoration-2 underline-offset-4 hover:text-white">Compare building, self-hosting, and hosted Rowset →</a>
+                <a href="{% url 'build_vs_buy' %}" class="mt-6 inline-flex min-h-12 items-center font-semibold underline decoration-2 underline-offset-4 hover:text-clay">Compare building, self-hosting, and hosted Rowset →</a>
             </div>
         </div>
     </section>
@@ -27,19 +27,19 @@
                         </div>
                         <div class="mt-10 border-t border-slate-950/15 pt-6 dark:border-white/20">{% if user.is_authenticated %}<a href="{% url 'home' %}" class="fb-focus inline-flex min-h-12 w-full items-center justify-center border border-slate-950 px-4 py-3 font-semibold dark:border-white">Open Rowset</a>{% else %}<a href="{% url 'account_signup' %}" class="fb-focus inline-flex min-h-12 w-full items-center justify-center border border-slate-950 px-4 py-3 font-semibold dark:border-white">Start your 7-day trial</a>{% endif %}</div>
                     </section>
-                    <section class="flex flex-col bg-[#1313a4] p-6 text-white" aria-labelledby="tier-pro">
+                    <section class="flex flex-col bg-ink p-6 text-white" aria-labelledby="tier-pro">
                         <div class="flex flex-1 flex-col gap-8">
-                            <div><h2 id="tier-pro" class="text-4xl font-semibold tracking-tight">Pro</h2><p class="mt-4 max-w-[48ch] text-base text-pretty text-blue-100 sm:text-sm">For live agent workflows that keep growing: research, operations, content, customer data, and more.</p></div>
-                            <p class="tabular-nums text-6xl font-semibold tracking-tight">$50<span class="font-sans text-base font-medium tracking-normal text-blue-200"> / month</span></p>
+                            <div><h2 id="tier-pro" class="text-4xl font-semibold tracking-tight">Pro</h2><p class="mt-4 max-w-[48ch] text-base text-pretty text-stone-200 sm:text-sm">For live agent workflows that keep growing: research, operations, content, customer data, and more.</p></div>
+                            <p class="tabular-nums text-6xl font-semibold tracking-tight">$50<span class="font-sans text-base font-medium tracking-normal text-stone-300"> / month</span></p>
                             <ul role="list" class="grid gap-3 text-base sm:text-sm"><li>→ Unlimited hosted datasets</li><li>→ Unlimited rows</li><li>→ Everything in the trial</li><li>→ Room for multi-dataset projects</li><li>→ One predictable bill as usage grows</li><li>→ Export whenever you need a file</li></ul>
                         </div>
-                        <div class="mt-10 border-t border-white/20 pt-6">{% if user.is_authenticated %}{% if has_pro_subscription %}<span class="inline-flex min-h-12 w-full items-center justify-center border border-white/40 px-4 py-3 font-semibold">Current plan</span>{% else %}<form method="post" action="{% url 'user_upgrade_checkout_session' pk=user.id plan='monthly' %}" data-posthog-cta="upgrade" data-posthog-cta-location="pricing_pro">{% csrf_token %}<input type="hidden" name="posthog_session_id" value="" data-posthog-session-id /><button type="submit" class="inline-flex min-h-12 w-full items-center justify-center bg-[#ffdd3d] px-4 py-3 font-semibold text-[#1313a4] hover:bg-white">Upgrade to Pro</button></form>{% endif %}{% else %}<a href="{% url 'account_signup' %}" data-posthog-cta="signup" data-posthog-cta-location="pricing_pro" class="inline-flex min-h-12 w-full items-center justify-center bg-[#ffdd3d] px-4 py-3 font-semibold text-[#1313a4] hover:bg-white">Start your 7-day trial</a>{% endif %}</div>
+                        <div class="mt-10 border-t border-white/20 pt-6">{% if user.is_authenticated %}{% if has_pro_subscription %}<span class="inline-flex min-h-12 w-full items-center justify-center border border-white/40 px-4 py-3 font-semibold">Current plan</span>{% else %}<form method="post" action="{% url 'user_upgrade_checkout_session' pk=user.id plan='monthly' %}" data-posthog-cta="upgrade" data-posthog-cta-location="pricing_pro">{% csrf_token %}<input type="hidden" name="posthog_session_id" value="" data-posthog-session-id /><button type="submit" class="inline-flex min-h-12 w-full items-center justify-center bg-folio px-4 py-3 font-semibold text-ink hover:bg-white">Upgrade to Pro</button></form>{% endif %}{% else %}<a href="{% url 'account_signup' %}" data-posthog-cta="signup" data-posthog-cta-location="pricing_pro" class="inline-flex min-h-12 w-full items-center justify-center bg-folio px-4 py-3 font-semibold text-ink hover:bg-white">Start your 7-day trial</a>{% endif %}</div>
                     </section>
                 </div>
             </div>
         </div>
     </section>
-    <section class="border-y border-slate-950/10 bg-[#f5f5ff] text-slate-950 dark:border-white/15 dark:bg-neutral-950 dark:text-white">
+    <section class="border-y border-slate-950/10 bg-stone-50 text-slate-950 dark:border-white/15 dark:bg-neutral-950 dark:text-white">
         <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
             <h2 class="max-w-[24ch] text-5xl font-semibold tracking-tight text-balance sm:text-6xl">Same product. More room.</h2>
             <dl class="mt-12 grid border-y-2 border-slate-950 dark:border-white md:grid-cols-2 lg:grid-cols-4">

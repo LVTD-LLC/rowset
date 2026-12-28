@@ -14,8 +14,6 @@ topics:
   - agent access
   - security
 canonical_url: https://rowset.lvtd.dev/blog/mcp-oauth-vs-api-keys
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

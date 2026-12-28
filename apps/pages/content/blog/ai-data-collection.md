@@ -14,8 +14,6 @@ topics:
   - data collection
   - dataset operations
 canonical_url: https://rowset.lvtd.dev/blog/ai-data-collection
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

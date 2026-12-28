@@ -15,6 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 
+from apps.pages.schema import logo_url, social_card_url
 from apps.pages.search import INDEX_ROBOTS_POLICY, build_canonical_url
 from rowset.utils import build_absolute_public_url
 
@@ -46,7 +47,7 @@ class BlogPost:
     author: str
     keywords: tuple[str, ...]
     topics: tuple[str, ...]
-    image_url: str
+    image: str
     image_alt: str
     robots: str
     reading_time_minutes: int
@@ -58,6 +59,11 @@ class BlogPost:
     @property
     def canonical_url(self) -> str:
         return build_canonical_url(self.get_absolute_url())
+
+    @property
+    def image_url(self) -> str:
+        # System checks load every post before collectstatic creates the asset manifest.
+        return _absolute_public_url(self.image)
 
     @property
     def metadata_keywords(self) -> tuple[str, ...]:
@@ -74,7 +80,7 @@ def is_blog_slug(value: str) -> bool:
 
 
 def default_blog_image_url() -> str:
-    return build_absolute_public_url(static("vendors/images/rowset-social-card.png"))
+    return social_card_url()
 
 
 def _coerce_string(value) -> str:
@@ -118,8 +124,7 @@ def _coerce_list(value) -> tuple[str, ...]:
     return tuple(item for item in (_coerce_string(item) for item in values) if item)
 
 
-def _absolute_public_url(value: str) -> str:
-    url = _coerce_string(value)
+def _absolute_public_url(url: str) -> str:
     if not url:
         return default_blog_image_url()
 
@@ -189,7 +194,7 @@ def load_blog_post(
         author=_coerce_string(post.get("author")) or BLOG_DEFAULT_AUTHOR,
         keywords=_coerce_list(post.get("keywords")),
         topics=_coerce_list(post.get("topics")),
-        image_url=_absolute_public_url(post.get("image")),
+        image=_coerce_string(post.get("image")),
         image_alt=_coerce_string(post.get("image_alt")),
         robots=_coerce_string(post.get("robots")) or INDEX_ROBOTS_POLICY,
         reading_time_minutes=_reading_time_minutes(content),
@@ -259,7 +264,7 @@ def blog_post_schema(post: BlogPost) -> dict:
         "publisher": {
             "@type": "Organization",
             "name": "Rowset",
-            "logo": {"@type": "ImageObject", "url": default_blog_image_url()},
+            "logo": {"@type": "ImageObject", "url": logo_url()},
         },
         "articleBody": post.content,
         "mainEntityOfPage": {"@type": "WebPage", "@id": post.canonical_url},
@@ -280,7 +285,7 @@ def blog_index_schema(posts: list[BlogPost]) -> dict:
         "publisher": {
             "@type": "Organization",
             "name": "Rowset",
-            "logo": {"@type": "ImageObject", "url": default_blog_image_url()},
+            "logo": {"@type": "ImageObject", "url": logo_url()},
         },
         "blogPost": [
             {

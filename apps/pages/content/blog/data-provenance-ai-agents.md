@@ -13,8 +13,6 @@ topics:
   - data quality
   - auditability
 canonical_url: https://rowset.app/blog/data-provenance-ai-agents
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

@@ -5,21 +5,19 @@
 {% url 'blog_posts' as blog_posts_url %}
 {% url 'use_cases' as use_cases_url %}
 {% url 'public_content_search' as public_content_search_url %}
-<header class="sticky top-0 z-40 border-b border-white/20 bg-[#1313a4] text-white">
+<header class="sticky top-0 z-40 border-b border-white/20 bg-ink text-white">
     <div class="mx-auto flex h-16 w-full max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
         <a href="{% if user.is_authenticated %}{% url 'home' %}{% else %}{{ landing_url|default:'/' }}{% endif %}"
            aria-label="Rowset home"
            class="fb-focus flex min-w-0 items-center gap-2 rounded-sm">
-            <span class="grid size-7 place-items-center bg-[#ffdd3d] font-mono text-sm font-semibold text-[#1313a4]">R</span>
-            <span class="sr-only">Rowset Logo</span>
-            <span class="truncate font-display text-lg font-semibold tracking-tight">Rowset</span>
+            <img src="{% static 'vendors/images/rowset-dark.svg' %}" width="143" height="28" alt="Rowset Logo" />
         </a>
         <nav class="flex items-center gap-1 max-lg:hidden" aria-label="Primary navigation">
             {% if user.is_authenticated %}
                 <a href="{% url 'home' %}" class="fb-focus px-3 py-2 text-sm font-medium hover:bg-white/10">Dashboard</a>
                 <a href="{{ docs_home_url }}" class="fb-focus px-3 py-2 text-sm font-medium hover:bg-white/10">Docs</a>
                 <a href="{% url 'settings' %}" class="fb-focus px-3 py-2 text-sm font-medium hover:bg-white/10">Settings</a>
-                {% if user.is_superuser %}<a href="{% url 'admin_panel' %}" class="fb-focus px-3 py-2 text-sm font-medium text-[#ffdd3d] hover:bg-white/10">Admin</a>{% endif %}
+                {% if user.is_superuser %}<a href="{% url 'admin_panel' %}" class="fb-focus px-3 py-2 text-sm font-medium text-folio hover:bg-white/10">Admin</a>{% endif %}
             {% else %}
                 <a href="{{ use_cases_url }}" class="fb-focus px-3 py-2 text-sm font-medium hover:bg-white/10">Use Cases</a>
                 <a href="{{ docs_home_url }}" class="fb-focus px-3 py-2 text-sm font-medium hover:bg-white/10">Docs</a>
@@ -31,7 +29,7 @@
         <div class="ml-auto flex items-center gap-2 max-lg:hidden">
             {% if user.is_authenticated %}
                 <button type="button" data-command-palette-trigger class="fb-focus inline-flex min-h-9 items-center justify-center border border-white/30 px-3 py-2 text-sm font-semibold hover:bg-white/10">Search data</button>
-                <a href="{% url 'home' %}" class="inline-flex min-h-9 items-center justify-center bg-[#ffdd3d] px-3 py-2 text-sm font-semibold text-[#1313a4] hover:bg-white">Open Rowset</a>
+                <a href="{% url 'home' %}" class="inline-flex min-h-9 items-center justify-center bg-folio px-3 py-2 text-sm font-semibold text-ink hover:bg-white">Open Rowset</a>
                 <form data-posthog-reset method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button type="submit" class="fb-focus min-h-9 px-3 py-2 text-sm font-semibold hover:bg-white/10">Sign out</button></form>
             {% else %}
                 {% if public_content_search_url %}
@@ -40,7 +38,7 @@
                        class="fb-focus inline-flex min-h-9 items-center justify-center border border-white/30 px-3 py-2 text-sm font-semibold hover:bg-white/10">Search</a>
                 {% endif %}
                 <a href="{% url 'account_login' %}" class="fb-focus px-3 py-2 text-sm font-semibold hover:bg-white/10">Sign in</a>
-                <a href="{% url 'account_signup' %}" data-posthog-cta="signup" data-posthog-cta-location="header_desktop" class="inline-flex min-h-9 items-center justify-center bg-[#ffdd3d] px-3 py-2 text-sm font-semibold text-[#1313a4] hover:bg-white">Start 7-day trial</a>
+                <a href="{% url 'account_signup' %}" data-posthog-cta="signup" data-posthog-cta-location="header_desktop" class="inline-flex min-h-9 items-center justify-center bg-folio px-3 py-2 text-sm font-semibold text-ink hover:bg-white">Start 7-day trial</a>
             {% endif %}
         </div>
         <div class="ml-auto lg:hidden" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
@@ -48,13 +46,13 @@
                 <span class="pointer-fine:hidden absolute left-1/2 top-1/2 size-12 -translate-1/2" aria-hidden="true"></span>
                 <span class="grid gap-1" aria-hidden="true"><span class="h-px w-5 bg-current"></span><span class="h-px w-5 bg-current"></span><span class="h-px w-5 bg-current"></span></span>
             </button>
-            <div id="site-mobile-menu" x-cloak x-show="open" class="absolute left-3 right-3 top-16 border border-white/20 bg-[#1313a4] p-2">
+            <div id="site-mobile-menu" x-cloak x-show="open" class="absolute left-3 right-3 top-16 border border-white/20 bg-ink p-2">
                 <nav class="grid gap-1" aria-label="Mobile navigation">
                     {% if user.is_authenticated %}
                         <a href="{% url 'home' %}" class="fb-focus px-3 py-3 text-base font-medium hover:bg-white/10 sm:text-sm">Dashboard</a>
                         <a href="{{ docs_home_url }}" class="fb-focus px-3 py-3 text-base font-medium hover:bg-white/10 sm:text-sm">Docs</a>
                         <a href="{% url 'settings' %}" class="fb-focus px-3 py-3 text-base font-medium hover:bg-white/10 sm:text-sm">Settings</a>
-                        {% if user.is_superuser %}<a href="{% url 'admin_panel' %}" class="fb-focus px-3 py-3 text-base font-medium text-[#ffdd3d] hover:bg-white/10 sm:text-sm">Admin</a>{% endif %}
+                        {% if user.is_superuser %}<a href="{% url 'admin_panel' %}" class="fb-focus px-3 py-3 text-base font-medium text-folio hover:bg-white/10 sm:text-sm">Admin</a>{% endif %}
                         <button type="button" data-command-palette-trigger class="fb-focus w-full px-3 py-3 text-left text-base font-medium hover:bg-white/10 sm:text-sm">Search data</button>
                         <form data-posthog-reset method="post" action="{% url 'account_logout' %}" class="border-t border-white/20">{% csrf_token %}<button type="submit" class="fb-focus w-full px-3 py-3 text-left text-base font-medium hover:bg-white/10 sm:text-sm">Sign out</button></form>
                     {% else %}
@@ -69,7 +67,7 @@
                         <a href="https://github.com/LVTD-LLC/rowset" class="fb-focus px-3 py-3 text-base font-medium hover:bg-white/10 sm:text-sm">GitHub</a>
                         <a href="{{ pricing_url }}" class="fb-focus px-3 py-3 text-base font-medium hover:bg-white/10 sm:text-sm">Pricing</a>
                         <a href="{% url 'account_login' %}" class="fb-focus border-t border-white/20 px-3 py-3 text-base font-medium hover:bg-white/10 sm:text-sm">Sign in</a>
-                        <a href="{% url 'account_signup' %}" data-posthog-cta="signup" data-posthog-cta-location="header_mobile" class="bg-[#ffdd3d] px-3 py-3 text-base font-semibold text-[#1313a4] sm:text-sm">Start 7-day trial</a>
+                        <a href="{% url 'account_signup' %}" data-posthog-cta="signup" data-posthog-cta-location="header_mobile" class="bg-folio px-3 py-3 text-base font-semibold text-ink sm:text-sm">Start 7-day trial</a>
                     {% endif %}
                 </nav>
             </div>

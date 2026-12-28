@@ -13,8 +13,6 @@ topics:
   - agent workflows
   - dataset reliability
 canonical_url: https://rowset.lvtd.dev/blog/idempotent-ai-agent-updates
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

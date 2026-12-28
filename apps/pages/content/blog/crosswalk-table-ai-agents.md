@@ -14,8 +14,6 @@ topics:
   - dataset operations
   - row identity
 canonical_url: https://rowset.app/blog/crosswalk-table-ai-agents
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

@@ -14,8 +14,6 @@ topics:
   - dataset operations
   - row identity
 canonical_url: https://rowset.lvtd.dev/blog/migrate-agent-dataset-business-key
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

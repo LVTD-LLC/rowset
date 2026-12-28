@@ -15,8 +15,6 @@ topics:
   - data quality
   - dataset design
 canonical_url: https://rowset.lvtd.dev/blog/ai-ready-data
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 

@@ -2,6 +2,7 @@ import json
 import re
 import struct
 import time
+import zipfile
 from dataclasses import replace
 from datetime import timedelta
 from html import unescape
@@ -1702,6 +1703,20 @@ def test_public_pages_use_the_hosted_rowset_social_card(client, route_name):
     assert "osig.app/g" not in content
 
 
+def test_folio_assets_are_available_from_the_landing_page(client):
+    html = client.get(reverse("landing")).content.decode()
+    for name in ("rowset-dark.svg", "favicon.svg", "site.webmanifest", "rowset-media-kit.zip"):
+        assert static(f"vendors/images/{name}") in html
+
+    images = settings.BASE_DIR / "frontend/vendors/images"
+    with zipfile.ZipFile(images / "rowset-media-kit.zip") as kit:
+        for name in ("rowset.svg", "rowset-dark.svg", "folio.svg", "rowset-social-card.png"):
+            assert kit.read(name) == (images / name).read_bytes()
+        manifest = json.loads(kit.read("site.webmanifest"))
+        for icon in manifest["icons"]:
+            assert kit.read(icon["src"]) == (images / icon["src"]).read_bytes()
+
+
 def test_rowset_social_card_has_open_graph_dimensions():
     image_path = settings.BASE_DIR / "frontend/vendors/images/rowset-social-card.png"
     image_bytes = image_path.read_bytes()
@@ -1852,6 +1867,9 @@ def test_authenticated_public_pages_use_app_shell(client):
     assert response.status_code == 200
     content = response.content.decode()
     assert 'data-app-shell="sidebar"' in content
+    assert static("vendors/images/folio.svg") in content
+    assert static("vendors/images/rowset-wordmark.svg") in content
+    assert static("vendors/images/favicon.svg") in content
     assert f'href="{reverse("home")}"' in content
     assert "Overview" in content
     assert "Docs" in content

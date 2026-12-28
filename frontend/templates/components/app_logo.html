@@ -1,0 +1,3 @@
+{% load static %}
+<img class="w-7 shrink-0" width="28" height="25" src="{% static 'vendors/images/folio.svg' %}" alt="Rowset Logo">
+<img {% if sidebar and not mobile_sidebar %}data-sidebar-expanded-only {% endif %}class="min-w-0 w-[94px] dark:invert" width="94" height="21" src="{% static 'vendors/images/rowset-wordmark.svg' %}" alt="">

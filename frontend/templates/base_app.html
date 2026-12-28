@@ -5,10 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'vendors/images/apple-touch-icon.png' %}">
-    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'vendors/images/favicon-32x32.png' %}">
-    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'vendors/images/favicon-16x16.png' %}">
-    <link rel="shortcut icon" href="{% static 'vendors/images/favicon.ico' %}">
+    {% include "components/site_icons.html" %}
     {% block meta %}
       <title>{% block title %}Rowset{% endblock title %}</title>
       <meta name="description" content="Give AI agents MCP and REST tools to manage API-backed datasets.">
@@ -101,8 +98,7 @@
               <span class="grid gap-1" aria-hidden="true"><span class="h-px w-5 bg-current"></span><span class="h-px w-5 bg-current"></span><span class="h-px w-5 bg-current"></span></span>
             </button>
             <a href="{% url 'home' %}" aria-label="Homepage" class="fb-focus flex min-w-0 items-center gap-2 rounded-md">
-              <img class="h-7 w-auto shrink-0" src="{% static 'vendors/images/logo.png' %}" alt="Rowset Logo">
-              <span class="truncate font-semibold tracking-tight">Rowset</span>
+              {% include "components/app_logo.html" %}
             </a>
             <button type="button" class="fb-focus ml-auto inline-flex size-11 shrink-0 items-center justify-center rounded-md text-slate-600 hover:bg-slate-950/5 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white" :aria-label="themeToggleLabel" :title="themeToggleLabel" @click="toggleTheme">
               <span aria-hidden="true" x-text="theme === 'dark' ? '☀' : '☾'">☾</span>

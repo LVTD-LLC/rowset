@@ -13,8 +13,6 @@ topics:
   - NocoDB alternatives
   - agent workflows
   - datasets
-image: /static/vendors/images/logo.png
-image_alt: Rowset logo
 robots: index, follow
 ---
 
