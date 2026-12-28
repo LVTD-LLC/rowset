@@ -3,7 +3,6 @@
   const Rowset = (window.Rowset = window.Rowset || {});
   const { decode, detectDelimiter, isBlank, parse, plural } = Rowset.csvValidator;
   const MAX_BYTES = 20 * 1024 * 1024;
-  const KEY_SAMPLE = 2000;
   const SHOWN_ROWS = 50;
   const SHOWN_PROBLEMS = 10;
   const PLAIN_NUMBER = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/;
@@ -56,27 +55,23 @@
   function countShared(before, after, name, normalize) {
     const position = before.columns.indexOf(name);
     const target = after.columns.indexOf(name);
-    const waiting = new Set();
-    for (const { cells } of before.rows) {
-      if (cells[position].trim()) waiting.add(normalize(cells[position]));
-      if (waiting.size >= KEY_SAMPLE) break;
-    }
-    const sampled = waiting.size;
-    for (const { cells } of after.rows) {
-      if (!waiting.size) break;
-      waiting.delete(normalize(cells[target]));
-    }
-    return sampled - waiting.size;
+    const values = new Set();
+    before.rows.forEach(({ cells }) => {
+      if (cells[position].trim()) values.add(normalize(cells[position]));
+    });
+    const total = values.size;
+    after.rows.forEach(({ cells }) => values.delete(normalize(cells[target])));
+    return { missing: values.size, shared: total - values.size };
   }
 
   // The shared column with the most different values that appear in both files. Ties go to the first.
   function suggestKey(before, after) {
     let best = { score: -1, name: undefined };
     sharedColumns(before, after).forEach((name) => {
-      const score = Math.max(
-        countShared(before, after, name, (value) => value),
-        countShared(before, after, name, loose),
-      );
+      const exact = countShared(before, after, name, (value) => value);
+      // Values may be missing because a spreadsheet changed how the IDs are written.
+      const similar = exact.missing ? countShared(before, after, name, loose).shared : 0;
+      const score = Math.max(exact.shared, similar);
       if (score > best.score) best = { score, name };
     });
     return best.name;
@@ -91,6 +86,10 @@
   function sameNumber(a, b) {
     const number = canonicalNumber(a.trim());
     return number !== null && number === canonicalNumber(b.trim());
+  }
+
+  function withoutSpacing(value) {
+    return value.replace(/\r\n?/g, "\n").trim();
   }
 
   // Groups rows by ID and sets aside IDs that are blank or used more than once.
@@ -118,7 +117,7 @@
     const old = indexRows(before, keys);
     const current = indexRows(after, keys);
     const repeated = [];
-    const result = { added: [], removed: [], changed: [], same: 0, sameNumbers: 0, sameNumberExample: null };
+    const result = { added: [], removed: [], changed: [], same: 0, spacing: 0, sameNumbers: 0, sameNumberExample: null };
 
     new Set([...old.byKey.keys(), ...current.byKey.keys()]).forEach((key) => {
       const oldLines = old.byKey.get(key)?.lines || [];
@@ -148,6 +147,7 @@
           result.sameNumberExample ||= [oldValue, newValue];
           return;
         }
+        if (withoutSpacing(oldValue) === withoutSpacing(newValue)) result.spacing += 1;
         changes.push({ column, old: oldValue, new: newValue });
       });
       if (changes.length) {
@@ -238,6 +238,7 @@
     const downloadButton = find("download");
     let chosenKey = null;
     let latest = null;
+    let runId = 0;
 
     const textOf = (side) => (side.file ? side.file.text : side.input.value);
     const isExample = () => sides.every((side) => !side.file && side.input.value === side.example);
@@ -310,7 +311,11 @@
       const items = [];
       files.forEach((file, index) => file.notes.forEach((text) => items.push(`${index ? "New" : "Old"} file: ${text}`)));
       if (!result.matched && result.oldRows && result.newRows) {
-        items.push("No ID appears in both files. Check that you chose the right ID column.");
+        items.push(
+          result.repeated.some(({ oldLines, newLines }) => oldLines.length && newLines.length)
+            ? "Every ID that is in both files is repeated. Choose another ID column or add a second one."
+            : "No ID appears in both files. Check that you chose the right ID column.",
+        );
       } else if (result.removed.length >= 5 && result.removed.length / result.oldRows > 0.2) {
         const share = Math.round((result.removed.length / result.oldRows) * 100);
         items.push(`${share}% of the old rows are missing from the new file. Check that the new file is complete.`);
@@ -318,13 +323,18 @@
       if (result.lookAlikes.length) {
         const first = result.lookAlikes[0];
         items.push(
-          `${plural(result.lookAlikes.length, "added ID")} ${result.lookAlikes.length === 1 ? "matches" : "match"} a removed one except for spaces, capital letters or leading zeros, such as "${idText(first.old)}" and "${idText(first.new)}".`,
+          `${plural(result.lookAlikes.length, "added ID")} ${result.lookAlikes.length === 1 ? "matches" : "match"} a removed one except for outer spaces, capital letters or leading zeros, such as "${idText(first.old)}" and "${idText(first.new)}".`,
         );
       }
       if (result.sameNumbers) {
         const [a, b] = result.sameNumberExample;
         items.push(
-          `${plural(result.sameNumbers, "value")} ${result.sameNumbers === 1 ? "is" : "are"} the same number written differently, such as ${a.trim()} and ${b.trim()}, and not counted as changed.`,
+          `${plural(result.sameNumbers, "value")} ${result.sameNumbers === 1 ? "is" : "are"} the same number written differently, such as "${a}" and "${b}", and not counted as changed.`,
+        );
+      }
+      if (result.spacing) {
+        items.push(
+          `${plural(result.spacing, "changed value")} ${result.spacing === 1 ? "differs" : "differ"} only by spaces at the start or end, or by the kind of line break.`,
         );
       }
       [["old", result.onlyOld], ["new", result.onlyNew]].forEach(([name, columns]) => {
@@ -495,34 +505,45 @@
     // Starting with your own file removes the example from the other side too.
     function dropExample(side) {
       const other = sides.find((candidate) => candidate !== side);
-      if (!other.file && other.input.value === other.example) other.input.value = "";
+      if (other.file || other.input.value !== other.example) return;
+      other.input.value = "";
+      chosenKey = null;
+    }
+
+    async function decodeFile(source) {
+      if (source.size > MAX_BYTES) return { error: `${source.name} is too large. The limit is 20 MB.` };
+      try {
+        const decoded = decode(await source.arrayBuffer());
+        if (decoded.notCsv) {
+          return { error: `${source.name} is a spreadsheet or ZIP file, not a CSV. Save the sheet as CSV UTF-8 first.` };
+        }
+        return { file: { source, ...decoded } };
+      } catch (_error) {
+        return { error: `${source.name} could not be read. If you changed it after choosing it, choose it again.` };
+      }
+    }
+
+    function setFile(side, file) {
+      side.file = file;
+      const loaded = find(`${side.name}-loaded`);
+      loaded.textContent = file ? `Using ${file.source.name}` : "";
+      loaded.hidden = !file;
     }
 
     async function readFile(side, chosen) {
       const id = (side.readId += 1);
-      side.file = null;
+      runId += 1;
+      setFile(side, null);
       side.input.value = "";
       dropExample(side);
-      if (chosen.size > MAX_BYTES) {
-        showMessage(`${chosen.name} is too large. The limit is 20 MB.`);
-        return;
-      }
       showMessage(`Reading ${chosen.name}…`);
-      let decoded;
-      try {
-        decoded = decode(await chosen.arrayBuffer());
-      } catch (_error) {
-        if (id === side.readId) {
-          showMessage(`${chosen.name} could not be read. If you changed it after choosing it, choose it again.`);
-        }
-        return;
-      }
+      const { error, file } = await decodeFile(chosen);
       if (id !== side.readId) return;
-      if (decoded.notCsv) {
-        showMessage(`${chosen.name} is a spreadsheet or ZIP file, not a CSV. Save the sheet as CSV UTF-8 first.`);
+      if (error) {
+        showMessage(error);
         return;
       }
-      side.file = { name: chosen.name, source: chosen, ...decoded };
+      setFile(side, file);
       run({ record: true });
     }
 
@@ -532,7 +553,8 @@
       });
       side.input.addEventListener("input", () => {
         side.readId += 1;
-        side.file = null;
+        runId += 1;
+        setFile(side, null);
         side.fileInput.value = "";
         dropExample(side);
         clearResults();
@@ -546,27 +568,22 @@
       });
     });
 
+    // Reads chosen files again, in case they were saved since.
     find("run").addEventListener("click", async () => {
+      const id = (runId += 1);
       const chosen = sides.filter((side) => side.file);
-      try {
-        // Reads chosen files again, in case they were saved since.
-        await Promise.all(
-          chosen.map(async (side) => {
-            const { source } = side.file;
-            const decoded = decode(await source.arrayBuffer());
-            if (side.file?.source === source) side.file = { name: source.name, source, ...decoded };
-          }),
-        );
-      } catch (_error) {
-        showMessage("A file could not be read. If you changed it after choosing it, choose it again.");
-        return;
-      }
-      run({ record: true });
+      const reads = await Promise.all(chosen.map((side) => decodeFile(side.file.source)));
+      if (id !== runId) return;
+      chosen.forEach((side, index) => setFile(side, reads[index].file || null));
+      const failed = reads.find(({ error }) => error);
+      if (failed) showMessage(failed.error);
+      else run({ record: true });
     });
     find("clear").addEventListener("click", () => {
+      runId += 1;
       sides.forEach((side) => {
         side.readId += 1;
-        side.file = null;
+        setFile(side, null);
         side.fileInput.value = "";
         side.input.value = "";
       });

@@ -97,6 +97,18 @@ test("suggests the shared column with the most values in both files", () => {
   assert.equal(pick("id,name\n1,a\n2,b\n3,c\n", "id,name\n1,a\n1,z\n3,q\n"), "id");
   assert.equal(pick("id,name\n1,a\n2,b\n", "id,name\n1,a\n2,b\n"), "id");
   assert.equal(pick("a\n1\n", "b\n1\n"), undefined);
+
+  const rows = (header, from, to, row) => `${header}\n${Array.from({ length: to - from }, (_, i) => row(from + i)).join("\n")}\n`;
+  const orders = rows("customer,order_id", 0, 6000, (i) => `c${i % 2500},${i}`);
+  assert.equal(pick(orders, orders), "order_id");
+  const status = (i) => `s${i % 3},${i}`;
+  assert.equal(pick(rows("status,id", 0, 4000, status), rows("status,id", 2100, 5000, status)), "id");
+});
+
+test("counts changes that are only spaces or line breaks", () => {
+  const result = run('id,v,w\n1,a,"x\r\ny"\n2,b,c\n', 'id,v,w\n1,a ,"x\ny"\n2,d,c\n');
+  assert.equal(result.spacing, 2);
+  assert.equal(result.changed.length, 2);
 });
 
 test("quotes values in the download so they read back unchanged", () => {
