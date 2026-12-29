@@ -306,6 +306,8 @@
     let chosenKey = null;
     let latest = null;
     let runId = 0;
+    // Files that finished loading. Each of them already reports its own comparison.
+    let reads = 0;
 
     const textOf = (side) => (side.file ? side.file.text : side.input.value);
     const isExample = () => sides.every((side) => !side.file && side.input.value === side.example);
@@ -547,8 +549,7 @@
       run();
       const { error, file } = await decodeFile(chosen);
       if (id !== side.readId) return;
-      // A comparison started while this file was loading would run, and be counted, a second time.
-      runId += 1;
+      reads += 1;
       setFile(side, file || null, error);
       run({ record: true });
     }
@@ -577,11 +578,12 @@
     // Reads chosen files again, in case they were saved since.
     find("run").addEventListener("click", async () => {
       const id = (runId += 1);
+      const readsBefore = reads;
       const chosen = sides.filter((side) => side.file);
-      const reads = await Promise.all(chosen.map((side) => decodeFile(side.file.source)));
+      const fresh = await Promise.all(chosen.map((side) => decodeFile(side.file.source)));
       if (id !== runId) return;
-      chosen.forEach((side, index) => setFile(side, reads[index].file || null, reads[index].error));
-      run({ record: true });
+      chosen.forEach((side, index) => setFile(side, fresh[index].file || null, fresh[index].error));
+      run({ record: reads === readsBefore });
     });
     find("clear").addEventListener("click", () => {
       runId += 1;

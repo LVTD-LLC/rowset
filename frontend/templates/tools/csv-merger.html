@@ -199,13 +199,13 @@ order_id;Email;date;total;coupon
                 <p>The files also differ in form. November has its columns in another order and a new <code>coupon</code> column. December uses semicolons and writes <code>Email</code> with a capital letter.</p>
                 <h2>Keep the first row or the last row?</h2>
                 <p>Keep the last row if later files have newer data, such as monthly exports where an order can change. The order of the files decides which row is last, so check the list. Files that you add together are sorted by name, and <code>orders-10.csv</code> comes after <code>orders-9.csv</code>. Month names do not sort by date: December comes before October. Move those files.</p>
-                <p>The tool keeps or drops whole rows. If the last row has a blank where an earlier one had a value, the blank stays. Rows without an ID are always kept.</p>
+                <p>The tool keeps or drops whole rows. If the last row has a blank where an earlier one had a value, the blank stays. Rows without an ID are kept, unless they are exact copies and you remove those.</p>
                 <p>IDs must match exactly, so <code>00412</code> and <code>412</code> are two IDs. If one column is not enough to tell rows apart, you need a <a href="{% url 'blog_post' slug='composite-primary-key-ai-agents' %}">composite key</a>, which this tool does not support. Leave the ID column at None in that case.</p>
                 <h2>How the files are merged</h2>
                 <ol>
                     <li>Each file is split into rows and values by the <a href="https://www.rfc-editor.org/rfc/rfc4180">RFC 4180</a> rules. The files can use different separators.</li>
                     <li>If a row has a broken quote or the wrong number of values, nothing is merged and the tool names the file and line. Our <a href="{% url 'csv_validator' %}">CSV validator</a> finds more kinds of errors.</li>
-                    <li>The columns keep the order in which they first appear. Names that differ only by capital letters, spaces, hyphens or underscores are joined, unless one file has both. You can turn this off.</li>
+                    <li>The columns keep the order in which they first appear. Names that differ only by capital letters, spaces, hyphens or underscores are joined, unless one file has both. <code>Q1_1</code> and <code>Q11</code> stay apart, because the underscore is between two digits. You can turn joining off.</li>
                     <li>Values are copied as text. Leading zeros, dates and decimal commas stay as they are.</li>
                     <li>The download is a UTF-8 file with commas as separators and one header row.</li>
                 </ol>

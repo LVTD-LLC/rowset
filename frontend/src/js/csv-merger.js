@@ -10,8 +10,10 @@
   const SHOWN_ITEMS = 10;
 
   // The column name without capital letters, spaces, hyphens and underscores.
+  // A separator between two digits stays, because Q1_1 and Q11 are different columns.
   function looseName(name) {
-    return name.toLowerCase().replace(/[\s_-]+/g, "") || name;
+    const text = name.toLowerCase().replace(/(\d)[\s_-]+(?=\d)/g, "$1_");
+    return text.replace(/(?<!\d)[\s_-]+|[\s_-]+(?!\d)/g, "") || name;
   }
 
   // Lists the output columns in order of first appearance and where each file keeps them.
@@ -54,50 +56,47 @@
 
   function merge(files, { joinNames = true, removeCopies = false, id = null, keep = "all", source = false } = {}) {
     const { columns, positions, spellings } = planColumns(files, joinNames);
-    const seen = new Set();
     const idIndex = id === null ? -1 : columns.indexOf(id);
-    const byId = new Map();
     // Only repeated IDs get a list, because most IDs in a large file appear once.
     const groups = new Map();
     let rows = [];
-    let total = 0;
     let copies = 0;
-    let blankIds = 0;
+    let droppedById = 0;
 
     files.forEach((file, fileIndex) => {
       const places = columns.map((_, index) => positions[fileIndex][index] ?? -1);
       file.rows.forEach((record) => {
         const cells = places.map((position) => (position < 0 ? "" : record.cells[position]));
-        total += 1;
+        rows.push({ cells, file: fileIndex, line: record.line });
+      });
+    });
+    const total = rows.length;
+
+    function handleCopies() {
+      const seen = new Set();
+      rows = rows.filter(({ cells }) => {
         const text = JSON.stringify(cells);
-        if (seen.has(text)) {
-          copies += 1;
-          if (removeCopies) return;
-        } else {
+        if (!seen.has(text)) {
           seen.add(text);
+          return true;
         }
-        const row = { cells, file: fileIndex, line: record.line };
-        rows.push(row);
-        if (idIndex < 0) return;
-        if (!cells[idIndex].trim()) {
-          blankIds += 1;
-          return;
-        }
-        const value = cells[idIndex];
+        copies += 1;
+        return !removeCopies;
+      });
+    }
+
+    function handleIds() {
+      if (idIndex < 0) return;
+      const byId = new Map();
+      rows.forEach((row) => {
+        const value = row.cells[idIndex];
+        if (!value.trim()) return;
         const earlier = byId.get(value);
         if (!earlier) byId.set(value, row);
         else if (groups.has(value)) groups.get(value).push(row);
         else groups.set(value, [earlier, row]);
       });
-    });
-
-    const repeated = [...groups].map(([value, group]) => ({
-      id: value,
-      places: group.map(({ file, line }) => ({ file, line })),
-      differs: columns.filter((_, index) => group.some(({ cells }) => cells[index] !== group[0].cells[index])),
-    }));
-    let droppedById = 0;
-    if (keep !== "all" && repeated.length) {
+      if (keep === "all") return;
       const dropped = new Set();
       groups.forEach((group) => {
         const kept = keep === "last" ? group.at(-1) : group[0];
@@ -108,6 +107,22 @@
       rows = rows.filter((row) => !dropped.has(row));
       droppedById = dropped.size;
     }
+
+    // Choose the row to keep first. If a value changes and changes back, the last row is also a copy.
+    if (keep === "all") {
+      handleCopies();
+      handleIds();
+    } else {
+      handleIds();
+      handleCopies();
+    }
+
+    const blankIds = idIndex < 0 ? 0 : rows.filter(({ cells }) => !cells[idIndex].trim()).length;
+    const repeated = [...groups].map(([value, group]) => ({
+      id: value,
+      places: group.map(({ file, line }) => ({ file, line })),
+      differs: columns.filter((_, index) => group.some(({ cells }) => cells[index] !== group[0].cells[index])),
+    }));
 
     let sourceName = null;
     if (source) {
@@ -143,6 +158,13 @@
     return columns.filter((_, index) => positions.every((found) => found[index] !== undefined));
   }
 
+  // Finds the chosen ID again after the files changed. A joined column can have another spelling then.
+  function findId(columns, name, joinNames) {
+    if (name === null || columns.includes(name)) return name;
+    const similar = joinNames ? columns.filter((column) => looseName(column) === looseName(name)) : [];
+    return similar.length === 1 ? similar[0] : null;
+  }
+
   function outputRow(result, { cells, file }) {
     return result.sourceName ? [...cells, result.names[file]] : cells;
   }
@@ -162,7 +184,7 @@
     return `${lines.join("\n")}\n`;
   }
 
-  Rowset.csvMerger = { idColumns, merge, mergedCsv };
+  Rowset.csvMerger = { findId, idColumns, merge, mergedCsv };
 
   function list(names) {
     const shown = names.slice(0, SHOWN_ITEMS).map(columnName).join(", ");
@@ -192,7 +214,9 @@
       size: 0,
       text: node.textContent.trim(),
     }));
-    let idName = "order_id";
+    // The ID that was chosen, and the column it stands for in the current files, if any.
+    let chosenId = "order_id";
+    let idName = null;
     let latest = null;
     let generation = 0;
     // Added files are read one batch at a time, so their order stays the order they were added in.
@@ -219,20 +243,28 @@
           const rows = loaded[index]?.rows;
           if (rows) label.append(` (${plural(rows.length, "row")})`);
           item.append(label);
-          if (index) {
-            item.append(
-              button("Move up", `Move ${file.name} up`, () => {
-                files.splice(index - 1, 0, ...files.splice(index, 1));
-                run();
-                (fileList.children[index - 1].querySelector("button") || fileInput).focus();
-              }),
-            );
+          // The first file has the button too, so the focus stays on it after a move to the top.
+          if (files.length > 1) {
+            const up = button("Move up", `Move ${file.name} up`, () => {
+              const position = files.indexOf(file);
+              if (position < 1) return;
+              files.splice(position - 1, 0, ...files.splice(position, 1));
+              run();
+              fileList.children[position - 1].querySelector("button").focus();
+            });
+            if (!index) {
+              up.setAttribute("aria-disabled", "true");
+              up.classList.add("opacity-50");
+            }
+            item.append(up);
           }
           item.append(
             button("Remove", `Remove ${file.name}`, () => {
-              files.splice(index, 1);
+              const position = files.indexOf(file);
+              if (position < 0) return;
+              files.splice(position, 1);
               run();
-              const next = fileList.children[Math.min(index, files.length - 1)];
+              const next = fileList.children[Math.min(position, files.length - 1)];
               (next ? [...next.querySelectorAll("button")].at(-1) : fileInput).focus();
             }),
           );
@@ -251,7 +283,7 @@
     }
 
     function setIdOptions(columns) {
-      if (!columns.includes(idName)) idName = null;
+      idName = findId(columns, chosenId, joinInput.checked);
       idSelect.replaceChildren(
         new window.Option("None", ""),
         ...columns.map((name) => new window.Option(columnName(name), `=${name}`)),
@@ -288,6 +320,9 @@
         items.push(
           `${plural(result.copies, "row")} ${one ? "is an exact copy" : "are exact copies"} of an earlier row and ${one ? "was" : "were"} ${result.removedCopies ? "removed" : "kept"}.`,
         );
+      }
+      if (chosenId !== null && idName === null) {
+        items.push(`The ID column ${columnName(chosenId)} is not in every file, so repeated IDs were not checked.`);
       }
       if (result.blankIds) items.push(`${plural(result.blankIds, "row")} ${result.blankIds === 1 ? "has" : "have"} no ID and ${result.blankIds === 1 ? "was" : "were"} kept.`);
       return items;
@@ -404,12 +439,14 @@
       if (isExample) {
         isExample = false;
         files = [];
-        idName = null;
+        chosenId = null;
+        run();
       }
       status.textContent = `Reading ${plural(chosen.length, "file")}…`;
       const errors = [];
-      let size = files.reduce((sum, file) => sum + file.size, 0);
+      let added = 0;
       for (const source of chosen) {
+        const size = files.reduce((sum, file) => sum + file.size, 0);
         if (files.length >= MAX_FILES) {
           errors.push(`${source.name} was not added. The limit is ${MAX_FILES} files.`);
           continue;
@@ -424,11 +461,11 @@
           errors.push(error);
           continue;
         }
-        size += source.size;
+        added += 1;
         files.push({ name: source.name, notes: file.notes, size: source.size, text: file.text });
       }
       status.textContent = errors.join(" ");
-      run({ record: true });
+      run({ record: added > 0 });
     }
 
     fileInput.addEventListener("change", () => {
@@ -438,19 +475,23 @@
       fileInput.value = "";
       if (!chosen.length) return;
       const current = generation;
-      queue = queue.then(() => addFiles(chosen, current));
+      queue = queue
+        .then(() => addFiles(chosen, current))
+        .catch(() => {
+          status.textContent = "The files could not be merged. They may be too large for this browser.";
+        });
     });
     find("clear").addEventListener("click", () => {
       generation += 1;
       isExample = false;
       files = [];
-      idName = null;
+      chosenId = null;
       status.textContent = "";
       run();
       fileInput.focus();
     });
     idSelect.addEventListener("change", () => {
-      idName = idSelect.value ? idSelect.value.slice(1) : null;
+      chosenId = idSelect.value ? idSelect.value.slice(1) : null;
       run();
     });
     delimiterSelect.addEventListener("change", () => {

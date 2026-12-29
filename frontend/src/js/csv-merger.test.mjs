@@ -9,7 +9,7 @@ const context = vm.createContext({ window, document: {}, Uint8Array });
   vm.runInContext(fs.readFileSync(new URL(name, import.meta.url), "utf8"), context),
 );
 const { load } = window.Rowset.csvCompare;
-const { idColumns, merge, mergedCsv } = window.Rowset.csvMerger;
+const { findId, idColumns, merge, mergedCsv } = window.Rowset.csvMerger;
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const read = (...texts) => texts.map((text, index) => ({ name: `${index + 1}.csv`, ...load(text) }));
@@ -54,6 +54,7 @@ test("joins spellings of a name only when no file uses both", () => {
   const apart = run(["Email,email\na,b\n", "email\nc\n"]);
   assert.equal(mergedCsv(apart), "Email,email\na,b\n,c\n");
   assert.deepEqual(plain(apart.spellings), []);
+  assert.deepEqual(plain(run(["Q1_1,Q 2\na,b\n", "q1-1,Q11,q2\nc,d,e\n"]).columns), ["Q1_1", "Q 2", "Q11"]);
   assert.deepEqual(plain(run(["_,-\n1,2\n", "-\n3\n"]).columns), ["_", "-"]);
 });
 
@@ -77,6 +78,21 @@ test("keeps the first or last row of a repeated ID and never drops a blank ID", 
   assert.deepEqual(plain(result.repeated), [
     { id: "1", places: [{ file: 0, line: 2 }, { file: 1, line: 3 }], differs: ["v"] },
   ]);
+});
+
+test("chooses the last row before it removes copies", () => {
+  const texts = ["id,price\n1,10\n,x\n", "id,price\n1,12\n", "id,price\n1,10\n,x\n"];
+  const last = run(texts, { id: "id", keep: "last", removeCopies: true });
+  assert.equal(mergedCsv(last), "id,price\n,x\n1,10\n");
+  assert.deepEqual([last.total, last.droppedById, last.removedCopies, last.blankIds], [5, 2, 1, 1]);
+  assert.equal(run(EXAMPLE, { id: "order_id", keep: "first" }).copies, 0);
+});
+
+test("finds the chosen ID again under another spelling", () => {
+  assert.equal(findId(["Order ID", "v"], "order_id", true), "Order ID");
+  assert.equal(findId(["Order ID", "v"], "order_id", false), null);
+  assert.equal(findId(["Order ID", "order-id"], "order_id", true), null);
+  assert.equal(findId(["v"], null, true), null);
 });
 
 test("offers only columns that every file has as the ID", () => {
