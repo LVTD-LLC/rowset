@@ -198,8 +198,6 @@
     return `${rows.map((row) => row.map(csvCell).join(",")).join("\n")}\n`;
   }
 
-  Rowset.csvCompare = { changesCsv, compare, load, suggestKey };
-
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -216,6 +214,73 @@
     if (value === "") return element("em", "text-slate-600 dark:text-neutral-300", "blank");
     return element("span", "whitespace-pre-wrap", value);
   }
+
+  function section(title, ...children) {
+    const node = element("section", "border-t border-slate-950/15 py-5 dark:border-white/20");
+    node.append(element("h3", "text-lg font-semibold", title), ...children);
+    return node;
+  }
+
+  function note(text) {
+    return element("p", "mt-1 max-w-[75ch] break-words text-slate-600 dark:text-neutral-300", text);
+  }
+
+  function table(headings, rows) {
+    const wrapper = element("div", "mt-3 overflow-x-auto");
+    wrapper.tabIndex = 0;
+    wrapper.setAttribute("role", "group");
+    wrapper.setAttribute("aria-label", headings.join(", "));
+    const node = element("table", "w-full text-left text-sm");
+    const head = element("tr", "border-b border-slate-950/15 dark:border-white/20");
+    headings.forEach((heading) => {
+      const cell = element("th", "py-2 pr-4 font-semibold", heading);
+      cell.scope = "col";
+      head.append(cell);
+    });
+    const body = element("tbody");
+    rows.forEach((cells) => {
+      const row = element("tr", "border-b border-slate-950/10 align-top dark:border-white/10");
+      cells.forEach((content) => {
+        const cell = element("td", "min-w-24 max-w-sm break-words py-2 pr-4");
+        cell.append(content);
+        row.append(cell);
+      });
+      body.append(row);
+    });
+    const top = element("thead");
+    top.append(head);
+    node.append(top, body);
+    wrapper.append(node);
+    return wrapper;
+  }
+
+  function capped(rows, total, where) {
+    return total > rows.length ? [note(`Showing the first ${rows.length} of ${total.toLocaleString("en-US")}. ${where}`)] : [];
+  }
+
+  function bullets(items) {
+    const node = element("ul", "mt-2 grid gap-1 break-words");
+    node.setAttribute("role", "list");
+    node.append(...items.map((text) => element("li", "min-w-0", text)));
+    return node;
+  }
+
+  async function decodeFile(source) {
+    if (source.size > MAX_BYTES) return { error: `${source.name} is too large. The limit is 20 MB.` };
+    try {
+      const decoded = decode(await source.arrayBuffer());
+      if (decoded.notCsv) {
+        return { error: `${source.name} is a spreadsheet or ZIP file, not a CSV. Save the sheet as CSV UTF-8 first.` };
+      }
+      return { file: { source, ...decoded } };
+    } catch (_error) {
+      return { error: `${source.name} could not be read. If you changed it after choosing it, choose it again.` };
+    }
+  }
+
+  Rowset.csvCompare = { changesCsv, compare, csvCell, load, suggestKey };
+  // Shared with csv-merger.js.
+  Rowset.csvView = { bullets, capped, columnName, decodeFile, element, note, section, table };
 
   function mount(root) {
     const find = (name) => root.querySelector(`[data-compare-${name}]`);
@@ -241,6 +306,8 @@
     let chosenKey = null;
     let latest = null;
     let runId = 0;
+    // Files that finished loading. Each of them already reports its own comparison.
+    let reads = 0;
 
     const textOf = (side) => (side.file ? side.file.text : side.input.value);
     const isExample = () => sides.every((side) => !side.file && side.input.value === side.example);
@@ -257,56 +324,6 @@
     function clearResults() {
       latest = null;
       results.hidden = true;
-    }
-
-    function section(title, ...children) {
-      const node = element("section", "border-t border-slate-950/15 py-5 dark:border-white/20");
-      node.append(element("h3", "text-lg font-semibold", title), ...children);
-      return node;
-    }
-
-    function note(text) {
-      return element("p", "mt-1 max-w-[75ch] break-words text-slate-600 dark:text-neutral-300", text);
-    }
-
-    function table(headings, rows) {
-      const wrapper = element("div", "mt-3 overflow-x-auto");
-      wrapper.tabIndex = 0;
-      wrapper.setAttribute("role", "group");
-      wrapper.setAttribute("aria-label", headings.join(", "));
-      const node = element("table", "w-full text-left text-sm");
-      const head = element("tr", "border-b border-slate-950/15 dark:border-white/20");
-      headings.forEach((heading) => {
-        const cell = element("th", "py-2 pr-4 font-semibold", heading);
-        cell.scope = "col";
-        head.append(cell);
-      });
-      const body = element("tbody");
-      rows.forEach((cells) => {
-        const row = element("tr", "border-b border-slate-950/10 align-top dark:border-white/10");
-        cells.forEach((content) => {
-          const cell = element("td", "min-w-24 max-w-sm break-words py-2 pr-4");
-          cell.append(content);
-          row.append(cell);
-        });
-        body.append(row);
-      });
-      const top = element("thead");
-      top.append(head);
-      node.append(top, body);
-      wrapper.append(node);
-      return wrapper;
-    }
-
-    function capped(rows, total, where) {
-      return total > rows.length ? [note(`Showing the first ${rows.length} of ${total.toLocaleString("en-US")}. ${where}`)] : [];
-    }
-
-    function bullets(items) {
-      const node = element("ul", "mt-2 grid gap-1 break-words");
-      node.setAttribute("role", "list");
-      node.append(...items.map((text) => element("li", "min-w-0", text)));
-      return node;
     }
 
     function warnings(result, files) {
@@ -515,19 +532,6 @@
       setKeyOptions([], null, null);
     }
 
-    async function decodeFile(source) {
-      if (source.size > MAX_BYTES) return { error: `${source.name} is too large. The limit is 20 MB.` };
-      try {
-        const decoded = decode(await source.arrayBuffer());
-        if (decoded.notCsv) {
-          return { error: `${source.name} is a spreadsheet or ZIP file, not a CSV. Save the sheet as CSV UTF-8 first.` };
-        }
-        return { file: { source, ...decoded } };
-      } catch (_error) {
-        return { error: `${source.name} could not be read. If you changed it after choosing it, choose it again.` };
-      }
-    }
-
     function setFile(side, file, status = "") {
       side.file = file;
       side.status = status;
@@ -545,6 +549,7 @@
       run();
       const { error, file } = await decodeFile(chosen);
       if (id !== side.readId) return;
+      reads += 1;
       setFile(side, file || null, error);
       run({ record: true });
     }
@@ -573,11 +578,12 @@
     // Reads chosen files again, in case they were saved since.
     find("run").addEventListener("click", async () => {
       const id = (runId += 1);
+      const readsBefore = reads;
       const chosen = sides.filter((side) => side.file);
-      const reads = await Promise.all(chosen.map((side) => decodeFile(side.file.source)));
+      const fresh = await Promise.all(chosen.map((side) => decodeFile(side.file.source)));
       if (id !== runId) return;
-      chosen.forEach((side, index) => setFile(side, reads[index].file || null, reads[index].error));
-      run({ record: true });
+      chosen.forEach((side, index) => setFile(side, fresh[index].file || null, fresh[index].error));
+      run({ record: reads === readsBefore });
     });
     find("clear").addEventListener("click", () => {
       runId += 1;

@@ -534,6 +534,7 @@ def test_seo_link_inventory_uses_live_canonical_routes(client):
         "/vs/airtable.md",
         "/vs/google-sheets.md",
         "/tools/csv-compare.md",
+        "/tools/csv-merger.md",
         "/tools/csv-validator.md",
     ),
 )
@@ -560,6 +561,7 @@ def test_public_markdown_routes_return_markdown(client, path):
             "# MCP Database Servers: Options by Database and When to Use Rowset",
         ),
         ("/tools/csv-compare.md", "# CSV compare"),
+        ("/tools/csv-merger.md", "# CSV merger"),
         ("/tools/csv-validator.md", "# CSV validator"),
         ("/vs/airtable.md", "# Rowset vs Airtable"),
         ("/vs/google-sheets.md", "# Rowset vs Google Sheets"),
@@ -584,6 +586,7 @@ def test_public_markdown_inventory_registry_reuses_canonical_sources():
         "blog": "public/blog.md",
         "build-vs-buy": "public/build-vs-buy.md",
         "csv-compare": "public/csv-compare.md",
+        "csv-merger": "public/csv-merger.md",
         "csv-validator": "public/csv-validator.md",
         "index": "public/index.md",
         "pricing": "public/pricing.md",
@@ -616,6 +619,7 @@ def test_public_markdown_route_name_and_missing_slug(client):
         ("/build-vs-buy", "https://rowset.example/build-vs-buy.md"),
         ("/pricing", "https://rowset.example/pricing.md"),
         ("/tools/csv-compare", "https://rowset.example/tools/csv-compare.md"),
+        ("/tools/csv-merger", "https://rowset.example/tools/csv-merger.md"),
         ("/tools/csv-validator", "https://rowset.example/tools/csv-validator.md"),
         ("/privacy-policy", "https://rowset.example/privacy-policy.md"),
         ("/terms-of-service", "https://rowset.example/terms-of-service.md"),
@@ -1682,6 +1686,7 @@ def test_landing_page_redirects_authenticated_users_to_home(client):
         "build_vs_buy",
         "changelog",
         "csv_compare",
+        "csv_merger",
         "csv_validator",
         "pricing",
         "privacy_policy",
@@ -2330,7 +2335,7 @@ def test_build_vs_buy_page_has_article_faq_and_breadcrumb_schema(client):
     assert article["url"] == "https://rowset.example/build-vs-buy"
 
 
-@pytest.mark.parametrize("url_name", ("csv_validator", "csv_compare"))
+@pytest.mark.parametrize("url_name", ("csv_validator", "csv_compare", "csv_merger"))
 @override_settings(SITE_URL="https://rowset.example")
 def test_csv_tool_pages_run_in_the_browser_and_have_tool_schema(client, url_name):
     slug = url_name.replace("_", "-")
@@ -2352,6 +2357,26 @@ def test_csv_compare_loads_the_shared_csv_reader_first(client):
     content = client.get(reverse("csv_compare")).content.decode()
 
     assert content.index("js/csv-validator.js") < content.index("js/csv-compare.js")
+
+
+def test_csv_merger_loads_its_shared_scripts_first(client):
+    content = client.get(reverse("csv_merger")).content.decode()
+    scripts = [f"js/csv-{name}.js" for name in ("validator", "compare", "merger")]
+
+    assert [content.index(script) for script in scripts] == sorted(map(content.index, scripts))
+
+
+def test_csv_merger_is_linked_from_the_footer_and_related_pages(client):
+    href = f'href="{reverse("csv_merger")}"'
+
+    assert href in _nav_html(client.get(reverse("landing")).content.decode(), "Footer navigation")
+    for path in (
+        reverse("csv_validator"),
+        reverse("csv_compare"),
+        reverse("blog_post", args=["ai-data-cleaning-agent"]),
+    ):
+        main = client.get(path).content.decode().split("Footer navigation", maxsplit=1)[0]
+        assert href in main
 
 
 def test_csv_compare_is_linked_from_the_footer_and_related_pages(client):

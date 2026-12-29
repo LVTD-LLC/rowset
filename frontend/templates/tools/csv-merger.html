@@ -1,0 +1,254 @@
+{% extends "base_landing.html" %}
+{% load static %}
+{% block meta %}
+    <title>CSV Merger: Merge CSV Files by Column Name · Rowset</title>
+    <meta name="description"
+          content="Merge CSV files into one in your browser. Columns are matched by name, exact copies can be removed, and repeated IDs are listed with file and line." />
+    <meta name="robots" content="{{ search_robots_policy }}" />
+    <link rel="canonical" href="{{ canonical_url }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="CSV Merger: Merge CSV Files by Column Name" />
+    <meta property="og:url" content="{{ canonical_url }}" />
+    <meta property="og:description"
+          content="Merge CSV files into one. See repeated IDs and missing columns before you download the result." />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:title" content="CSV Merger: Merge CSV Files by Column Name" />
+    <meta name="twitter:description"
+          content="Merge CSV files into one. See repeated IDs and missing columns before you download the result." />
+{% endblock meta %}
+{% block content %}
+    <article>
+        <header class="bg-ink text-white">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <h1 class="font-display text-5xl font-semibold tracking-tight text-balance sm:text-6xl">CSV merger</h1>
+                <p class="mt-5 max-w-[60ch] text-lg text-pretty text-stone-200">Merge CSV files into one, with the rows of each file below the last. Columns are matched by name, and you see repeated IDs and missing columns before you download. The files stay in your browser and are not uploaded.</p>
+            </div>
+        </header>
+        <section class="bg-stone-50 text-slate-950 dark:bg-neutral-900 dark:text-white"
+                 aria-label="Merge CSV files"
+                 data-csv-merger>
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <div class="grid gap-8 lg:grid-cols-2">
+                    <div class="min-w-0">
+                        <label for="merger-files" class="block font-semibold">Add CSV files, up to 20 MB each and 50 MB together</label>
+                        <input id="merger-files"
+                               type="file"
+                               multiple
+                               accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+                               data-merger-files
+                               data-merger-control
+                               disabled
+                               class="ph-no-capture mt-2 block w-full text-sm file:mr-3 file:min-h-11 file:border file:border-solid file:border-slate-400 file:bg-white file:px-4 file:font-semibold file:text-slate-950" />
+                        <p data-merger-status
+                           role="status"
+                           class="ph-no-capture mt-2 break-words text-sm font-semibold"></p>
+                        <h2 class="mt-5 font-semibold">Files, in the order they are merged</h2>
+                        <ol role="list" data-merger-list class="ph-no-capture mt-2"></ol>
+                        <button type="button"
+                                data-merger-clear
+                                data-merger-control
+                                disabled
+                                class="fb-focus mt-3 inline-flex min-h-11 items-center justify-center border border-slate-400 px-4 py-2 font-semibold hover:bg-white dark:hover:bg-neutral-800">Remove all files</button>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="min-w-0">
+                                <label for="merger-id" class="font-semibold">ID column</label>
+                                <select id="merger-id"
+                                        autocomplete="off"
+                                        data-merger-id
+                                        data-merger-control
+                                        disabled
+                                        class="ph-no-capture fb-input mt-2 block min-h-11 w-full px-3 py-2 text-base sm:text-sm">
+                                    <option value="">None</option>
+                                </select>
+                            </div>
+                            <div class="min-w-0">
+                                <label for="merger-keep" class="font-semibold">When an ID is repeated</label>
+                                <select id="merger-keep"
+                                        autocomplete="off"
+                                        data-merger-keep
+                                        data-merger-control
+                                        disabled
+                                        class="fb-input mt-2 block min-h-11 w-full px-3 py-2 text-base sm:text-sm">
+                                    <option value="all">Keep every row</option>
+                                    <option value="last">Keep the last row</option>
+                                    <option value="first">Keep the first row</option>
+                                </select>
+                            </div>
+                            <div class="min-w-0">
+                                <label for="merger-delimiter" class="font-semibold">Separator in the files</label>
+                                <select id="merger-delimiter"
+                                        autocomplete="off"
+                                        data-merger-delimiter
+                                        data-merger-control
+                                        disabled
+                                        class="fb-input mt-2 block min-h-11 w-full px-3 py-2 text-base sm:text-sm">
+                                    <option value="">Detect for each file</option>
+                                    <option value=",">Comma</option>
+                                    <option value=";">Semicolon</option>
+                                    <option value="&#9;">Tab</option>
+                                    <option value="|">Pipe</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mt-4 grid gap-1">
+                    <label class="flex min-h-11 items-center gap-3">
+                        <input type="checkbox"
+                               checked
+                               autocomplete="off"
+                               data-merger-join
+                               data-merger-control
+                               disabled
+                               class="size-5 shrink-0" />
+                        <span>Join columns such as Order ID and order_id</span>
+                    </label>
+                    <label class="flex min-h-11 items-center gap-3">
+                        <input type="checkbox"
+                               autocomplete="off"
+                               data-merger-copies
+                               data-merger-control
+                               disabled
+                               class="size-5 shrink-0" />
+                        <span>Remove rows that are exact copies</span>
+                    </label>
+                    <label class="flex min-h-11 items-center gap-3">
+                        <input type="checkbox"
+                               autocomplete="off"
+                               data-merger-source
+                               data-merger-control
+                               disabled
+                               class="size-5 shrink-0" />
+                        <span>Add a column with the file name</span>
+                    </label>
+                        </div>
+                    </div>
+                </div>
+                <noscript><p class="mt-4 font-semibold">This tool needs JavaScript, because the files are merged in your browser.</p></noscript>
+                <div hidden
+                     data-merger-results
+                     class="ph-no-capture mt-8 border-2 border-slate-950 bg-white p-5 sm:p-6 dark:border-white dark:bg-neutral-950">
+                    <div aria-live="polite">
+                        <h2 data-merger-headline
+                            class="break-words text-2xl font-semibold tracking-tight"></h2>
+                        <p data-merger-summary
+                           class="mt-2 break-words text-slate-600 dark:text-neutral-300"></p>
+                    </div>
+                    <button type="button"
+                            hidden
+                            data-merger-download
+                            class="fb-focus mt-4 min-h-12 bg-ink px-5 py-3 font-semibold text-white hover:bg-slate-950 dark:bg-folio dark:text-ink dark:hover:bg-white">Download merged CSV</button>
+                    <div data-merger-details class="mt-5"></div>
+                </div>
+                <script type="text/plain" data-merger-example="orders-2026-10.csv">
+order_id,date,email,total
+1001,2026-10-03,ana@example.com,24.00
+1002,2026-10-09,ben@example.com,9.50
+1003,2026-10-28,lee@example.com,31.20
+</script>
+                <script type="text/plain" data-merger-example="orders-2026-11.csv">
+order_id,email,date,total,coupon
+1003,lee@example.com,2026-10-28,0.00,
+1004,ana@example.com,2026-11-02,18.00,FALL10
+1005,kim@example.com,2026-11-17,42.10,
+</script>
+                <script type="text/plain" data-merger-example="orders-2026-12.csv">
+order_id;Email;date;total;coupon
+1005;kim@example.com;2026-11-17;42.10;
+1006;ben@example.com;2026-12-05;12.75;
+</script>
+            </div>
+        </section>
+        <div class="bg-white text-slate-950 dark:bg-neutral-950 dark:text-white">
+            <div class="docs-code-blocks prose prose-slate mx-auto max-w-3xl px-4 py-14 sm:px-6 dark:prose-invert lg:py-20">
+                <h2>What to check before you download</h2>
+                <p>Merging files is easy to get almost right. The result opens without an error, but a total is too high or a column is half empty. The tool lists what it found:</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Message</th>
+                            <th scope="col">What to do</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>A file has no column of that name</td>
+                            <td>Its rows are blank in that column. If the column has another name in that file, rename it there and add the file again.</td>
+                        </tr>
+                        <tr>
+                            <td>No column name in common</td>
+                            <td>The file probably has no header row. Add one, or its first row of data is read as column names.</td>
+                        </tr>
+                        <tr>
+                            <td>Exact copies</td>
+                            <td>The rows are the same in every column. If the files overlap, remove the copies. If two equal rows can be two real events, keep them.</td>
+                        </tr>
+                        <tr>
+                            <td>Repeated IDs</td>
+                            <td>The same ID is in more than one row. Look at the values that differ, then choose which row to keep.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <h2>What the example shows</h2>
+                <p>The three example files are made-up monthly exports from one shop. They have eight rows, but only six different orders:</p>
+                <ul>
+                    <li>Order <code>1005</code> is in the November and December files with the same values. It is an exact copy.</li>
+                    <li>Order <code>1003</code> is in the October file with a total of 31.20 and in the November file with 0.00. It was refunded in between, so it is not a copy, and removing copies does not fix it.</li>
+                </ul>
+                <p>Added up as they are, the totals come to 179.65. Choose <strong>Keep the last row</strong> and they come to 106.35, with one row for each order.</p>
+                <p>The files also differ in form. November has its columns in another order and a new <code>coupon</code> column. December uses semicolons and writes <code>Email</code> with a capital letter.</p>
+                <h2>Keep the first row or the last row?</h2>
+                <p>Keep the last row if later files have newer data, such as monthly exports where an order can change. The order of the files decides which row is last, so check the list. Files that you add together are sorted by name, and <code>orders-10.csv</code> comes after <code>orders-9.csv</code>. Month names do not sort by date: December comes before October. Move those files.</p>
+                <p>The tool keeps or drops whole rows. If the last row has a blank where an earlier one had a value, the blank stays. Rows without an ID are kept, unless they are exact copies and you remove those.</p>
+                <p>IDs must match exactly, so <code>00412</code> and <code>412</code> are two IDs. If one column is not enough to tell rows apart, you need a <a href="{% url 'blog_post' slug='composite-primary-key-ai-agents' %}">composite key</a>, which this tool does not support. Leave the ID column at None in that case.</p>
+                <h2>How the files are merged</h2>
+                <ol>
+                    <li>Each file is split into rows and values by the <a href="https://www.rfc-editor.org/rfc/rfc4180">RFC 4180</a> rules. The files can use different separators.</li>
+                    <li>If a row has a broken quote or the wrong number of values, nothing is merged and the tool names the file and line. Our <a href="{% url 'csv_validator' %}">CSV validator</a> finds more kinds of errors.</li>
+                    <li>The columns keep the order in which they first appear. Names that differ only by capital letters, spaces, hyphens or underscores are joined, unless one file has both. <code>Q1_1</code> and <code>Q11</code> stay apart, because the underscore is between two digits. You can turn joining off.</li>
+                    <li>Values are copied as text. Leading zeros, dates and decimal commas stay as they are.</li>
+                    <li>The download is a UTF-8 file with commas as separators and one header row.</li>
+                </ol>
+                <h2>What it cannot do</h2>
+                <p>It puts rows below each other. It does not look up a value from one file and add it to the rows of another, as <code>VLOOKUP</code> does. To see which rows differ between two versions of a file, use <a href="{% url 'csv_compare' %}">CSV compare</a>. If the same customer is written in two ways, use <a href="{% url 'blog_post' slug='data-matching-ai-agents' %}">data matching</a>.</p>
+                <p>It also does not change formats. If one file writes <code>03/11/2026</code> for 3 November and another for March 11, the merged column mixes both.</p>
+                <h2>Merge CSV files with Python</h2>
+                <p>For larger files, or a merge that you repeat, use pandas. This does the same as the tool with <strong>Keep the last row</strong>, as long as every file uses commas and writes the column names the same way:</p>
+                <pre><code class="language-python">from pathlib import Path
+import pandas as pd
+
+files = sorted(Path(&quot;exports&quot;).glob(&quot;*.csv&quot;))
+frames = [
+    pd.read_csv(file, dtype=str, keep_default_na=False)
+    for file in files
+]
+merged = pd.concat(frames, ignore_index=True).fillna(&quot;&quot;)
+
+# Rows without an ID are kept. For the others, the last row wins.
+has_id = merged[&quot;order_id&quot;].str.strip() != &quot;&quot;
+older = has_id &amp; merged.duplicated(&quot;order_id&quot;, keep=&quot;last&quot;)
+merged[~older].to_csv(&quot;merged.csv&quot;, index=False)</code></pre>
+                <p><code>dtype=str</code> matters: without it, pandas reads <code>00412</code> as the number 412. The file names matter too. Python sorts <code>orders-10.csv</code> before <code>orders-9.csv</code>, so use names such as <code>orders-2026-09.csv</code>, or the wrong row can win.</p>
+                <h2>Keep one list instead of merging again</h2>
+                <p>If you merge the same exports every month, the merged file is out of date as soon as the next one arrives. A table where each ID can exist only once lets you update the rows that changed.</p>
+                <p>AI agents can do this work in Rowset, which we make. It stores the list as a private table, rejects a second row with the same ID, and lets an agent update one row by its ID. The <a href="{% url 'docs_page' slug='quickstart' %}">quickstart</a> shows how to connect one.</p>
+                <p><a href="{% url 'account_signup' %}"
+   data-posthog-cta="signup"
+   data-posthog-cta-location="csv_merger">Start a 7-day trial</a></p>
+                <h2>Questions</h2>
+                <h3>Are my files uploaded?</h3>
+                <p>No. The page reads them with JavaScript on your device. If you allow analytics, we record that you added files and whether they could be merged. We do not record file names, column names, counts or values.</p>
+                <h3>Can I merge Excel files?</h3>
+                <p>Not directly. Save each sheet as CSV UTF-8 in Excel, then add those files here.</p>
+                <h3>Why do letters or IDs look wrong when I open the result in Excel?</h3>
+                <p>Excel can misread accented letters and <a href="https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers">remove leading zeros</a> when it opens a CSV file. Import the file from the Data tab instead, choose UTF-8, and set ID columns to text.</p>
+            </div>
+        </div>
+    </article>
+    <script defer src="{% static 'js/csv-validator.js' %}"></script>
+    <script defer src="{% static 'js/csv-compare.js' %}"></script>
+    <script defer src="{% static 'js/csv-merger.js' %}"></script>
+{% endblock content %}
+{% block schema %}
+    <script type="application/ld+json">{{ schema_json|safe }}</script>
+{% endblock schema %}

@@ -222,7 +222,7 @@ A-101,Papel,"Pen, blue",1.25,900
                 </ol>
                 <p>Turn the number option off if a column holds versions, because version 1.10 is not version 1.1.</p>
                 <h2>What it cannot do</h2>
-                <p>It cannot tell which file is right, or whether a missing row was deleted or lost in the export. A renamed column looks like one missing column and one new one. If the files have no shared ID, use <a href="{% url 'blog_post' slug='data-matching-ai-agents' %}">data matching</a> to pair the rows first.</p>
+                <p>It cannot tell which file is right, or whether a missing row was deleted or lost in the export. A renamed column looks like one missing column and one new one. If the files have no shared ID, use <a href="{% url 'blog_post' slug='data-matching-ai-agents' %}">data matching</a> to pair the rows first. To put several files into one instead, use the <a href="{% url 'csv_merger' %}">CSV merger</a>.</p>
                 <p>Each file can be up to 20 MB. For larger files, or to run the same comparison every day, use the script in our guide to <a href="{% url 'blog_post' slug='compare-two-csv-files' %}">comparing two CSV files</a>. It writes the same list of changes.</p>
                 <h2>Use the list of changes</h2>
                 <p>The download has one line for each changed value: the ID, the kind of change, the column, the old value and the new value. Added and removed rows have only the ID. If you open the list in Excel, import the ID column as text.</p>

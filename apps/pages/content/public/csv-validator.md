@@ -31,4 +31,5 @@ change the file.
 
 To check values against your own rules, see the
 [data dictionary example](/blog/data-dictionary-example). To see what changed between two exports,
-[compare the two CSV files by ID](/tools/csv-compare).
+[compare the two CSV files by ID](/tools/csv-compare). To put several exports into one file, use the
+[CSV merger](/tools/csv-merger).
