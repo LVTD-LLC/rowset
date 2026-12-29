@@ -12,8 +12,11 @@
   // The column name without capital letters, spaces, hyphens and underscores.
   // A separator between two digits stays, because Q1_1 and Q11 are different columns.
   function looseName(name) {
-    const text = name.toLowerCase().replace(/(\d)[\s_-]+(?=\d)/g, "$1_");
-    return text.replace(/(?<!\d)[\s_-]+|[\s_-]+(?!\d)/g, "") || name;
+    const isDigit = (character) => /\d/.test(character ?? "");
+    const text = name
+      .toLowerCase()
+      .replace(/[\s_-]+/g, (run, at, all) => (isDigit(all[at - 1]) && isDigit(all[at + run.length]) ? "_" : ""));
+    return text || name;
   }
 
   // Lists the output columns in order of first appearance and where each file keeps them.
@@ -263,6 +266,7 @@
               const position = files.indexOf(file);
               if (position < 0) return;
               files.splice(position, 1);
+              if (!files.length) chosenId = null;
               run();
               const next = fileList.children[Math.min(position, files.length - 1)];
               (next ? [...next.querySelectorAll("button")].at(-1) : fileInput).focus();
