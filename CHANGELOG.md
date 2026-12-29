@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29
+
+### Added
+
+- Add a CSV merger at `/tools/csv-merger` that stacks CSV files into one, matches columns by name, removes exact copies on request and lists repeated IDs with file and line. Files are merged in the browser and are not uploaded.
+
 ## 2026-12-28
 
 ### Added

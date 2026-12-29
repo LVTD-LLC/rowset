@@ -15,6 +15,7 @@ CURATED_PUBLIC_PAGE_SOURCES: dict[str, str] = {
     "blog": "public/blog.md",
     "build-vs-buy": "public/build-vs-buy.md",
     "csv-compare": "public/csv-compare.md",
+    "csv-merger": "public/csv-merger.md",
     "csv-validator": "public/csv-validator.md",
     "index": "public/index.md",
     "pricing": "public/pricing.md",

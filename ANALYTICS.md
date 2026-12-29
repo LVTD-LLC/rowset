@@ -62,6 +62,9 @@ does not send it.
 `rowset_csv_compare_used` does the same for `/tools/csv-compare`. Its `outcome` is `differences`,
 `no_differences`, or `not_compared`, and the same limits on content apply.
 
+`rowset_csv_merger_used` is sent when a visitor adds files on `/tools/csv-merger`. Its `outcome` is
+`merged` or `not_merged`, its `input_type` is always `file`, and the same limits apply.
+
 Public dataset measurement uses the same funnel vocabulary:
 
 | Stage | Canonical signal | Meaning |

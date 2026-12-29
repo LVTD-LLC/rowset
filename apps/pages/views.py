@@ -236,6 +236,16 @@ class CsvCompareView(BrowserToolView):
     tool_url_name = "csv_compare"
 
 
+class CsvMergerView(BrowserToolView):
+    template_name = "tools/csv-merger.html"
+    tool_name = "CSV merger"
+    tool_description = (
+        "Merges CSV files into one in the browser. Matches columns by name, removes exact copies "
+        "on request and lists repeated IDs with file and line."
+    )
+    tool_url_name = "csv_merger"
+
+
 class BuildVsBuyView(PublicMarkdownContextMixin, TemplateView):
     template_name = "pages/build-vs-buy.html"
 

@@ -28,6 +28,7 @@ POSTHOG_PAGEVIEW_GROUPS = {
     "changelog": "marketing",
     "comparison_page": "marketing",
     "csv_compare": "marketing",
+    "csv_merger": "marketing",
     "csv_validator": "marketing",
     "docs_home": "docs",
     "docs_page": "docs",

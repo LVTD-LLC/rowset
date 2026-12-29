@@ -35,6 +35,7 @@ PUBLIC_CONTENT_SECTIONS = {"blog", "docs", "public", "use-cases", "vs"}
 PUBLIC_PAGE_PATHS = {
     "blog": "/blog",
     "csv-compare": "/tools/csv-compare",
+    "csv-merger": "/tools/csv-merger",
     "csv-validator": "/tools/csv-validator",
     "index": "/",
     "pricing": "/pricing",

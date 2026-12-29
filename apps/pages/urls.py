@@ -90,6 +90,12 @@ urlpatterns = [
         {"page_slug": "csv-compare"},
         name="csv_compare_markdown",
     ),
+    path(
+        "tools/csv-merger.md",
+        views.public_page_markdown,
+        {"page_slug": "csv-merger"},
+        name="csv_merger_markdown",
+    ),
     path("<slug:page_slug>.md", views.public_page_markdown, name="public_page_markdown"),
     path("blog/<slug:slug>.md", views.blog_post_markdown, name="blog_post_markdown"),
     path("vs/<slug:slug>.md", views.comparison_page_markdown, name="comparison_page_markdown"),
@@ -117,6 +123,10 @@ urlpatterns = [
     path(
         "tools/csv-compare/",
         RedirectView.as_view(pattern_name="csv_compare", permanent=True, query_string=True),
+    ),
+    path(
+        "tools/csv-merger/",
+        RedirectView.as_view(pattern_name="csv_merger", permanent=True, query_string=True),
     ),
     path(
         "pricing/",
@@ -174,6 +184,7 @@ urlpatterns = [
     path("build-vs-buy", views.BuildVsBuyView.as_view(), name="build_vs_buy"),
     path("tools/csv-validator", views.CsvValidatorView.as_view(), name="csv_validator"),
     path("tools/csv-compare", views.CsvCompareView.as_view(), name="csv_compare"),
+    path("tools/csv-merger", views.CsvMergerView.as_view(), name="csv_merger"),
     path("changelog", views.changelog_view, name="changelog"),
     path("docs", views.docs_home_view, name="docs_home"),
     path("docs/<slug:slug>", views.docs_page_view, name="docs_page"),
