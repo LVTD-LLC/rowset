@@ -2,7 +2,7 @@
 title: "Convert an Excel Spreadsheet to a Database, Step by Step"
 description: "Convert a spreadsheet to a database without losing rows. A messy example, what direct imports got wrong, and a tested script with checks."
 published_at: 2026-12-26
-updated_at: 2026-12-26
+updated_at: 2026-12-30
 author: Rasul Kireev
 keywords:
   - convert excel to database
@@ -147,7 +147,10 @@ choice. Write down what each column means in a
 [data dictionary](/blog/data-dictionary-example) while the sheet's owner is there
 to ask.
 
-If your sheet is a plain list with no repeated facts, one table is enough.
+If your sheet is a plain list with no repeated facts, one table is enough. When that
+table already exists and its columns have other names or units, a
+[source-to-target mapping](/blog/source-to-target-mapping) is a shorter route than the
+steps below.
 
 <a id="load-and-fix"></a>
 ## Step 3 and 4: load the sheet and fix it
