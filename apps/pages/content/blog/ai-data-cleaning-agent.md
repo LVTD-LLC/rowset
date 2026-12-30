@@ -2,7 +2,7 @@
 title: "AI for Data Cleaning: A Safe Agent Workflow"
 description: "Use AI for data cleaning with a reversible workflow for raw rows, proposed changes, human review, validation, and controlled writes."
 published_at: 2026-07-21
-updated_at: 2026-12-29
+updated_at: 2026-12-30
 author: Rasul Kireev
 keywords:
   - AI for data cleaning
@@ -116,7 +116,7 @@ Move each proposed transformation into one of three lanes.
 
 ### Deterministic
 
-The same input always produces the same output under a versioned rule. Examples include trimming outer whitespace, parsing a documented date format, or mapping a closed country-code table. Implement these transformations in code and test them with fixed examples.
+The same input always produces the same output under a versioned rule. Examples include trimming outer whitespace, parsing a documented date format, or mapping a closed country-code table. A [source-to-target mapping](/blog/source-to-target-mapping) keeps such rules in one file that a script can run. Implement these transformations in code and test them with fixed examples.
 
 ### Agent-proposed
 

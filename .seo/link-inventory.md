@@ -101,6 +101,7 @@
 | `/blog/crosswalk-table-ai-agents` | https://rowset.lvtd.dev/blog/crosswalk-table-ai-agents | Crosswalk Table: Definition, Example, and How to Build One | crosswalk table, identity mapping table, source ID to canonical ID, TRACE mapping contract, reviewed ID mappings |
 | `/blog/referential-integrity-ai-agents` | https://rowset.app/blog/referential-integrity-ai-agents | Referential integrity | referential integrity, find orphan rows, referential integrity example, ON DELETE rule |
 | `/blog/data-matching-ai-agents` | https://rowset.app/blog/data-matching-ai-agents | Data Matching: How It Works, With a Tested Example | data matching, data matching guide, data matching example, record linkage, fuzzy matching |
+| `/blog/source-to-target-mapping` | https://rowset.app/blog/source-to-target-mapping | Source-to-Target Mapping: Example, Template, and Script | source-to-target mapping, source to target mapping template, data mapping example, schema mapping |
 
 ## Shipped SEO Sprint Pages
 
@@ -293,3 +294,6 @@ These route families remain retired and must not be selected as internal-link ta
 - convert an Excel spreadsheet to a database
 - convert a spreadsheet to a database
 - split a spreadsheet into database tables
+- source-to-target mapping
+- data mapping example
+- data mapping template

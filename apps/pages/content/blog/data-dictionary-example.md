@@ -2,7 +2,7 @@
 title: "Data Dictionary Example: Free Template and Checker"
 description: "A complete data dictionary example for one table, a CSV template to copy, and a short script that finds where your data and dictionary disagree."
 published_at: 2026-12-22
-updated_at: 2026-12-26
+updated_at: 2026-12-30
 author: Rasul Kireev
 keywords:
   - data dictionary example
@@ -346,4 +346,5 @@ different ways.
 
 No. A dictionary explains the columns in one table. A
 [crosswalk table](/blog/crosswalk-table-ai-agents) matches values or IDs in one
-system to those in another.
+system to those in another. If you need rules for moving columns from an old system
+to a new one, write a [source-to-target mapping](/blog/source-to-target-mapping).
