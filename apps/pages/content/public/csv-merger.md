@@ -33,3 +33,5 @@ The download is a UTF-8 CSV file with commas and one header row.
 It does not look up values from one file and add them to the rows of another, as `VLOOKUP` does. It
 does not change date or number formats. To see what changed between two versions of a file, use
 [CSV compare](/tools/csv-compare).
+
+All of our [free CSV tools](/tools).

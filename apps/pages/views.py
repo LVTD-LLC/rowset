@@ -210,7 +210,9 @@ class BrowserToolView(PublicMarkdownContextMixin, TemplateView):
                     description=self.tool_description,
                     path=path,
                 ),
-                breadcrumb_list_schema((("Home", "/"), (self.tool_name, path))),
+                breadcrumb_list_schema(
+                    (("Home", "/"), ("Free CSV tools", reverse("tools")), (self.tool_name, path))
+                ),
             ]
         )
         return context
@@ -244,6 +246,17 @@ class CsvMergerView(BrowserToolView):
         "on request and lists repeated IDs with file and line."
     )
     tool_url_name = "csv_merger"
+
+
+class ToolsView(PublicMarkdownContextMixin, TemplateView):
+    template_name = "tools/index.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["schema_json"] = json_ld(
+            breadcrumb_list_schema((("Home", "/"), ("Free CSV tools", reverse("tools"))))
+        )
+        return context
 
 
 class BuildVsBuyView(PublicMarkdownContextMixin, TemplateView):

@@ -15,6 +15,7 @@
 | `/blog` | https://rowset.lvtd.dev/blog | Rowset blog | Long-form guides |
 | `/vs/airtable` | https://rowset.lvtd.dev/vs/airtable | Rowset vs Airtable for AI agents | Compare, alternatives, agent dataset decisions |
 | `/vs/google-sheets` | https://rowset.lvtd.dev/vs/google-sheets | Rowset vs Google Sheets for AI agents | Compare, spreadsheet migrations, agent dataset decisions |
+| `/tools` | https://rowset.app/tools | Free CSV tools | free CSV tools, CSV tools that run in the browser |
 | `/tools/csv-validator` | https://rowset.app/tools/csv-validator | CSV validator | csv validator, check a CSV file, find CSV errors by line |
 | `/tools/csv-compare` | https://rowset.app/tools/csv-compare | CSV compare | csv compare, compare two CSV files online, CSV diff by ID, see what changed between two exports |
 | `/tools/csv-merger` | https://rowset.app/tools/csv-merger | CSV merger | csv merger, merge CSV files, combine CSV files online, put several exports into one file |
