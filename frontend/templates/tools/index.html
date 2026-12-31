@@ -1,0 +1,86 @@
+{% extends "base_landing.html" %}
+{% block meta %}
+    <title>Free CSV Tools: Validate, Compare and Merge Files · Rowset</title>
+    <meta name="description"
+          content="Check a CSV file for errors, compare two exports by ID, or merge several files into one. Free, no account, and the files stay in your browser." />
+    <meta name="robots" content="{{ search_robots_policy }}" />
+    <link rel="canonical" href="{{ canonical_url }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Free CSV Tools: Validate, Compare and Merge Files" />
+    <meta property="og:url" content="{{ canonical_url }}" />
+    <meta property="og:description" content="Check, compare or merge CSV files in your browser. No account and no upload." />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:title" content="Free CSV Tools: Validate, Compare and Merge Files" />
+    <meta name="twitter:description" content="Check, compare or merge CSV files in your browser. No account and no upload." />
+{% endblock meta %}
+{% block content %}
+    <article>
+        <header class="bg-ink text-white">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <h1 class="font-display text-5xl font-semibold tracking-tight text-balance sm:text-6xl">Free CSV tools</h1>
+                <p class="mt-5 max-w-[60ch] text-lg text-pretty text-stone-200">Check a file for errors, see what changed between two exports, or merge several files into one. The tools run in your browser. Your files are not uploaded, and you do not need an account.</p>
+            </div>
+        </header>
+        <div class="bg-stone-50 text-slate-950 dark:bg-neutral-900 dark:text-white">
+            <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+                <ul role="list" class="grid gap-6 lg:grid-cols-3">
+                    <li class="flex min-w-0 flex-col border border-slate-300 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-950">
+                        <h2 class="text-2xl font-semibold tracking-tight"><a href="{% url 'csv_validator' %}" class="fb-focus underline underline-offset-4">CSV validator</a></h2>
+                        <p class="mt-3 font-semibold">Is this file broken?</p>
+                        <p class="mt-2 text-slate-600 dark:text-neutral-300">Finds broken quotes, rows with too many or too few values, encoding problems and, if you choose an ID column, repeated IDs. Most problems come with a line number.</p>
+                        <p class="mt-auto pt-5 text-sm text-slate-600 dark:text-neutral-300">One file, up to 20 MB</p>
+                    </li>
+                    <li class="flex min-w-0 flex-col border border-slate-300 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-950">
+                        <h2 class="text-2xl font-semibold tracking-tight"><a href="{% url 'csv_compare' %}" class="fb-focus underline underline-offset-4">CSV compare</a></h2>
+                        <p class="mt-3 font-semibold">What changed between two exports?</p>
+                        <p class="mt-2 text-slate-600 dark:text-neutral-300">Matches the rows of an old and a new file by ID. Lists added, removed and changed rows with the old and new values.</p>
+                        <p class="mt-auto pt-5 text-sm text-slate-600 dark:text-neutral-300">Two files, up to 20 MB each</p>
+                    </li>
+                    <li class="flex min-w-0 flex-col border border-slate-300 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-950">
+                        <h2 class="text-2xl font-semibold tracking-tight"><a href="{% url 'csv_merger' %}" class="fb-focus underline underline-offset-4">CSV merger</a></h2>
+                        <p class="mt-3 font-semibold">How do I put these files into one?</p>
+                        <p class="mt-2 text-slate-600 dark:text-neutral-300">Puts the rows of all files below each other and matches columns by name. Lists repeated IDs if you choose an ID column.</p>
+                        <p class="mt-auto pt-5 text-sm text-slate-600 dark:text-neutral-300">Several files, up to 20 MB each and 50 MB together</p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="bg-white text-slate-950 dark:bg-neutral-950 dark:text-white">
+            <div class="docs-code-blocks prose prose-slate mx-auto max-w-3xl px-4 py-14 sm:px-6 dark:prose-invert lg:py-20">
+                <h2>Which order to use them in</h2>
+                <p>Suppose you get an export every month. Validate it first, because CSV compare and CSV merger stop when a row has a broken quote or the wrong number of values. The next step depends on what the export contains.</p>
+                <h3>The export has every record</h3>
+                <p>Do not merge it. Compare it with last month's file by ID. A removed row was either deleted or lost in the export, so check those rows before you replace the old file.</p>
+                <h3>The export has only new or changed records</h3>
+                <ol>
+                    <li><strong>Merge it with your current list.</strong> Put the newest file last, choose the ID column and select "Keep the last row". Files that you add together are sorted by name, so check the order.</li>
+                    <li><strong>Compare the result with the old list.</strong> Look at the changed rows. The merger replaces whole rows, so a blank value or a missing column in the new file also replaces the old value.</li>
+                </ol>
+                <p>A merge cannot show you deleted records. They stay in the list, because the old file still has them.</p>
+                <h2>What the three tools have in common</h2>
+                <ul>
+                    <li>They read files separated by commas, semicolons, tabs or pipes. Save Excel sheets as CSV UTF-8 first.</li>
+                    <li>IDs must match exactly: <code>00412</code> and <code>412</code> are two IDs.</li>
+                    <li>They do not change your original files. CSV compare and CSV merger give you a new file to download.</li>
+                    <li>If you allow analytics, we record that a tool was used, whether you chose a file or pasted text, and what kind of result it gave. We do not record file names, column names or values.</li>
+                </ul>
+                <h2>When a script or another method is better</h2>
+                <ul>
+                    <li><strong>Larger files, or the same job every day:</strong> use the Python script in our guide to <a href="{% url 'blog_post' slug='compare-two-csv-files' %}">comparing two CSV files</a>, or the pandas example on the <a href="{% url 'csv_merger' %}">CSV merger</a> page. For files that do not fit in memory, the guide has an SQL version.</li>
+                    <li><strong>Different column names in each file:</strong> write a <a href="{% url 'blog_post' slug='source-to-target-mapping' %}">source-to-target mapping</a> that says which column goes where.</li>
+                    <li><strong>No shared ID:</strong> use <a href="{% url 'blog_post' slug='data-matching-ai-agents' %}">data matching</a> to find rows that describe the same thing.</li>
+                    <li><strong>Your own rules for values:</strong> write them down in a <a href="{% url 'blog_post' slug='data-dictionary-example' %}">data dictionary</a>. That guide has a script that checks a file against it.</li>
+                    <li><strong>A spreadsheet that several people or programs edit:</strong> <a href="{% url 'blog_post' slug='convert-spreadsheet-to-database' %}">convert it to a database</a>.</li>
+                </ul>
+                <h2>Who makes these tools</h2>
+                <p>We make Rowset, a private store for tables that AI agents read and update. Each row has a unique ID, so an agent can change one row without a new export. The tools work without Rowset. If agents maintain your list, the <a href="{% url 'docs_page' slug='quickstart' %}">quickstart</a> shows how to connect one.</p>
+                <p><a href="{% url 'account_signup' %}"
+   data-posthog-cta="signup"
+   data-posthog-cta-location="tools">Start a 7-day trial</a></p>
+            </div>
+        </div>
+    </article>
+{% endblock content %}
+{% block schema %}
+    <script type="application/ld+json">{{ schema_json|safe }}</script>
+{% endblock schema %}

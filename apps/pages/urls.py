@@ -117,6 +117,10 @@ urlpatterns = [
         RedirectView.as_view(pattern_name="build_vs_buy", permanent=True, query_string=True),
     ),
     path(
+        "tools/",
+        RedirectView.as_view(pattern_name="tools", permanent=True, query_string=True),
+    ),
+    path(
         "tools/csv-validator/",
         RedirectView.as_view(pattern_name="csv_validator", permanent=True, query_string=True),
     ),
@@ -182,6 +186,7 @@ urlpatterns = [
     ),
     path("pricing", views.PricingView.as_view(), name="pricing"),
     path("build-vs-buy", views.BuildVsBuyView.as_view(), name="build_vs_buy"),
+    path("tools", views.ToolsView.as_view(), name="tools"),
     path("tools/csv-validator", views.CsvValidatorView.as_view(), name="csv_validator"),
     path("tools/csv-compare", views.CsvCompareView.as_view(), name="csv_compare"),
     path("tools/csv-merger", views.CsvMergerView.as_view(), name="csv_merger"),

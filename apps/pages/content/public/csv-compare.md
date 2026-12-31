@@ -32,3 +32,5 @@ larger files or a comparison you run often, use the script in
 [how to compare two CSV files](/blog/compare-two-csv-files). If the files share no ID, start with
 [data matching](/blog/data-matching-ai-agents). To put several files into one, use the
 [CSV merger](/tools/csv-merger).
+
+All of our [free CSV tools](/tools).

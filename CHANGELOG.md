@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-31
+
+### Added
+
+- Add a page at `/tools` that lists the free CSV tools, says which one to use, and links to them. Each tool page links back to it.
+
 ## 2026-12-29
 
 ### Added

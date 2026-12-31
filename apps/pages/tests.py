@@ -37,6 +37,7 @@ from apps.pages.schema import (
 )
 from apps.pages.search import build_canonical_url
 from apps.pages.urls import LEGACY_PUBLIC_REDIRECTS
+from rowset.sitemaps import StaticViewSitemap
 
 pytestmark = pytest.mark.django_db
 
@@ -533,6 +534,7 @@ def test_seo_link_inventory_uses_live_canonical_routes(client):
         "/use-cases/personal-crm.md",
         "/vs/airtable.md",
         "/vs/google-sheets.md",
+        "/tools.md",
         "/tools/csv-compare.md",
         "/tools/csv-merger.md",
         "/tools/csv-validator.md",
@@ -560,6 +562,7 @@ def test_public_markdown_routes_return_markdown(client, path):
             "/docs/database-mcp-server.md",
             "# MCP Database Servers: Options by Database and When to Use Rowset",
         ),
+        ("/tools.md", "# Free CSV tools"),
         ("/tools/csv-compare.md", "# CSV compare"),
         ("/tools/csv-merger.md", "# CSV merger"),
         ("/tools/csv-validator.md", "# CSV validator"),
@@ -592,6 +595,7 @@ def test_public_markdown_inventory_registry_reuses_canonical_sources():
         "pricing": "public/pricing.md",
         "privacy-policy": "public/privacy-policy.md",
         "terms-of-service": "public/terms-of-service.md",
+        "tools": "public/tools.md",
         "uses": "public/uses.md",
     }
 
@@ -618,6 +622,7 @@ def test_public_markdown_route_name_and_missing_slug(client):
         ("/", "https://rowset.example/index.md"),
         ("/build-vs-buy", "https://rowset.example/build-vs-buy.md"),
         ("/pricing", "https://rowset.example/pricing.md"),
+        ("/tools", "https://rowset.example/tools.md"),
         ("/tools/csv-compare", "https://rowset.example/tools/csv-compare.md"),
         ("/tools/csv-merger", "https://rowset.example/tools/csv-merger.md"),
         ("/tools/csv-validator", "https://rowset.example/tools/csv-validator.md"),
@@ -1691,6 +1696,7 @@ def test_landing_page_redirects_authenticated_users_to_home(client):
         "pricing",
         "privacy_policy",
         "terms_of_service",
+        "tools",
         "uses",
     ),
 )
@@ -2351,6 +2357,38 @@ def test_csv_tool_pages_run_in_the_browser_and_have_tool_schema(client, url_name
     assert set(schema) == {"WebApplication", "BreadcrumbList"}
     assert schema["WebApplication"]["url"] == f"https://rowset.example/tools/{slug}"
     assert schema["WebApplication"]["offers"]["price"] == "0"
+    crumbs = [entry["name"] for entry in schema["BreadcrumbList"]["itemListElement"]]
+    assert crumbs[:2] == ["Home", "Free CSV tools"]
+
+
+@override_settings(SITE_URL="https://rowset.example")
+def test_tools_page_and_tool_pages_link_to_each_other(client):
+    tools_href = f'href="{reverse("tools")}"'
+    tools_page = client.get(reverse("tools"), secure=True, HTTP_HOST="testserver")
+    assert tools_page.status_code == 200
+    content = tools_page.content.decode()
+    assert '<link rel="canonical" href="https://rowset.app/tools"' in content
+    main = content.split("Footer navigation", maxsplit=1)[0]
+
+    # Every tool in the sitemap must be listed on the hub and link back to it.
+    tool_paths = [
+        reverse(name) for name in StaticViewSitemap().items() if reverse(name).startswith("/tools/")
+    ]
+    assert len(tool_paths) >= 3
+    for path in tool_paths:
+        assert f'href="{path}"' in main
+        tool_main = client.get(path).content.decode().split("Footer navigation", maxsplit=1)[0]
+        assert tools_href in tool_main
+
+    landing = client.get(reverse("landing")).content.decode()
+    assert tools_href in _nav_html(landing, "Footer navigation")
+
+
+def test_tools_page_redirects_trailing_slash(client):
+    response = client.get("/tools/", secure=True, HTTP_HOST="testserver")
+
+    assert response.status_code == 301
+    assert response["Location"] == "/tools"
 
 
 def test_csv_compare_loads_the_shared_csv_reader_first(client):

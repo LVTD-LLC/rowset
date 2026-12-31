@@ -39,6 +39,7 @@ POSTHOG_PAGEVIEW_GROUPS = {
     "public_dataset_row_detail": "public_dataset",
     "socialaccount_login": "auth",
     "terms_of_service": "marketing",
+    "tools": "marketing",
     "use_case_page": "marketing",
     "use_cases": "marketing",
     "uses": "marketing",

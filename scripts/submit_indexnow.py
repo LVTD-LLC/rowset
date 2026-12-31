@@ -41,6 +41,7 @@ PUBLIC_PAGE_PATHS = {
     "pricing": "/pricing",
     "privacy-policy": "/privacy-policy",
     "terms-of-service": "/terms-of-service",
+    "tools": "/tools",
     "uses": "/uses",
 }
 GLOBAL_PUBLIC_FILES = {

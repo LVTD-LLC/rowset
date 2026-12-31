@@ -21,6 +21,7 @@ CURATED_PUBLIC_PAGE_SOURCES: dict[str, str] = {
     "pricing": "public/pricing.md",
     "privacy-policy": "public/privacy-policy.md",
     "terms-of-service": "public/terms-of-service.md",
+    "tools": "public/tools.md",
     "uses": "public/uses.md",
 }
 
