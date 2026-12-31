@@ -2367,7 +2367,7 @@ def test_tools_page_and_tool_pages_link_to_each_other(client):
     tools_page = client.get(reverse("tools"), secure=True, HTTP_HOST="testserver")
     assert tools_page.status_code == 200
     content = tools_page.content.decode()
-    assert '<link rel="canonical" href="https://rowset.example/tools"' in content
+    assert '<link rel="canonical" href="https://rowset.app/tools"' in content
     main = content.split("Footer navigation", maxsplit=1)[0]
 
     # Every tool in the sitemap must be listed on the hub and link back to it.
