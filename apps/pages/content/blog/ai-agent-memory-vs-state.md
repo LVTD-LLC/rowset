@@ -2,7 +2,7 @@
 title: "AI agent memory vs structured state: what goes where?"
 description: "Use memory for recall and structured state for current records an AI agent must inspect, update, and share without guessing."
 published_at: 2026-07-14
-updated_at: 2026-12-14
+updated_at: 2027-01-01
 author: Rasul Kireev
 keywords:
   - AI agent memory vs state
@@ -191,6 +191,10 @@ agent should read `ARTICLE-104` by its stable index, notice the withdrawn
 approval, and stop before calling the publishing system. It can report the
 conflict and request a new decision rather than overwrite the row with the old
 checkpoint's status.
+
+For choices that should hold across many tasks, such as a pricing rule, keep a
+[decision log](/blog/decision-log-template) with the reason and the option you turned
+down.
 
 When publication is later authorized, check the destination for an existing
 publication before retrying an uncertain request. Record the confirmed result

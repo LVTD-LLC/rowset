@@ -298,3 +298,6 @@ These route families remain retired and must not be selected as internal-link ta
 - source-to-target mapping
 - data mapping example
 - data mapping template
+- decision log
+- decision log template
+- decision log for AI agents
