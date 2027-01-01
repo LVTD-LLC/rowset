@@ -2,7 +2,7 @@
 title: "Human-in-the-Loop AI Agents: A Practical Workflow"
 description: Build a human-in-the-loop AI agent workflow with risk-based approval gates, structured decisions, explicit ownership, and verified outcomes.
 published_at: 2026-07-18
-updated_at: 2026-07-18
+updated_at: 2027-01-01
 author: Rasul Kireev
 keywords:
   - human in the loop AI agents
@@ -201,6 +201,8 @@ An ornamental confidence score is not enough. Reviewers need the underlying evid
 The reviewer makes the decision in the agent runtime, application, or another controlled interface. A trusted process then updates the Rowset record with the reviewer, decision time, reason, and final approved parameters. The proposing agent must not be able to manufacture the authorization evidence merely by patching its own queue row.
 
 If another person only needs to inspect a sanitized queue, Rowset can expose a read-only, optionally password-protected preview. Use the [safe data-sharing decision guide](/blog/share-ai-agent-data-safely) before enabling it. The preview can support review, but it cannot submit the approval.
+
+An approval covers one action. If the reviewer's answer sets a rule for later work, add it to a [decision log](/blog/decision-log-template) as well, so the agent does not ask the same question again.
 
 ### 5. Re-read and verify before execution
 

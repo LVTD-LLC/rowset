@@ -2,7 +2,7 @@
 title: How to structure dataset instructions for AI agents
 description: Write dataset instructions that help AI agents inspect context, update rows safely, and avoid guessing workflow rules.
 published_at: 2026-07-07
-updated_at: 2026-12-22
+updated_at: 2027-01-01
 author: Rasul Kireev
 keywords:
   - AI agent dataset instructions
@@ -46,6 +46,9 @@ discoverable by models: the MCP tools specification says tools expose a name,
 description, and input schema so a model can decide when to invoke them
 ([Model Context Protocol, 2025](https://modelcontextprotocol.io/specification/2025-03-26/server/tools)).
 Dataset instructions add the missing local context for this specific table.
+
+Keep the rule here and the reason for it somewhere else. A [decision
+log](/blog/decision-log-template) records why a rule exists and what you turned down.
 
 ## What belongs in dataset instructions
 
