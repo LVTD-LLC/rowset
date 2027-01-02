@@ -301,3 +301,5 @@ These route families remain retired and must not be selected as internal-link ta
 - decision log
 - decision log template
 - decision log for AI agents
+- airtable vs google sheets
+- google sheets vs airtable

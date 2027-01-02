@@ -2,7 +2,7 @@
 title: "Spreadsheet Database for AI Agents: What to Use"
 description: "Compare spreadsheets, spreadsheet-databases, and agent dataset backends using identity, schema, access, relationships, and recovery."
 published_at: 2026-07-22
-updated_at: 2026-12-26
+updated_at: 2027-01-02
 author: Rasul Kireev
 keywords:
   - spreadsheet database
@@ -40,7 +40,8 @@ choosing a familiar grid, then discovering that the agent cannot identify or upd
 A spreadsheet database is a structured data product that keeps a spreadsheet-like editing
 experience while adding database behavior such as typed fields, linked records, relationships,
 forms, permissions, APIs, or durable storage. Airtable and Grist are examples of this category,
-but they implement it differently.
+but they implement it differently. For a team choosing between the two best-known options,
+see [Airtable vs Google Sheets](/blog/airtable-vs-google-sheets).
 
 A spreadsheet alone can hold database-like tables. Google Sheets exposes a REST API that can
 create spreadsheets and read or write cell values. Its object model still treats an individual
