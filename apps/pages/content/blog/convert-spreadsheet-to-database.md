@@ -2,7 +2,7 @@
 title: "Convert an Excel Spreadsheet to a Database, Step by Step"
 description: "Convert a spreadsheet to a database without losing rows. A messy example, what direct imports got wrong, and a tested script with checks."
 published_at: 2026-12-26
-updated_at: 2026-12-30
+updated_at: 2027-01-02
 author: Rasul Kireev
 keywords:
   - convert excel to database
@@ -518,7 +518,8 @@ Afterwards, the
 can split one wide table into related ones.
 
 If people will still do most of the editing in a grid, a tool such as Airtable or
-Grist may suit them better than a plain database. Our
+Grist may suit them better than a plain database. See
+[Airtable vs Google Sheets](/blog/airtable-vs-google-sheets) for what the switch costs. Our
 [spreadsheet database guide](/blog/spreadsheet-database-for-ai-agents) compares
 those options.
 

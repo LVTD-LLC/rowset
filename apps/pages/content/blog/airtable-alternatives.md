@@ -2,7 +2,7 @@
 title: Best Airtable alternatives for AI-agent-managed datasets
 description: Compare Airtable, Rowset, Baserow, NocoDB, Grist, Google Sheets, and Retool Database for agent-owned structured rows.
 published_at: 2026-07-05
-updated_at: 2026-12-21
+updated_at: 2027-01-02
 author: Rasul Kireev
 keywords:
   - Airtable alternatives
@@ -80,6 +80,8 @@ per user per project. Sheets is excellent for ad hoc human work, but an agent
 doing repeated stateful writes needs more than a familiar grid. If your
 workflow currently lives in Sheets, use the companion guide to [Google Sheets
 alternatives for AI-agent-managed datasets](/blog/google-sheets-alternatives).
+If people will do the editing and the choice is only between these two, read
+[Airtable vs Google Sheets](/blog/airtable-vs-google-sheets).
 If you are specifically comparing open-source Airtable-style tools, read
 [Baserow alternatives for AI-agent-managed datasets](/blog/baserow-alternatives).
 

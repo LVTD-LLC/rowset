@@ -3,7 +3,7 @@ title: "Rowset vs Google Sheets for AI Agents (2026)"
 description: "Compare Rowset vs Google Sheets for AI agents, collaboration, APIs, automation, row identity, pricing, and structured data workflows."
 author: Rasul Kireev
 published_at: 2026-07-15
-updated_at: 2026-12-19
+updated_at: 2027-01-02
 keywords:
   - Rowset vs Google Sheets
   - Google Sheets alternative for AI agents
@@ -260,13 +260,12 @@ charts, or a shared editable grid.
 
 ## Scale and performance are not a one-number contest
 
-Google Drive documents a limit of [10 million cells or 18,278
-columns](https://support.google.com/drive/answer/37603) for a Google Sheets
-spreadsheet. Google also began an [opt-in domain
-beta](https://workspaceupdates.googleblog.com/2026/04/faster-performance-and-doubled-cell-limits-in-Google-Sheets.html)
-for spreadsheets with up to 20 million cells in April 2026. The standard limit
-remains the safer planning baseline unless your organization has enabled that
-beta. Google's [Apps Script guidance](https://developers.google.com/apps-script/guides/sheets)
+Google Drive documents a limit of [20 million
+cells](https://support.google.com/drive/answer/37603) for a Google Sheets
+spreadsheet, checked January 2, 2027. Google [doubled the limit from 10 million
+cells](https://workspaceupdates.googleblog.com/2026/09/doubled-cell-limits-in-google-sheets-now-generally-available.html)
+in September 2026 for Workspace and personal accounts.
+Google's [Apps Script guidance](https://developers.google.com/apps-script/guides/sheets)
 also points high-frequency data entry and very large datasets toward database
 alternatives, especially when complex formulas and scripts affect performance.
 
